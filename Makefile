@@ -1,5 +1,5 @@
 
-PROJECT_NAME := project
+PROJECT_NAME := alarm
 
 CPU := nrf52840
 CPUDEFINE := NRF52840_XXAA
@@ -22,10 +22,14 @@ SOURCES_C := \
 	nrfx/drivers/src/nrfx_uarte.c \
 	nrfx/drivers/src/prs/nrfx_prs.c \
 	nrfx/drivers/src/nrfx_spim.c \
+	nrfx/drivers/src/nrfx_twim.c \
 	syscalls.c \
-	$(PROJECT_NAME).c
+	motionsensor.c \
+	uart.c \
 
 SOURCES_CXX := \
+	display.cpp \
+	$(PROJECT_NAME).cpp
 
 ###
 
