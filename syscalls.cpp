@@ -1,12 +1,23 @@
 
-#include <stdio.h>
 #include <unistd.h>
-#include <errno.h>
+#include <cstdio>
+#include <cerrno>
 
 #include "nrfx_uarte.h"
 
 #include "uart.h"
+#include "syscalls.h"
 
+static Display * syscall_display = NULL;
+
+void syscalls_set_display(Display * new_display)
+{
+	printf("Setting new syscall display.\r\n");
+	syscall_display = new_display;
+}
+
+
+extern "C"
 __attribute__((used))
 int _write_r(struct _reent *r, int file, char *data, int len)
 {
@@ -16,12 +27,17 @@ int _write_r(struct _reent *r, int file, char *data, int len)
 	if(file != STDOUT_FILENO)
 		return -ENODEV;
 
-	if(NRFX_SUCCESS != nrfx_uarte_tx(&uart0, (unsigned char*)data, len))
-		return -EINVAL;
+	if(syscall_display) {
+		return syscall_display->Write(data, len);
+	} else {
+		if(NRFX_SUCCESS != nrfx_uarte_tx(&uart0, (unsigned char*)data, len))
+			return -EINVAL;
 
-	return len;
+		return len;
+	}
 }
 
+extern "C"
 __attribute__((used))
 int _read_r(struct _reent *r, int file, char *data, int len)
 {

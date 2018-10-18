@@ -8,6 +8,7 @@
 #include "uart.h"
 #include "motionsensor.h"
 #include "display.h"
+#include "syscalls.h"
 
 int main(void)
 {
@@ -28,9 +29,15 @@ int main(void)
 	Display disp(NRF_GPIO_PIN_MAP(1, 1)
 		   , NRF_GPIO_PIN_MAP(1, 2)
 		   );
+	syscalls_set_display(&disp);
 
+	printf("ABCDEFGHIJKLMNOPQRSTUVWXYZ\r\n");
+	printf("abcdefghijklmnopqrstuvwxyz\r\n");
+	printf("0123456789\r\n");
+	printf("!@#$%^&*()_+-=[]{};'\\:\"|,./<>?\r\n");
+	printf("mmm MMM\r\n");
 	while (1) {
-		disp.Test();
-	};
+		nrfx_coredep_delay_us(1000);
+	}
 }
 

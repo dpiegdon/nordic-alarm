@@ -12,6 +12,8 @@ public:
 	Display(uint32_t sck, uint32_t sda, bool flipShortEdge=false, bool flipLongEdge=false);
 
 	void Clear(void);
+	nrfx_err_t PutChar(const char c);
+	ssize_t Write(const char *data, int len);
 
 	void Off(void)			{ DisplayCommand(0xae); };
 	void On(void)			{ DisplayCommand(0xaf); };
@@ -33,7 +35,7 @@ private:
 
 	nrfx_err_t I2cXfer(const uint8_t *buf, size_t len)
 	{
-		return nrfx_twim_tx(&mTwimInstance, mAddress, buf, len, false);
+		return  nrfx_twim_tx(&mTwimInstance, mAddress, buf, len, false);
 	}
 
 	nrfx_err_t I2cXfer(const std::vector<uint8_t> & payload)
@@ -44,8 +46,3 @@ private:
 	void Init(void);
 };
 
-/*
-SEG
-COM
-PAGE
-*/
