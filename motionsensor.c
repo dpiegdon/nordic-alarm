@@ -1,5 +1,6 @@
 
 #include <stdio.h>
+#include <string.h>
 
 #include "nrfx_spim.h"
 
@@ -29,7 +30,8 @@ void motionsensor_init(uint32_t sck, uint32_t mosi, uint32_t miso, uint32_t ss)
 	}
 }
 
-/*
+void motionsensor_read_valus(void)
+{
 	uint8_t txbuf[2];
 	uint8_t rxbuf[2];
 
@@ -42,9 +44,9 @@ void motionsensor_init(uint32_t sck, uint32_t mosi, uint32_t miso, uint32_t ss)
 							rxbuf, sizeof(rxbuf));
 		if(NRFX_SUCCESS == nrfx_spim_xfer(&spim0, &xfer, 0)) {
 			for(unsigned i = 1; i < sizeof(rxbuf); ++i)
-				printf("r0x%02x=%02x ", r, rxbuf[1]);
+				printf("%02x ", rxbuf[1]);
 		}
 	}
-	printf("\r\n");
-*/
+	printf("\r");
+}
 

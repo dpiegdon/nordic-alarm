@@ -22,13 +22,20 @@ public:
 	void HideDisplay(void)		{ ColorInvert(); DisplayCommand(0xa5); };
 	void ShowDisplay(void)		{ DisplayCommand(0xa4); ColorNormal(); };
 
+	void SetCursorPosition(unsigned col, unsigned page);
+
 	void Test(void);
 
 private:
+	const unsigned mLineCount;
+	const unsigned mColumnCount;
 	bool mFlippedShortEdge;
 	bool mFlippedLongEdge;
 
 	uint8_t mAddress;
+
+	unsigned mCursorX;
+	unsigned mCursorY;
 
 	nrfx_twim_t mTwimInstance;
 	nrfx_twim_config_t mTwimConfig;
@@ -44,5 +51,8 @@ private:
 	}
 
 	void Init(void);
+	void AdvanceCursorPosition(void);
+	bool CorrectCursorPosition(void);
+	void ApplyCursorPosition(void);
 };
 
