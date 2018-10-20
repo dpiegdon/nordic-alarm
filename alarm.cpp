@@ -32,15 +32,17 @@ int main(void)
 	syscalls_set_display(&disp);
 
 	printf("ABCDEFGHIJKLMNOPQRSTUVWXYZ\r\n");
-	nrfx_coredep_delay_us(1000000);
+	nrfx_coredep_delay_us(500000);
 	printf("abcdefghijklmnopqrstuvwxyz\r\n");
-	nrfx_coredep_delay_us(1000000);
+	nrfx_coredep_delay_us(500000);
 	printf("0123456789\r\n");
-	nrfx_coredep_delay_us(1000000);
-	printf("!@#$%^&*()_+-=[]{};'\\:\"|,./<>?\r\n");
-	nrfx_coredep_delay_us(1000000);
-	printf("mmm MMM\r\n");
-	nrfx_coredep_delay_us(1000000);
+	nrfx_coredep_delay_us(500000);
+	printf("!@#$%%^&*()_+-=[]{};'\\:\"|,./<>?\r\n");
+	nrfx_coredep_delay_us(500000);
+	for(int i = 0; i < 16; ++i) {
+		printf("this is line %d\r\n", i);
+		nrfx_coredep_delay_us(200000);
+	}
 	while (1) {
 		motionsensor_read_valus();
 		nrfx_coredep_delay_us(1000);

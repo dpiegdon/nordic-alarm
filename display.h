@@ -27,8 +27,10 @@ public:
 	void Test(void);
 
 private:
-	const unsigned mLineCount;
+	const unsigned mDisplayWidth;
+	const unsigned mDisplayHeight;
 	const unsigned mColumnCount;
+	const unsigned mLineCount;
 	bool mFlippedShortEdge;
 	bool mFlippedLongEdge;
 

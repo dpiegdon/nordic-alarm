@@ -104,12 +104,16 @@ static const uint8_t font[96][5] = {
 	{0x00,0x00,0x00,0x00,0x00}
 };
 
-static const size_t font_width = sizeof(font[0]);
-static const size_t font_draw_width = (font_width+1);
+static const unsigned font_width = sizeof(font[0]);
+static const unsigned font_height = 8;
+static const unsigned font_draw_width = (font_width+1);
+static const unsigned font_draw_height = font_height;
 
 Display::Display(uint32_t sck, uint32_t sda, bool flipShortEdge, bool flipLongEdge)
-	: mLineCount(64/8)
-	, mColumnCount(128/(font_draw_width))
+	: mDisplayWidth(128)
+	, mDisplayHeight(64)
+	, mColumnCount(mDisplayWidth/font_draw_width)
+	, mLineCount(mDisplayHeight/font_draw_height)
 	, mFlippedShortEdge(flipShortEdge)
 	, mFlippedLongEdge(flipLongEdge)
 	, mAddress(0x3c)
@@ -145,10 +149,7 @@ Display::~Display(void)
 
 void Display::Init(void)
 {
-	//DisplayCommand(0xa8, 63);	// multiplex ratio := 63
 	DisplayCommand(0xd3, 0);	// disable display, start line := COM0
-	//DisplayCommand(0x40);		// start line := COM0
-	//DisplayCommand(0xa0);		// map column adr 0 to SEG0
 	if(mFlippedShortEdge)
 		DisplayCommand(0xc8);	// COM output scan direction := inverted
 	else
@@ -208,7 +209,7 @@ void Display::Clear(void)
 	//	0x00, 0x00, 0x00, 0x00,
 	};
 	HideDisplay();
-	for(unsigned i = 0; i < (128*64 / 8 / (sizeof(clear)-1)); ++i)
+	for(unsigned i = 0; i < (mDisplayWidth*mDisplayHeight / 8 / (sizeof(clear)-1)); ++i)
 		I2cXfer(clear, sizeof(clear));
 	ShowDisplay();
 	SetCursorPosition(0, 0);
@@ -258,7 +259,7 @@ void Display::Test(void)
 	uint8_t buf[] = { 0x40, 0x00, 0xee, 0xff, 0xaa, 0xff, 0xaa };
 	//nrfx_coredep_delay_us(1000000);
 
-	for(unsigned i = 0; i < (128*64 / 8 / (sizeof(buf)-1))-1; ++i) { // FIXME -1
+	for(unsigned i = 0; i < (mDisplayWidth*mDisplayHeight / 8 / (sizeof(buf)-1))-1; ++i) { // FIXME -1
 		buf[1] = i;
 		if(NRFX_SUCCESS != I2cXfer(buf, sizeof(buf)))
 			printf("display test: i2c bad.\r\n");
