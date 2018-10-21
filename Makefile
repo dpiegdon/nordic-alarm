@@ -23,12 +23,12 @@ SOURCES_C := \
 	nrfx/drivers/src/prs/nrfx_prs.c \
 	nrfx/drivers/src/nrfx_spim.c \
 	nrfx/drivers/src/nrfx_twim.c \
-	motionsensor.c \
-	uart.c \
 
 SOURCES_CXX := \
 	syscalls.cpp \
-	display.cpp \
+	ssd1306_i2c_display.cpp \
+	mso9250_spi_sensor.cpp \
+	uarte.cpp \
 	$(PROJECT_NAME).cpp
 
 ###

@@ -14,7 +14,7 @@ public:
 
 	void Clear(void);
 	nrfx_err_t PutChar(const char c);
-	ssize_t Write(const char *data, int len);
+	int Write(const char *data, const int len);
 
 	void Off(void)			{ SSD1306DisplayCommand(0xae); };
 	void On(void)			{ SSD1306DisplayCommand(0xaf); };

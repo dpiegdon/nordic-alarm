@@ -3,7 +3,7 @@
 #include <cstring>
 #include <cerrno>
 
-#include "display.h"
+#include "ssd1306_i2c_display.h"
 
 // tama_mini02_font.h
 // copied from https://jared.geek.nz/2014/jan/custom-fonts-for-microcontrollers
@@ -192,9 +192,9 @@ nrfx_err_t SSD1306I2cDisplay::PutChar(const char c)
 	}
 }
 
-ssize_t SSD1306I2cDisplay::Write(const char *data, int len)
+int SSD1306I2cDisplay::Write(const char *data, const int len)
 {
-	for(ssize_t i=0; i<len; ++i)
+	for(int i=0; i<len; ++i)
 		if(NRFX_SUCCESS != PutChar(data[i]))
 			return -EINVAL;
 	return len;

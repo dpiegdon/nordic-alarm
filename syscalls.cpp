@@ -2,18 +2,27 @@
 #include <unistd.h>
 #include <cstdio>
 #include <cerrno>
+#include <cstring>
 
-#include "nrfx_uarte.h"
-
-#include "uart.h"
 #include "syscalls.h"
 
-static SSD1306I2cDisplay * syscall_display = NULL;
+static Uarte * stdio_uarte = NULL;
 
-void syscalls_set_display(SSD1306I2cDisplay * new_display)
+static SSD1306I2cDisplay * stdio_ssd1306 = NULL;
+
+
+void stdio_via_uarte(Uarte * new_uarte)
 {
-	printf("Setting new syscall display.\r\n");
-	syscall_display = new_display;
+	printf("New STDIO: UARTE\r\n");
+	stdio_uarte = new_uarte;
+	printf("Switched STDIO to UARTE\r\n");
+}
+
+void stdio_via_ssd1306(SSD1306I2cDisplay * new_ssd1306)
+{
+	printf("New STDIO: SSD1306\r\n");
+	stdio_ssd1306 = new_ssd1306;
+	printf("Switched STDIO to SSD1306\r\n");
 }
 
 
@@ -22,19 +31,29 @@ __attribute__((used))
 int _write_r(struct _reent *r, int file, char *data, int len)
 {
 	(void)r;
-	(void)file;
 
-	if(file != STDOUT_FILENO)
+	// EasyDMA requires all payload in RAM.
+	// So make sure it really is there.
+	char ramCopy[len];
+	if(!nrfx_is_in_ram(data)) {
+		memcpy(ramCopy, data, len);
+		data = ramCopy;
+	}
+
+	if(STDOUT_FILENO != file)
 		return -ENODEV;
 
-	if(syscall_display) {
-		return syscall_display->Write(data, len);
-	} else {
-		if(NRFX_SUCCESS != nrfx_uarte_tx(&uart0, (unsigned char*)data, len))
-			return -EINVAL;
+	int ret = -ENODEV;
 
-		return len;
-	}
+	// send to *all* found devices
+
+	if(stdio_uarte)
+		ret = stdio_uarte->Write(data, len);
+
+	if(stdio_ssd1306)
+		ret = stdio_ssd1306->Write(data, len);
+
+	return ret;
 }
 
 extern "C"
@@ -42,14 +61,13 @@ __attribute__((used))
 int _read_r(struct _reent *r, int file, char *data, int len)
 {
 	(void)r;
-	(void)file;
 
-	if(file != STDIN_FILENO)
+	if(STDIN_FILENO != file)
 		return -ENODEV;
 
-	if(NRFX_SUCCESS != nrfx_uarte_rx(&uart0, (unsigned char*)data, len))
-		return -EINVAL;
+	if(stdio_uarte)
+		return stdio_uarte->Read(data, len);
 
-	return len;
+	return -ENODEV;
 }
 
