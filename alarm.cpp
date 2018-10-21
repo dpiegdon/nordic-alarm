@@ -43,6 +43,7 @@ int main(void)
 		printf("this is line %d\r\n", i);
 		nrfx_coredep_delay_us(200000);
 	}
+	disp.Test();
 	while (1) {
 		motionsensor_read_valus();
 		nrfx_coredep_delay_us(1000);

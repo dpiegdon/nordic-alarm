@@ -140,12 +140,10 @@ Display::Display(uint32_t sck, uint32_t sda, bool flipShortEdge, bool flipLongEd
 	Init();
 }
 
-/*
 Display::~Display(void)
 {
 	nrfx_twim_disable(&mTwimInstance);
 }
-*/
 
 void Display::Init(void)
 {
@@ -256,14 +254,11 @@ ssize_t Display::Write(const char *data, int len)
 
 void Display::Test(void)
 {
-	uint8_t buf[] = { 0x40, 0x00, 0xee, 0xff, 0xaa, 0xff, 0xaa };
-	//nrfx_coredep_delay_us(1000000);
-
-	for(unsigned i = 0; i < (mDisplayWidth*mDisplayHeight / 8 / (sizeof(buf)-1))-1; ++i) { // FIXME -1
-		buf[1] = i;
-		if(NRFX_SUCCESS != I2cXfer(buf, sizeof(buf)))
-			printf("display test: i2c bad.\r\n");
+	unsigned offset=0;
+	while(1) {
+		DisplayCommand(uint8_t(0x40 + offset));
+		nrfx_coredep_delay_us(100000);
+		offset = (offset + 1) % 64;
 	}
-
 }
 

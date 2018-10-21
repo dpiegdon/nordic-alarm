@@ -10,6 +10,7 @@
 class Display {
 public:
 	Display(uint32_t sck, uint32_t sda, bool flipShortEdge=false, bool flipLongEdge=false);
+	~Display(void);
 
 	void Clear(void);
 	nrfx_err_t PutChar(const char c);
