@@ -119,6 +119,11 @@ SSD1306I2cDisplay::SSD1306I2cDisplay(uint32_t sck, uint32_t sda, bool flipShortE
 	, mFlippedShortEdge(flipShortEdge)
 	, mFlippedLongEdge(flipLongEdge)
 	, mAddress(0x3c)
+	, mClearCommand{ 0x40,
+			  0x00, 0x00, 0x00, 0x00,
+			  0x00, 0x00, 0x00, 0x00,
+			  0x00, 0x00, 0x00, 0x00,
+			  0x00, 0x00, 0x00, 0x00, }
 {
 	mTwimInstance.p_twim       = NRF_TWIM1;
 	mTwimInstance.drv_inst_idx = NRFX_TWIM1_INST_IDX;
@@ -147,70 +152,14 @@ SSD1306I2cDisplay::~SSD1306I2cDisplay(void)
 	nrfx_twim_disable(&mTwimInstance);
 }
 
-void SSD1306I2cDisplay::Init(void)
-{
-	SSD1306DisplayCommand(0xd3, 0);	// disable display, start line := COM0
-	if(mFlippedShortEdge)
-		SSD1306DisplayCommand(0xc8);	// COM output scan direction := inverted
-	else
-		SSD1306DisplayCommand(0xc0);	// COM output scan direction := normal mode
-	SSD1306DisplayCommand(0xda, 0x12);	// "alternative" COM pin config, disable COM left/right remap
-	SSD1306DisplayCommand(0x81, 127);	// set contrast for to 127
-	SSD1306DisplayCommand(0xa4);		// disable entire display on (?)
-	SSD1306DisplayCommand(0xd5, 0x80);	// set OSC frequency: DIV=1, F=0b1000 (400 KHz?)
-	SSD1306DisplayCommand(0x8d, 0x14);	// enable charge pump regulator during display on
-	SSD1306DisplayCommand(0x20, 0);	// set horizontal addressing mode
-	On();
-	Clear();
-}
-
-bool SSD1306I2cDisplay::CorrectCursorPosition(void)
-{
-	if(mCursorX >= mColumnCount) {
-		mCursorX = 0;
-		mCursorY += 1;
-		if(mCursorY >= mLineCount) {
-			// FIXME: handle scrolling
-			mCursorY = 0;
-		}
-		return true;
-	} else {
-		return false;
-	}
-}
-
-void SSD1306I2cDisplay::ApplyCursorPosition(void)
-{
-	CorrectCursorPosition();
-	SSD1306DisplayCommand(0x21, uint8_t(font_draw_width*mCursorX), 127);
-	SSD1306DisplayCommand(0x22, uint8_t(mCursorY), uint8_t(mCursorY));
-}
-
-void SSD1306I2cDisplay::SetCursorPosition(unsigned col, unsigned page)
-{
-	mCursorX = col;
-	mCursorY = page;
-	ApplyCursorPosition();
-}
-
-void SSD1306I2cDisplay::AdvanceCursorPosition(void)
-{
-	mCursorX += 1;
-	ApplyCursorPosition();
-}
-
 void SSD1306I2cDisplay::Clear(void)
 {
-	uint8_t clear[] = {
-		0x40,
-		0x00, 0x00, 0x00, 0x00,
-		0x00, 0x00, 0x00, 0x00,
-	};
 	HideDisplay();
-	for(unsigned i = 0; i < (mDisplayWidth*mDisplayHeight / 8 / (sizeof(clear)-1)); ++i)
-		I2cXfer(clear, sizeof(clear));
+	SetViewPortY(0);
+	for(unsigned i = 0; i < (mDisplayWidth*mDisplayHeight / 8 / (sizeof(mClearCommand)-1)); ++i)
+		I2cXfer(mClearCommand, sizeof(mClearCommand));
 	ShowDisplay();
-	SetCursorPosition(0, 0);
+	CursorSetPosition(0, 0);
 }
 
 nrfx_err_t SSD1306I2cDisplay::PutChar(const char c)
@@ -218,10 +167,10 @@ nrfx_err_t SSD1306I2cDisplay::PutChar(const char c)
 	unsigned l = c;
 
 	if(l == '\n') {
-		SetCursorPosition(mCursorX, mCursorY+1);
+		CursorSetPosition(mCursorX, mCursorY+1);
 		return NRFX_SUCCESS;
 	} else if(l == '\r') {
-		SetCursorPosition(0, mCursorY);
+		CursorSetPosition(0, mCursorY);
 		return NRFX_SUCCESS;
 	} else if((l < ' ') || (l > '~')) {
 		return NRFX_ERROR_BUSY;
@@ -237,8 +186,7 @@ nrfx_err_t SSD1306I2cDisplay::PutChar(const char c)
 		nrfx_err_t ret = I2cXfer(buf, sizeof(buf));
 
 		mCursorX += 1;
-		if(CorrectCursorPosition())
-			ApplyCursorPosition();
+		CursorApplyPosition();
 
 		return ret;
 	}
@@ -252,13 +200,51 @@ ssize_t SSD1306I2cDisplay::Write(const char *data, int len)
 	return len;
 }
 
-void SSD1306I2cDisplay::Test(void)
+void SSD1306I2cDisplay::CursorSetPosition(unsigned col, unsigned page)
 {
-	unsigned offset=0;
-	while(1) {
-		SSD1306DisplayCommand(uint8_t(0x40 + offset));
-		nrfx_coredep_delay_us(100000);
-		offset = (offset + 1) % 64;
+	mCursorX = col;
+	mCursorY = page;
+	CursorApplyPosition();
+}
+
+void SSD1306I2cDisplay::Init(void)
+{
+	SSD1306DisplayCommand(0xd3, 0);		// disable display, start line := COM0
+	if(mFlippedShortEdge)
+		SSD1306DisplayCommand(0xc8);	// COM output scan direction := inverted
+	else
+		SSD1306DisplayCommand(0xc0);	// COM output scan direction := normal mode
+	SSD1306DisplayCommand(0xda, 0x12);	// "alternative" COM pin config, disable COM left/right remap
+	SSD1306DisplayCommand(0x81, 127);	// set contrast for to 127
+	SSD1306DisplayCommand(0xa4);		// disable entire display on (?)
+	SSD1306DisplayCommand(0xd5, 0x80);	// set OSC frequency: DIV=1, F=0b1000 (400 KHz?)
+	SSD1306DisplayCommand(0x8d, 0x14);	// enable charge pump regulator during display on
+	SSD1306DisplayCommand(0x20, 0);		// set horizontal addressing mode
+	On();
+	Clear();
+}
+
+void SSD1306I2cDisplay::CursorApplyPosition(void)
+{
+	bool clearLine = false;
+	if(mCursorX >= mColumnCount) {
+		mCursorX = 0;
+		mCursorY += 1;
 	}
+	if(mCursorY >= mLineCount) {
+		mCursorY = mLineCount-1;
+		SetViewPortY(mViewPortY + font_draw_height);
+		clearLine = true;
+	}
+
+	uint8_t col = mCursorX * font_draw_width;
+	uint8_t page = (mViewPortY/font_draw_height + mCursorY) % (mDisplayHeight / font_draw_height);
+	SSD1306DisplayCommand(0x22, page, page);
+	if(clearLine) {
+		SSD1306DisplayCommand(0x21, 0, uint8_t(mDisplayWidth-1));
+		for(unsigned i = 0; i < (mDisplayWidth / (sizeof(mClearCommand)-1)); ++i)
+			I2cXfer(mClearCommand, sizeof(mClearCommand));
+	}
+	SSD1306DisplayCommand(0x21, col, uint8_t(mDisplayWidth-1));
 }
 

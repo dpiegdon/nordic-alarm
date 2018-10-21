@@ -23,9 +23,7 @@ public:
 	void HideDisplay(void)		{ ColorInvert(); SSD1306DisplayCommand(0xa5); };
 	void ShowDisplay(void)		{ SSD1306DisplayCommand(0xa4); ColorNormal(); };
 
-	void SetCursorPosition(unsigned col, unsigned page);
-
-	void Test(void);
+	void CursorSetPosition(unsigned col, unsigned page);
 
 private:
 	const unsigned mDisplayWidth;
@@ -36,11 +34,19 @@ private:
 	const bool mFlippedLongEdge;
 	const uint8_t mAddress;
 
+	const uint8_t mClearCommand[17];
+
 	nrfx_twim_t mTwimInstance;
 	nrfx_twim_config_t mTwimConfig;
 
 	unsigned mCursorX;
 	unsigned mCursorY;
+	unsigned mViewPortY;
+
+
+	void Init(void);
+
+	void CursorApplyPosition(void);
 
 	nrfx_err_t I2cXfer(const uint8_t *buf, size_t len)
 	{
@@ -52,9 +58,10 @@ private:
 		return I2cXfer(&payload[0], payload.size());
 	}
 
-	void Init(void);
-	void AdvanceCursorPosition(void);
-	bool CorrectCursorPosition(void);
-	void ApplyCursorPosition(void);
+	void SetViewPortY(unsigned y)
+	{
+		mViewPortY = y % mDisplayHeight;
+		SSD1306DisplayCommand(uint8_t(0x40 + mViewPortY));
+	}
 };
 
