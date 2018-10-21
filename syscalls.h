@@ -2,5 +2,5 @@
 
 #include "display.h"
 
-void syscalls_set_display(Display * new_display);
+void syscalls_set_display(SSD1306I2cDisplay * new_display);
 

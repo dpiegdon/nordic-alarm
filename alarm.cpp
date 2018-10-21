@@ -26,7 +26,7 @@ int main(void)
 			, NRF_GPIO_PIN_MAP(0, 8)
 			);
 
-	Display disp(NRF_GPIO_PIN_MAP(1, 1)
+	SSD1306I2cDisplay disp(NRF_GPIO_PIN_MAP(1, 1)
 		   , NRF_GPIO_PIN_MAP(1, 2)
 		   );
 	syscalls_set_display(&disp);

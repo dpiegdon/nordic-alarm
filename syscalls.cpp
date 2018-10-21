@@ -8,9 +8,9 @@
 #include "uart.h"
 #include "syscalls.h"
 
-static Display * syscall_display = NULL;
+static SSD1306I2cDisplay * syscall_display = NULL;
 
-void syscalls_set_display(Display * new_display)
+void syscalls_set_display(SSD1306I2cDisplay * new_display)
 {
 	printf("Setting new syscall display.\r\n");
 	syscall_display = new_display;

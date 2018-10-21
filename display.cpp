@@ -5,6 +5,8 @@
 
 #include "display.h"
 
+// tama_mini02_font.h
+// copied from https://jared.geek.nz/2014/jan/custom-fonts-for-microcontrollers
 static const uint8_t font[96][5] = {
 	{0x00,0x00,0x00,0x00,0x00}, //  
 	{0x2f,0x00,0x00,0x00,0x00}, // !
@@ -109,7 +111,7 @@ static const unsigned font_height = 8;
 static const unsigned font_draw_width = (font_width+1);
 static const unsigned font_draw_height = font_height;
 
-Display::Display(uint32_t sck, uint32_t sda, bool flipShortEdge, bool flipLongEdge)
+SSD1306I2cDisplay::SSD1306I2cDisplay(uint32_t sck, uint32_t sda, bool flipShortEdge, bool flipLongEdge)
 	: mDisplayWidth(128)
 	, mDisplayHeight(64)
 	, mColumnCount(mDisplayWidth/font_draw_width)
@@ -140,29 +142,29 @@ Display::Display(uint32_t sck, uint32_t sda, bool flipShortEdge, bool flipLongEd
 	Init();
 }
 
-Display::~Display(void)
+SSD1306I2cDisplay::~SSD1306I2cDisplay(void)
 {
 	nrfx_twim_disable(&mTwimInstance);
 }
 
-void Display::Init(void)
+void SSD1306I2cDisplay::Init(void)
 {
-	DisplayCommand(0xd3, 0);	// disable display, start line := COM0
+	SSD1306DisplayCommand(0xd3, 0);	// disable display, start line := COM0
 	if(mFlippedShortEdge)
-		DisplayCommand(0xc8);	// COM output scan direction := inverted
+		SSD1306DisplayCommand(0xc8);	// COM output scan direction := inverted
 	else
-		DisplayCommand(0xc0);	// COM output scan direction := normal mode
-	DisplayCommand(0xda, 0x12);	// "alternative" COM pin config, disable COM left/right remap
-	DisplayCommand(0x81, 127);	// set contrast for to 127
-	DisplayCommand(0xa4);		// disable entire display on (?)
-	DisplayCommand(0xd5, 0x80);	// set OSC frequency: DIV=1, F=0b1000 (400 KHz?)
-	DisplayCommand(0x8d, 0x14);	// enable charge pump regulator during display on
-	DisplayCommand(0x20, 0);	// set horizontal addressing mode
+		SSD1306DisplayCommand(0xc0);	// COM output scan direction := normal mode
+	SSD1306DisplayCommand(0xda, 0x12);	// "alternative" COM pin config, disable COM left/right remap
+	SSD1306DisplayCommand(0x81, 127);	// set contrast for to 127
+	SSD1306DisplayCommand(0xa4);		// disable entire display on (?)
+	SSD1306DisplayCommand(0xd5, 0x80);	// set OSC frequency: DIV=1, F=0b1000 (400 KHz?)
+	SSD1306DisplayCommand(0x8d, 0x14);	// enable charge pump regulator during display on
+	SSD1306DisplayCommand(0x20, 0);	// set horizontal addressing mode
 	On();
 	Clear();
 }
 
-bool Display::CorrectCursorPosition(void)
+bool SSD1306I2cDisplay::CorrectCursorPosition(void)
 {
 	if(mCursorX >= mColumnCount) {
 		mCursorX = 0;
@@ -177,34 +179,32 @@ bool Display::CorrectCursorPosition(void)
 	}
 }
 
-void Display::ApplyCursorPosition(void)
+void SSD1306I2cDisplay::ApplyCursorPosition(void)
 {
 	CorrectCursorPosition();
-	DisplayCommand(0x21, uint8_t(font_draw_width*mCursorX), 127);
-	DisplayCommand(0x22, uint8_t(mCursorY), uint8_t(mCursorY));
+	SSD1306DisplayCommand(0x21, uint8_t(font_draw_width*mCursorX), 127);
+	SSD1306DisplayCommand(0x22, uint8_t(mCursorY), uint8_t(mCursorY));
 }
 
-void Display::SetCursorPosition(unsigned col, unsigned page)
+void SSD1306I2cDisplay::SetCursorPosition(unsigned col, unsigned page)
 {
 	mCursorX = col;
 	mCursorY = page;
 	ApplyCursorPosition();
 }
 
-void Display::AdvanceCursorPosition(void)
+void SSD1306I2cDisplay::AdvanceCursorPosition(void)
 {
 	mCursorX += 1;
 	ApplyCursorPosition();
 }
 
-void Display::Clear(void)
+void SSD1306I2cDisplay::Clear(void)
 {
 	uint8_t clear[] = {
 		0x40,
 		0x00, 0x00, 0x00, 0x00,
-	//	0x00, 0x00, 0x00, 0x00,
-	//	0x00, 0x00, 0x00, 0x00,
-	//	0x00, 0x00, 0x00, 0x00,
+		0x00, 0x00, 0x00, 0x00,
 	};
 	HideDisplay();
 	for(unsigned i = 0; i < (mDisplayWidth*mDisplayHeight / 8 / (sizeof(clear)-1)); ++i)
@@ -213,7 +213,7 @@ void Display::Clear(void)
 	SetCursorPosition(0, 0);
 }
 
-nrfx_err_t Display::PutChar(const char c)
+nrfx_err_t SSD1306I2cDisplay::PutChar(const char c)
 {
 	unsigned l = c;
 
@@ -244,7 +244,7 @@ nrfx_err_t Display::PutChar(const char c)
 	}
 }
 
-ssize_t Display::Write(const char *data, int len)
+ssize_t SSD1306I2cDisplay::Write(const char *data, int len)
 {
 	for(ssize_t i=0; i<len; ++i)
 		if(NRFX_SUCCESS != PutChar(data[i]))
@@ -252,11 +252,11 @@ ssize_t Display::Write(const char *data, int len)
 	return len;
 }
 
-void Display::Test(void)
+void SSD1306I2cDisplay::Test(void)
 {
 	unsigned offset=0;
 	while(1) {
-		DisplayCommand(uint8_t(0x40 + offset));
+		SSD1306DisplayCommand(uint8_t(0x40 + offset));
 		nrfx_coredep_delay_us(100000);
 		offset = (offset + 1) % 64;
 	}
