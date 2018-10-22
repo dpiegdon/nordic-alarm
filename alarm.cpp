@@ -30,7 +30,7 @@ int main(void)
 					NRF_GPIO_PIN_MAP(0, 8)  );
 
 	// disable line-buffering
-	//setvbuf(stdout, NULL, _IONBF, 0);
+	//setvbuf(stdout, NULL, _IONBF, 0); // FIXME triggers bug
 
 	while (1) {
 		motionSensor.ReadValues();

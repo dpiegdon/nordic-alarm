@@ -34,7 +34,7 @@ int _write_r(struct _reent *r, int file, char *data, int len)
 
 	// EasyDMA requires all payload in RAM.
 	// So make sure it really is there.
-	char ramCopy[len];
+	char ramCopy[len]; // FIXME: ISO C++ forbids variable length array 'ramCopy'
 	if(!nrfx_is_in_ram(data)) {
 		memcpy(ramCopy, data, len);
 		data = ramCopy;
