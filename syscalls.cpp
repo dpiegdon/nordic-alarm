@@ -3,6 +3,7 @@
 #include <cstdio>
 #include <cerrno>
 #include <cstring>
+#include <algorithm>
 
 #include "syscalls.h"
 
@@ -32,28 +33,41 @@ int _write_r(struct _reent *r, int file, char *data, int len)
 {
 	(void)r;
 
-	// EasyDMA requires all payload in RAM.
-	// So make sure it really is there.
-	char ramCopy[len]; // FIXME: ISO C++ forbids variable length array 'ramCopy'
+	if(len < 0)
+		return -EINVAL;
+
 	if(!nrfx_is_in_ram(data)) {
-		memcpy(ramCopy, data, len);
-		data = ramCopy;
+		// EasyDMA requires all payload in RAM.
+		// So make sure it really is there.
+		unsigned todo = len;
+		char ramCopy[16];
+		while(todo) {
+			unsigned doNow = std::min(todo, sizeof(ramCopy));
+			memcpy(ramCopy, data, doNow);
+			int ret = _write_r(r, file, ramCopy, doNow);
+			if(ret < 0)
+				return ret;
+			data += doNow;
+			todo -= doNow;
+		}
+
+		return len;
+	} else {
+		if(STDOUT_FILENO != file)
+			return -ENODEV;
+
+		int ret = -ENODEV;
+
+		// send to *all* found devices
+
+		if(stdio_uarte)
+			ret = stdio_uarte->Write(data, len);
+
+		if(stdio_ssd1306)
+			ret = stdio_ssd1306->Write(data, len);
+
+		return ret;
 	}
-
-	if(STDOUT_FILENO != file)
-		return -ENODEV;
-
-	int ret = -ENODEV;
-
-	// send to *all* found devices
-
-	if(stdio_uarte)
-		ret = stdio_uarte->Write(data, len);
-
-	if(stdio_ssd1306)
-		ret = stdio_ssd1306->Write(data, len);
-
-	return ret;
 }
 
 extern "C"
