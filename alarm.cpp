@@ -19,7 +19,7 @@ int main(void)
 		 );
 	stdio_via_uarte(&uarte);
 
-	SSD1306I2cDisplay disp(NRF_GPIO_PIN_MAP(1, 1)
+	Ssd1306I2cDisplay disp(NRF_GPIO_PIN_MAP(1, 1)
 		   , NRF_GPIO_PIN_MAP(1, 2)
 		   );
 	stdio_via_ssd1306(&disp);

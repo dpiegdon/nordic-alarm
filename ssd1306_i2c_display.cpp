@@ -111,7 +111,7 @@ static const unsigned font_height = 8;
 static const unsigned font_draw_width = (font_width+1);
 static const unsigned font_draw_height = font_height;
 
-SSD1306I2cDisplay::SSD1306I2cDisplay(uint32_t sck, uint32_t sda, bool flipShortEdge, bool flipLongEdge)
+Ssd1306I2cDisplay::Ssd1306I2cDisplay(uint32_t sck, uint32_t sda, bool flipShortEdge, bool flipLongEdge)
 	: mDisplayWidth(128)
 	, mDisplayHeight(64)
 	, mColumnCount(mDisplayWidth/font_draw_width)
@@ -147,12 +147,12 @@ SSD1306I2cDisplay::SSD1306I2cDisplay(uint32_t sck, uint32_t sda, bool flipShortE
 	Init();
 }
 
-SSD1306I2cDisplay::~SSD1306I2cDisplay(void)
+Ssd1306I2cDisplay::~Ssd1306I2cDisplay(void)
 {
 	nrfx_twim_disable(&mTwimInstance);
 }
 
-void SSD1306I2cDisplay::Clear(void)
+void Ssd1306I2cDisplay::Clear(void)
 {
 	HideDisplay();
 	SetViewPortY(0);
@@ -162,7 +162,7 @@ void SSD1306I2cDisplay::Clear(void)
 	CursorSetPosition(0, 0);
 }
 
-nrfx_err_t SSD1306I2cDisplay::PutChar(const char c)
+nrfx_err_t Ssd1306I2cDisplay::PutChar(const char c)
 {
 	unsigned l = c;
 
@@ -192,7 +192,7 @@ nrfx_err_t SSD1306I2cDisplay::PutChar(const char c)
 	}
 }
 
-int SSD1306I2cDisplay::Write(const char *data, const int len)
+int Ssd1306I2cDisplay::Write(const char *data, const int len)
 {
 	for(int i=0; i<len; ++i)
 		if(NRFX_SUCCESS != PutChar(data[i]))
@@ -200,14 +200,14 @@ int SSD1306I2cDisplay::Write(const char *data, const int len)
 	return len;
 }
 
-void SSD1306I2cDisplay::CursorSetPosition(unsigned col, unsigned page)
+void Ssd1306I2cDisplay::CursorSetPosition(unsigned col, unsigned page)
 {
 	mCursorX = col;
 	mCursorY = page;
 	CursorApplyPosition();
 }
 
-void SSD1306I2cDisplay::Init(void)
+void Ssd1306I2cDisplay::Init(void)
 {
 	SSD1306DisplayCommand(0xd3, 0);		// disable display, start line := COM0
 	if(mFlippedShortEdge)
@@ -224,7 +224,7 @@ void SSD1306I2cDisplay::Init(void)
 	Clear();
 }
 
-void SSD1306I2cDisplay::CursorApplyPosition(void)
+void Ssd1306I2cDisplay::CursorApplyPosition(void)
 {
 	bool clearLine = false;
 	if(mCursorX >= mColumnCount) {

@@ -7,10 +7,10 @@
 
 #define SSD1306DisplayCommand(...) I2cXfer({0x00, __VA_ARGS__})
 
-class SSD1306I2cDisplay {
+class Ssd1306I2cDisplay {
 public:
-	SSD1306I2cDisplay(uint32_t sck, uint32_t sda, bool flipShortEdge=false, bool flipLongEdge=false);
-	~SSD1306I2cDisplay(void);
+	Ssd1306I2cDisplay(uint32_t sck, uint32_t sda, bool flipShortEdge=false, bool flipLongEdge=false);
+	~Ssd1306I2cDisplay(void);
 
 	void Clear(void);
 	nrfx_err_t PutChar(const char c);

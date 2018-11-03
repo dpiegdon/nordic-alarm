@@ -7,5 +7,5 @@
 void stdio_via_uarte(Uarte * uarte);
 
 // use SSD1306 for all stdio
-void stdio_via_ssd1306(SSD1306I2cDisplay * new_display);
+void stdio_via_ssd1306(Ssd1306I2cDisplay * new_display);
 
