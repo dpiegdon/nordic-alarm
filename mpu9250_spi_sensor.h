@@ -4,9 +4,9 @@
 
 #include <cstdint>
 
-class Mso9250SpiSensor {
+class Mpu9250SpiSensor {
 public:
-	Mso9250SpiSensor(uint32_t sck, uint32_t mosi, uint32_t miso, uint32_t ss);
+	Mpu9250SpiSensor(uint32_t sck, uint32_t mosi, uint32_t miso, uint32_t ss);
 	void ReadValues(void);
 
 private:

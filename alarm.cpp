@@ -6,7 +6,7 @@
 #include "nrf_gpio.h"
 
 #include "uarte.h"
-#include "mso9250_spi_sensor.h"
+#include "mpu9250_spi_sensor.h"
 #include "ssd1306_i2c_display.h"
 #include "syscalls.h"
 
@@ -24,7 +24,7 @@ int main(void)
 		   );
 	stdio_via_ssd1306(&disp);
 
-	Mso9250SpiSensor motionSensor(	NRF_GPIO_PIN_MAP(0, 5),
+	Mpu9250SpiSensor motionSensor(	NRF_GPIO_PIN_MAP(0, 5),
 					NRF_GPIO_PIN_MAP(0, 6),
 					NRF_GPIO_PIN_MAP(0, 7),
 					NRF_GPIO_PIN_MAP(0, 8)  );

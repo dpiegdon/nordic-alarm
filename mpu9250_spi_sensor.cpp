@@ -2,9 +2,9 @@
 #include <cstdio>
 #include <cstring>
 
-#include "mso9250_spi_sensor.h"
+#include "mpu9250_spi_sensor.h"
 
-Mso9250SpiSensor::Mso9250SpiSensor(uint32_t sck, uint32_t mosi, uint32_t miso, uint32_t ss)
+Mpu9250SpiSensor::Mpu9250SpiSensor(uint32_t sck, uint32_t mosi, uint32_t miso, uint32_t ss)
 {
 	mSpimInstance.p_reg = NRFX_CONCAT_2(NRF_SPIM, 0);
 	mSpimInstance.drv_inst_idx = NRFX_CONCAT_3(NRFX_SPIM, 0, _INST_IDX);
@@ -27,7 +27,7 @@ Mso9250SpiSensor::Mso9250SpiSensor(uint32_t sck, uint32_t mosi, uint32_t miso, u
 	}
 }
 
-void Mso9250SpiSensor::ReadValues(void)
+void Mpu9250SpiSensor::ReadValues(void)
 {
 	uint8_t txbuf[2];
 	uint8_t rxbuf[2];

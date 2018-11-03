@@ -27,7 +27,7 @@ SOURCES_C := \
 SOURCES_CXX := \
 	syscalls.cpp \
 	ssd1306_i2c_display.cpp \
-	mso9250_spi_sensor.cpp \
+	mpu9250_spi_sensor.cpp \
 	uarte.cpp \
 	$(PROJECT_NAME).cpp
 
