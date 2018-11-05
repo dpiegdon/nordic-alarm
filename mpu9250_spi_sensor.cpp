@@ -1,11 +1,14 @@
 
 #include <cstdio>
 #include <cstring>
+#include <machine/endian.h>
 
 #include "mpu9250_spi_sensor.h"
 
 Mpu9250SpiSensor::Mpu9250SpiSensor(uint32_t sck, uint32_t mosi, uint32_t miso, uint32_t ss)
 {
+	// XXX interrupt line?
+
 	mSpimInstance.p_reg = NRFX_CONCAT_2(NRF_SPIM, 0);
 	mSpimInstance.drv_inst_idx = NRFX_CONCAT_3(NRFX_SPIM, 0, _INST_IDX);
 
@@ -27,28 +30,210 @@ Mpu9250SpiSensor::Mpu9250SpiSensor(uint32_t sck, uint32_t mosi, uint32_t miso, u
 	}
 }
 
-void Mpu9250SpiSensor::ReadValues(void)
+bool Mpu9250SpiSensor::Access1Reg8(uint8_t addr, bool read, uint8_t *reg1)
 {
-	uint8_t txbuf[2];
-	uint8_t rxbuf[2];
+	struct Hdr3Reg16 {
+		uint8_t header;
+		uint8_t reg1;
+	} __attribute__((packed));
 
-	for(int r = 0x3b; r <= 0x40; ++r) {
-		const bool read = true;
+	union Payload3Reg16 {
+		struct Hdr3Reg16 fields;
+		uint8_t raw[sizeof(Hdr3Reg16)];
 
-		memset(txbuf, 0, sizeof(txbuf));
-		txbuf[0] = (read?1:0)<<7 | r;
+	} __attribute__((packed));
 
-		nrfx_spim_xfer_desc_t xfer;
-		xfer.p_tx_buffer = txbuf;
-		xfer.tx_length = sizeof(txbuf);
-		xfer.p_rx_buffer = rxbuf;
-		xfer.rx_length = sizeof(rxbuf);
+	union Payload3Reg16 rxbuf;
+	union Payload3Reg16 txbuf;
 
-		if(NRFX_SUCCESS == nrfx_spim_xfer(&mSpimInstance, &xfer, 0)) {
-			for(unsigned i = 1; i < sizeof(rxbuf); ++i)
-				printf("%02x ", rxbuf[1]);
-		}
+	nrfx_spim_xfer_desc_t xfer;
+
+	if(!read) {
+		txbuf.fields.reg1 = *reg1;
+	} else {
+		memset(&txbuf, 0, sizeof(txbuf));
 	}
-	printf("\r\n");
+	txbuf.fields.header = SpiTransferHeader(read, addr);
+
+	xfer.p_tx_buffer = txbuf.raw;
+	xfer.tx_length = sizeof(txbuf);
+	xfer.p_rx_buffer = rxbuf.raw;
+	xfer.rx_length = sizeof(rxbuf);
+
+	if(NRFX_SUCCESS == nrfx_spim_xfer(&mSpimInstance, &xfer, 0)) {
+		if(read) {
+			*reg1 = rxbuf.fields.reg1;
+		}
+		return true;
+	} else {
+		return false;
+	}
+}
+
+bool Mpu9250SpiSensor::Access1Reg16(uint8_t addr, bool read, uint16_t *reg1)
+{
+	struct Hdr3Reg16 {
+		uint8_t header;
+		uint16_t reg1;
+	} __attribute__((packed));
+
+	union Payload3Reg16 {
+		struct Hdr3Reg16 fields;
+		uint8_t raw[sizeof(Hdr3Reg16)];
+
+	} __attribute__((packed));
+
+	union Payload3Reg16 rxbuf;
+	union Payload3Reg16 txbuf;
+
+	nrfx_spim_xfer_desc_t xfer;
+
+	if(!read) {
+		txbuf.fields.reg1 = __htons(*reg1);
+	} else {
+		memset(&txbuf, 0, sizeof(txbuf));
+	}
+	txbuf.fields.header = SpiTransferHeader(read, addr);
+
+	xfer.p_tx_buffer = txbuf.raw;
+	xfer.tx_length = sizeof(txbuf);
+	xfer.p_rx_buffer = rxbuf.raw;
+	xfer.rx_length = sizeof(rxbuf);
+
+	if(NRFX_SUCCESS == nrfx_spim_xfer(&mSpimInstance, &xfer, 0)) {
+		if(read) {
+			*reg1 = (uint16_t)__ntohs(rxbuf.fields.reg1);
+		}
+		return true;
+	} else {
+		return false;
+	}
+}
+
+bool Mpu9250SpiSensor::Access2Reg16(uint8_t addr, bool read, uint16_t *reg1, uint16_t *reg2)
+{
+	struct Hdr3Reg16 {
+		uint8_t header;
+		uint16_t reg1;
+		uint16_t reg2;
+	} __attribute__((packed));
+
+	union Payload3Reg16 {
+		struct Hdr3Reg16 fields;
+		uint8_t raw[sizeof(Hdr3Reg16)];
+
+	} __attribute__((packed));
+
+	union Payload3Reg16 rxbuf;
+	union Payload3Reg16 txbuf;
+
+	nrfx_spim_xfer_desc_t xfer;
+
+	if(!read) {
+		txbuf.fields.reg1 = __htons(*reg1);
+		txbuf.fields.reg2 = __htons(*reg2);
+	} else {
+		memset(&txbuf, 0, sizeof(txbuf));
+	}
+	txbuf.fields.header = SpiTransferHeader(read, addr);
+
+	xfer.p_tx_buffer = txbuf.raw;
+	xfer.tx_length = sizeof(txbuf);
+	xfer.p_rx_buffer = rxbuf.raw;
+	xfer.rx_length = sizeof(rxbuf);
+
+	if(NRFX_SUCCESS == nrfx_spim_xfer(&mSpimInstance, &xfer, 0)) {
+		if(read) {
+			*reg1 = (uint16_t)__ntohs(rxbuf.fields.reg1);
+			*reg2 = (uint16_t)__ntohs(rxbuf.fields.reg2);
+		}
+		return true;
+	} else {
+		return false;
+	}
+}
+
+bool Mpu9250SpiSensor::Access3Reg16(uint8_t addr, bool read, uint16_t *reg1, uint16_t *reg2, uint16_t *reg3)
+{
+	struct Hdr3Reg16 {
+		uint8_t header;
+		uint16_t reg1;
+		uint16_t reg2;
+		uint16_t reg3;
+	} __attribute__((packed));
+
+	union Payload3Reg16 {
+		struct Hdr3Reg16 fields;
+		uint8_t raw[sizeof(Hdr3Reg16)];
+
+	} __attribute__((packed));
+
+	union Payload3Reg16 rxbuf;
+	union Payload3Reg16 txbuf;
+
+	nrfx_spim_xfer_desc_t xfer;
+
+	if(!read) {
+		txbuf.fields.reg1 = __htons(*reg1);
+		txbuf.fields.reg2 = __htons(*reg2);
+		txbuf.fields.reg3 = __htons(*reg3);
+	} else {
+		memset(&txbuf, 0, sizeof(txbuf));
+	}
+	txbuf.fields.header = SpiTransferHeader(read, addr);
+
+	xfer.p_tx_buffer = txbuf.raw;
+	xfer.tx_length = sizeof(txbuf);
+	xfer.p_rx_buffer = rxbuf.raw;
+	xfer.rx_length = sizeof(rxbuf);
+
+	if(NRFX_SUCCESS == nrfx_spim_xfer(&mSpimInstance, &xfer, 0)) {
+		if(read) {
+			*reg1 = (uint16_t)__ntohs(rxbuf.fields.reg1);
+			*reg2 = (uint16_t)__ntohs(rxbuf.fields.reg2);
+			*reg3 = (uint16_t)__ntohs(rxbuf.fields.reg3);
+		}
+		return true;
+	} else {
+		return false;
+	}
+}
+
+bool Mpu9250SpiSensor::ModeWakeOnMotion(void)
+{
+	if(!ChangeReg16(regPwrMgmt,
+			~(   regPwrMgmt_Cycle
+			   | regPwrMgmt_Sleep
+			   | regPwrMgmt_Gyro_StandBy
+			   | regPwrMgmt_Dis_XGyro
+			   | regPwrMgmt_Dis_YGyro
+			   | regPwrMgmt_Dis_ZGyro ),
+			(    regPwrMgmt_Dis_Xaccel
+			   | regPwrMgmt_Dis_Yaccel
+			   | regPwrMgmt_Dis_Zaccel )
+			) )
+		return false;
+
+	if(!ChangeReg16(regAccelConfig,
+			~(   regAccelConfig_FChoic_B(0xff)
+			   | regAccelConfig_A_Dlpf_Cfg(0xff) ),
+			(    regAccelConfig_FChoic_B(1)
+			   | regAccelConfig_A_Dlpf_Cfg(1) )
+			) )
+		return false;
+
+	uint8_t intEnableValue = regIntEnable_WOM_En;
+	if(!Access1Reg8(regIntEnable, false, &intEnableValue))
+		return false;
+
+	uint8_t motDetectCtrlValue = regMotDetectCtrl_Accel_Int_El_En
+					| regMotDetectCtrl_Accel_Int_El_Mode;
+	if(!Access1Reg8(regMotDetectCtrl, false, &motDetectCtrlValue))
+		return false;
+
+	// FIXME
+	
+
+	return true;
 }
 

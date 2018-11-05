@@ -33,7 +33,9 @@ int main(void)
 	//setvbuf(stdout, NULL, _IONBF, 0); // FIXME triggers bug
 
 	while (1) {
-		motionSensor.ReadValues();
+		int16_t x, y, z;
+		if(motionSensor.ReadAccel(&x, &y, &z))
+			printf("%+d %+d %+d\r\n", int(x), int(y), int(z));
 		nrfx_coredep_delay_us(1000);
 	}
 
