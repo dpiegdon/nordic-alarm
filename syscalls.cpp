@@ -14,16 +14,16 @@ static Ssd1306I2cDisplay * stdio_ssd1306 = NULL;
 
 void stdio_via_uarte(Uarte * new_uarte)
 {
-	printf("New STDIO: UARTE\r\n");
+	printf("STDIO:=UARTE\r\n");
 	stdio_uarte = new_uarte;
-	printf("Switched STDIO to UARTE\r\n");
+	printf("STDIO==UARTE\r\n");
 }
 
 void stdio_via_ssd1306(Ssd1306I2cDisplay * new_ssd1306)
 {
-	printf("New STDIO: SSD1306\r\n");
+	printf("STDIO:=SSD1306\r\n");
 	stdio_ssd1306 = new_ssd1306;
-	printf("Switched STDIO to SSD1306\r\n");
+	printf("STDIO==SSD1306\r\n");
 }
 
 

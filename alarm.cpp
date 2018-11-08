@@ -32,11 +32,21 @@ int main(void)
 	// disable line-buffering
 	//setvbuf(stdout, NULL, _IONBF, 0); // FIXME triggers bug
 
+	nrfx_coredep_delay_us(25000);
+
+#if 0
+	if(motionSensor.ModeWakeOnMotion())
+		printf("MotionInt ok\r\n");
+	else
+		printf("MotionInt bad\r\n");
+#endif
+
 	while (1) {
 		int16_t x, y, z;
 		if(motionSensor.ReadAccel(&x, &y, &z))
-			printf("%+d %+d %+d\r\n", int(x), int(y), int(z));
-		nrfx_coredep_delay_us(1000);
+			printf("%+6d %+6d %+6d\r", int(x), int(y), int(z));
+		fflush(stdout);
+		nrfx_coredep_delay_us(100000);
 	}
 
 	stdio_via_ssd1306(NULL);

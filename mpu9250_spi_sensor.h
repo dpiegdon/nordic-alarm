@@ -16,10 +16,39 @@ public:
 
 	bool ModeWakeOnMotion(void);
 
+	float raw2g(int16_t raw)
+	{ return float(raw)/4000; }
+
+	int16_t g2raw(float g)
+	{ return int16_t(g*4000); }
+
 private:
 	const unsigned regAccelConfig = 0x1c;
 	      unsigned regAccelConfig_FChoic_B(uint8_t x) { return ((x&3)<<2); }
 	      unsigned regAccelConfig_A_Dlpf_Cfg(uint8_t x) { return ((x&3)<<0); }
+	const unsigned regLpAccelOdr = 0x1e;
+	      unsigned regLpAccelOdr_Lposc_Clksel(uint8_t x) { return (x&0xf); }
+	const unsigned regLpAccelOdr_Lposc_Clksel_0_24Hz  = 0;
+	const unsigned regLpAccelOdr_Lposc_Clksel_0_49Hz  = 1;
+	const unsigned regLpAccelOdr_Lposc_Clksel_0_98Hz  = 2;
+	const unsigned regLpAccelOdr_Lposc_Clksel_1_95Hz  = 3;
+	const unsigned regLpAccelOdr_Lposc_Clksel_3_91Hz  = 4;
+	const unsigned regLpAccelOdr_Lposc_Clksel_7_81Hz  = 5;
+	const unsigned regLpAccelOdr_Lposc_Clksel_15_63Hz = 6;
+	const unsigned regLpAccelOdr_Lposc_Clksel_31_25Hz = 7;
+	const unsigned regLpAccelOdr_Lposc_Clksel_62_50Hz = 8;
+	const unsigned regLpAccelOdr_Lposc_Clksel_125Hz   = 9;
+	const unsigned regLpAccelOdr_Lposc_Clksel_250Hz   = 10;
+	const unsigned regLpAccelOdr_Lposc_Clksel_500Hz   = 11;
+	const unsigned regWomThr = 0x1f;
+	const unsigned regIntPinCfg = 0x37;
+	const unsigned regIntPinCfg_ActiveLow = (1<<7);
+	const unsigned regIntPinCfg_OpenDrain = (1<<6);
+	const unsigned regIntPinCfg_Latch_Int_En = (1<<5);
+	const unsigned regIntPinCfg_Int_AnyRead2Clear = (1<<4);
+	const unsigned regIntPinCfg_ActiveLow_Fsync = (1<<3);
+	const unsigned regIntPinCfg_Fsync_Int_Mode_En = (1<<2);
+	const unsigned regIntPinCfg_Bypass_En = (1<<1);
 	const unsigned regIntEnable = 0x38;
 	const unsigned regIntEnable_WOM_En = (1<<6);
 	const unsigned regAccel = 0x3b;
@@ -35,9 +64,9 @@ private:
 	const unsigned regPwrMgmt_Gyro_StandBy = (1<<12);
 	const unsigned regPwrMgmt_Pd_Stat = (1<<11);
 	      unsigned regPwrMgmt_ClkSel(uint8_t x) { return ((x&7)<<8); }
-	const unsigned regPwrMgmt_Dis_Xaccel = (1<<5);
-	const unsigned regPwrMgmt_Dis_Yaccel = (1<<4);
-	const unsigned regPwrMgmt_Dis_Zaccel = (1<<3);
+	const unsigned regPwrMgmt_Dis_XAccel = (1<<5);
+	const unsigned regPwrMgmt_Dis_YAccel = (1<<4);
+	const unsigned regPwrMgmt_Dis_ZAccel = (1<<3);
 	const unsigned regPwrMgmt_Dis_XGyro = (1<<2);
 	const unsigned regPwrMgmt_Dis_YGyro = (1<<1);
 	const unsigned regPwrMgmt_Dis_ZGyro = (1<<0);
@@ -72,5 +101,17 @@ private:
 		value = (value & andMask) | orMask;
 		return Access1Reg16(addr, false, &value);
 	}
+
+	bool SetReg8(uint8_t addr, uint8_t value)
+	{ return Access1Reg8(addr, false, &value); }
+
+	bool SetReg16(uint8_t addr, uint16_t value)
+	{ return Access1Reg16(addr, false, &value); }
+
+	bool GetReg8(uint8_t addr, uint8_t *value)
+	{ return Access1Reg8(addr, true, value); }
+
+	bool GetReg8(uint8_t addr, uint16_t *value)
+	{ return Access1Reg16(addr, true, value); }
 };
 

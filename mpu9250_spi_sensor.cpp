@@ -205,34 +205,51 @@ bool Mpu9250SpiSensor::ModeWakeOnMotion(void)
 			~(   regPwrMgmt_Cycle
 			   | regPwrMgmt_Sleep
 			   | regPwrMgmt_Gyro_StandBy
-			   | regPwrMgmt_Dis_XGyro
+			   | regPwrMgmt_Dis_XAccel
+			   | regPwrMgmt_Dis_YAccel
+			   | regPwrMgmt_Dis_ZAccel ),
+			(    regPwrMgmt_Dis_XGyro
 			   | regPwrMgmt_Dis_YGyro
-			   | regPwrMgmt_Dis_ZGyro ),
-			(    regPwrMgmt_Dis_Xaccel
-			   | regPwrMgmt_Dis_Yaccel
-			   | regPwrMgmt_Dis_Zaccel )
-			) )
+			   | regPwrMgmt_Dis_ZGyro ) ) )
 		return false;
 
 	if(!ChangeReg16(regAccelConfig,
 			~(   regAccelConfig_FChoic_B(0xff)
 			   | regAccelConfig_A_Dlpf_Cfg(0xff) ),
 			(    regAccelConfig_FChoic_B(1)
-			   | regAccelConfig_A_Dlpf_Cfg(1) )
-			) )
+			   | regAccelConfig_A_Dlpf_Cfg(1) ) ) )
 		return false;
 
-	uint8_t intEnableValue = regIntEnable_WOM_En;
-	if(!Access1Reg8(regIntEnable, false, &intEnableValue))
+	if(!SetReg8(regIntPinCfg,
+			  regIntPinCfg_ActiveLow
+			| regIntPinCfg_Int_AnyRead2Clear
+			| regIntPinCfg_Bypass_En ) )
 		return false;
 
-	uint8_t motDetectCtrlValue = regMotDetectCtrl_Accel_Int_El_En
-					| regMotDetectCtrl_Accel_Int_El_Mode;
-	if(!Access1Reg8(regMotDetectCtrl, false, &motDetectCtrlValue))
+	if(!SetReg8(regIntEnable, regIntEnable_WOM_En))
+		return false;
+#if 1
+	uint8_t tmp;
+	if(GetReg8(regIntEnable, &tmp))
+		printf("MPU9250 INT:0x%02x\r\n", tmp);
+#endif
+
+	if(!SetReg8(regMotDetectCtrl,
+			(   regMotDetectCtrl_Accel_Int_El_En
+			  | regMotDetectCtrl_Accel_Int_El_Mode ) ) )
 		return false;
 
-	// FIXME
-	
+	if(!SetReg8(regWomThr, 20000)) // FIXME 20000? g2raw(.2)?
+		return false;
+
+	if(!SetReg8(regLpAccelOdr,
+			regLpAccelOdr_Lposc_Clksel(regLpAccelOdr_Lposc_Clksel_31_25Hz)))
+		return false;
+
+	if(!ChangeReg16(regPwrMgmt,
+			~0,
+			regPwrMgmt_Cycle ) )
+		return false;
 
 	return true;
 }
