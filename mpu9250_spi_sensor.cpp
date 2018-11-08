@@ -197,7 +197,7 @@ bool Mpu9250SpiSensor::Access3Reg16(uint8_t addr, bool read, uint16_t *reg1, uin
 	}
 }
 
-bool Mpu9250SpiSensor::ModeWakeOnMotion(void)
+bool Mpu9250SpiSensor::ModeWakeOnMotion(float gThreshold)
 {
 	/*
 	 * enable Wake-on-Motion interrupt according to
@@ -229,31 +229,40 @@ bool Mpu9250SpiSensor::ModeWakeOnMotion(void)
 			| regIntPinCfg_Bypass_En ) )
 		return false;
 
-	if(!SetReg8(regIntEnable, regIntEnable_WOM_En))
+	if(!SetReg8(regIntEnable, regIntEnable_WOM))
 		return false;
-#if 1
-	uint8_t tmp;
-	if(GetReg8(regIntEnable, &tmp))
-		printf("MPU9250 INT:0x%02x\r\n", tmp);
-#endif
 
 	if(!SetReg8(regMotDetectCtrl,
-			(   regMotDetectCtrl_Accel_Int_El_En
-			  | regMotDetectCtrl_Accel_Int_El_Mode ) ) )
+			(   regMotDetectCtrl_Accel_Intel_En
+			  | regMotDetectCtrl_Accel_Intel_Mode ) ) )
 		return false;
 
-	if(!SetReg8(regWomThr, G2WomThr(0.4)))
+	if(!SetReg8(regWomThr, G2WomThr(gThreshold)))
 		return false;
 
 	if(!SetReg8(regLpAccelOdr,
-			regLpAccelOdr_Lposc_Clksel(regLpAccelOdr_Lposc_Clksel_31_25Hz)))
+			regLpAccelOdr_Lposc_Clksel(regLpAccelOdr_Lposc_Clksel_250Hz)))
 		return false;
 
+	// XXX this does not work:
+#if 0
 	if(!ChangeReg16(regPwrMgmt,
-			~0,
+			0xffff,
 			regPwrMgmt_Cycle ) )
 		return false;
+#endif
 
 	return true;
+}
+
+void Mpu9250SpiSensor::PrintAllRegisters(void)
+{
+	for(uint8_t reg=0; reg<=0x7e; ++reg) {
+		uint8_t val;
+		if(GetReg8(reg, &val))
+			printf("0x%02x=0x%02x\r\n", reg, val);
+		else
+			printf("0x%02x: unreadable\r\n", reg);
+	}
 }
 

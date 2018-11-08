@@ -32,17 +32,21 @@ int main(void)
 
 	nrfx_coredep_delay_us(25000);
 
-	if(motionSensor.ModeWakeOnMotion())
+#if 1
+	if(motionSensor.ModeWakeOnMotion(0.02))
 		printf("MotionInt ok\r\n");
 	else
 		printf("MotionInt bad\r\n");
+#endif
 
 	while (1) {
+#if 1
 		int16_t x, y, z;
 		if(motionSensor.ReadAccel(&x, &y, &z)) {
 			printf("%+6d %+6d %+6d\r", int(x), int(y), int(z));
 			fflush(stdout);
 		}
+#endif
 		nrfx_coredep_delay_us(100000);
 	}
 
