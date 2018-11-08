@@ -14,6 +14,15 @@ public:
 	bool ReadGyro(int16_t *x, int16_t *y, int16_t *z)
 	{ return Access3Reg16(regGyro, true, (uint16_t*)x, (uint16_t*)y, (uint16_t*)z); };
 
+	bool ReadTemp(float *temp)
+	{
+		uint16_t rawTemp;
+		if(!Access1Reg16(regTemp, true, &rawTemp))
+			return false;
+		*temp = rawTemp / 333.87 + 21.0;
+		return true;
+	}
+
 	/* enable WakeOnMotion interrupt and power down otherwise.
 	 * interrupt will be active low iff. intActiveLow. */
 	bool ModeWakeOnMotion(void);
