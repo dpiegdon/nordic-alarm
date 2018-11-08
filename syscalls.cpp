@@ -40,8 +40,8 @@ int _write_r(struct _reent *r, int file, char *data, int len)
 		// EasyDMA requires all payload in RAM.
 		// So make sure it really is there.
 		unsigned todo = len;
-		char ramCopy[16];
 		while(todo) {
+			char ramCopy[16];
 			unsigned doNow = std::min(todo, sizeof(ramCopy));
 			memcpy(ramCopy, data, doNow);
 			int ret = _write_r(r, file, ramCopy, doNow);

@@ -12,40 +12,37 @@
 
 int main(void)
 {
-	Uarte uarte(NRF_GPIO_PIN_MAP(1,10)
-		 , NRF_GPIO_PIN_MAP(1,11)
-		 , NRF_UARTE_PSEL_DISCONNECTED
-		 , NRF_UARTE_PSEL_DISCONNECTED
-		 );
+	Uarte uarte(	NRF_GPIO_PIN_MAP(1,10),
+			NRF_GPIO_PIN_MAP(1,11),
+			NRF_UARTE_PSEL_DISCONNECTED,
+			NRF_UARTE_PSEL_DISCONNECTED);
 	stdio_via_uarte(&uarte);
 
-	Ssd1306I2cDisplay disp(NRF_GPIO_PIN_MAP(1, 1)
-		   , NRF_GPIO_PIN_MAP(1, 2)
-		   );
+	Ssd1306I2cDisplay disp(	NRF_GPIO_PIN_MAP(1, 1),
+				NRF_GPIO_PIN_MAP(1, 2));
 	stdio_via_ssd1306(&disp);
 
 	Mpu9250SpiSensor motionSensor(	NRF_GPIO_PIN_MAP(0, 5),
 					NRF_GPIO_PIN_MAP(0, 6),
 					NRF_GPIO_PIN_MAP(0, 7),
-					NRF_GPIO_PIN_MAP(0, 8)  );
+					NRF_GPIO_PIN_MAP(0, 8));
 
 	// disable line-buffering
 	//setvbuf(stdout, NULL, _IONBF, 0); // FIXME triggers bug
 
 	nrfx_coredep_delay_us(25000);
 
-#if 0
 	if(motionSensor.ModeWakeOnMotion())
 		printf("MotionInt ok\r\n");
 	else
 		printf("MotionInt bad\r\n");
-#endif
 
 	while (1) {
 		int16_t x, y, z;
-		if(motionSensor.ReadAccel(&x, &y, &z))
+		if(motionSensor.ReadAccel(&x, &y, &z)) {
 			printf("%+6d %+6d %+6d\r", int(x), int(y), int(z));
-		fflush(stdout);
+			fflush(stdout);
+		}
 		nrfx_coredep_delay_us(100000);
 	}
 

@@ -7,8 +7,6 @@
 
 Mpu9250SpiSensor::Mpu9250SpiSensor(uint32_t sck, uint32_t mosi, uint32_t miso, uint32_t ss)
 {
-	// XXX interrupt line?
-
 	mSpimInstance.p_reg = NRFX_CONCAT_2(NRF_SPIM, 0);
 	mSpimInstance.drv_inst_idx = NRFX_CONCAT_3(NRFX_SPIM, 0, _INST_IDX);
 
@@ -201,8 +199,13 @@ bool Mpu9250SpiSensor::Access3Reg16(uint8_t addr, bool read, uint16_t *reg1, uin
 
 bool Mpu9250SpiSensor::ModeWakeOnMotion(void)
 {
+	/*
+	 * enable Wake-on-Motion interrupt according to
+	 * MPU9250 Product Specification v1.1,
+	 * Section 6.1: Wake-on-Motion Interrupt
+	 */
 	if(!ChangeReg16(regPwrMgmt,
-			~(   regPwrMgmt_Cycle
+			~  ( regPwrMgmt_Cycle
 			   | regPwrMgmt_Sleep
 			   | regPwrMgmt_Gyro_StandBy
 			   | regPwrMgmt_Dis_XAccel
@@ -214,7 +217,7 @@ bool Mpu9250SpiSensor::ModeWakeOnMotion(void)
 		return false;
 
 	if(!ChangeReg16(regAccelConfig,
-			~(   regAccelConfig_FChoic_B(0xff)
+			~  ( regAccelConfig_FChoic_B(0xff)
 			   | regAccelConfig_A_Dlpf_Cfg(0xff) ),
 			(    regAccelConfig_FChoic_B(1)
 			   | regAccelConfig_A_Dlpf_Cfg(1) ) ) )
@@ -222,7 +225,7 @@ bool Mpu9250SpiSensor::ModeWakeOnMotion(void)
 
 	if(!SetReg8(regIntPinCfg,
 			  regIntPinCfg_ActiveLow
-			| regIntPinCfg_Int_AnyRead2Clear
+			| regIntPinCfg_Latch_Int_En
 			| regIntPinCfg_Bypass_En ) )
 		return false;
 
@@ -239,7 +242,7 @@ bool Mpu9250SpiSensor::ModeWakeOnMotion(void)
 			  | regMotDetectCtrl_Accel_Int_El_Mode ) ) )
 		return false;
 
-	if(!SetReg8(regWomThr, 20000)) // FIXME 20000? g2raw(.2)?
+	if(!SetReg8(regWomThr, G2WomThr(0.4)))
 		return false;
 
 	if(!SetReg8(regLpAccelOdr,
