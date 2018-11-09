@@ -8,6 +8,9 @@ class Mpu9250SpiSensor {
 public:
 	Mpu9250SpiSensor(uint32_t sck, uint32_t mosi, uint32_t miso, uint32_t ss);
 
+	bool Reset(void)
+	{ return SetReg16(regPwrMgmt, regPwrMgmt_Reset); }
+
 	bool ReadAccel(int16_t *x, int16_t *y, int16_t *z)
 	{ return Access3Reg16(regAccel, true, (uint16_t*)x, (uint16_t*)y, (uint16_t*)z); };
 
@@ -23,8 +26,7 @@ public:
 		return true;
 	}
 
-	/* enable WakeOnMotion interrupt and power down otherwise.
-	 * interrupt will be active low iff. intActiveLow. */
+	/* enable WakeOnMotion interrupt with given threshold in g */
 	bool ModeWakeOnMotion(float gThreshold);
 
 	static float WomThr2g(uint8_t womThr)
@@ -33,9 +35,11 @@ public:
 	static uint8_t G2WomThr(float g)
 	{ return uint8_t(g*(1000/4)); }
 
+	bool AcknowledgeInterrupt(uint8_t *interruptFlags)
+	{ return GetReg8(regIntStatus, interruptFlags); }
+
 	void PrintAllRegisters(void);
 
-private:
 	const  unsigned regAccelConfig = 0x1c;
 	const  unsigned regAccelConfig_Ax_St_En = (1<<15);
 	const  unsigned regAccelConfig_Ay_St_En = (1<<14);
@@ -76,7 +80,7 @@ private:
 	const  unsigned regIntEnable_FSyncInt = (1<<3);
 	const  unsigned regIntEnable_RawDataReady = (1<<0);
 
-	const  unsigned regIntStatus = 0x39;
+	const  unsigned regIntStatus = 0x3a;
 	const  unsigned regIntStatus_WOM = (1<<6);
 	const  unsigned regIntStatus_FIFO_Overflow = (1<<4);
 	const  unsigned regIntStatus_FSyncInt = (1<<3);
@@ -106,6 +110,7 @@ private:
 	const  unsigned regPwrMgmt_Dis_YGyro = (1<<1);
 	const  unsigned regPwrMgmt_Dis_ZGyro = (1<<0);
 
+private:
 	nrfx_spim_t mSpimInstance;
 	nrfx_spim_config_t mSpimConfig;
 

@@ -26,6 +26,8 @@ Mpu9250SpiSensor::Mpu9250SpiSensor(uint32_t sck, uint32_t mosi, uint32_t miso, u
 		printf("spim init failed\r\n");
 		while(1) { };
 	}
+
+	Reset();
 }
 
 bool Mpu9250SpiSensor::Access1Reg8(uint8_t addr, bool read, uint8_t *reg1)
@@ -240,12 +242,12 @@ bool Mpu9250SpiSensor::ModeWakeOnMotion(float gThreshold)
 	if(!SetReg8(regWomThr, G2WomThr(gThreshold)))
 		return false;
 
+#if 0
 	if(!SetReg8(regLpAccelOdr,
 			regLpAccelOdr_Lposc_Clksel(regLpAccelOdr_Lposc_Clksel_250Hz)))
 		return false;
 
 	// XXX this does not work:
-#if 0
 	if(!ChangeReg16(regPwrMgmt,
 			0xffff,
 			regPwrMgmt_Cycle ) )

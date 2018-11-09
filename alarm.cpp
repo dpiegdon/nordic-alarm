@@ -43,8 +43,16 @@ int main(void)
 #if 1
 		int16_t x, y, z;
 		if(motionSensor.ReadAccel(&x, &y, &z)) {
-			printf("%+6d %+6d %+6d\r", int(x), int(y), int(z));
+			printf("%+6d %+6d %+6d\r\n", int(x), int(y), int(z));
 			fflush(stdout);
+		}
+		uint8_t intflags;
+		if(motionSensor.AcknowledgeInterrupt(&intflags)) {
+			if(intflags & motionSensor.regIntStatus_WOM)
+				printf("motion!\r\n");
+
+		} else {
+			printf("failed to read int flags\r\n");
 		}
 #endif
 		nrfx_coredep_delay_us(100000);
