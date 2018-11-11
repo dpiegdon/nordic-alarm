@@ -5,7 +5,7 @@
 
 #include "mpu9250_spi_sensor.h"
 
-Mpu9250SpiSensor::Mpu9250SpiSensor(uint32_t sck, uint32_t mosi, uint32_t miso, uint32_t ss)
+Mpu9250SpiSensor::Mpu9250SpiSensor(nrfx_gpiote_pin_t sck, nrfx_gpiote_pin_t mosi, nrfx_gpiote_pin_t miso, nrfx_gpiote_pin_t ss)
 {
 	mSpimInstance.p_reg = NRFX_CONCAT_2(NRF_SPIM, 0);
 	mSpimInstance.drv_inst_idx = NRFX_CONCAT_3(NRFX_SPIM, 0, _INST_IDX);

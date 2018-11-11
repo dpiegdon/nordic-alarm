@@ -111,7 +111,7 @@ static const unsigned font_height = 8;
 static const unsigned font_draw_width = (font_width+1);
 static const unsigned font_draw_height = font_height;
 
-Ssd1306I2cDisplay::Ssd1306I2cDisplay(uint32_t sck, uint32_t sda, bool flipShortEdge, bool flipLongEdge)
+Ssd1306I2cDisplay::Ssd1306I2cDisplay(nrfx_gpiote_pin_t sck, nrfx_gpiote_pin_t sda, bool flipShortEdge, bool flipLongEdge)
 	: mDisplayWidth(128)
 	, mDisplayHeight(64)
 	, mColumnCount(mDisplayWidth/font_draw_width)

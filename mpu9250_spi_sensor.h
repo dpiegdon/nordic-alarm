@@ -1,12 +1,13 @@
 #pragma once
 
+#include "nrfx_gpiote.h"
 #include "nrfx_spim.h"
 
 #include <cstdint>
 
 class Mpu9250SpiSensor {
 public:
-	Mpu9250SpiSensor(uint32_t sck, uint32_t mosi, uint32_t miso, uint32_t ss);
+	Mpu9250SpiSensor(nrfx_gpiote_pin_t sck, nrfx_gpiote_pin_t mosi, nrfx_gpiote_pin_t miso, nrfx_gpiote_pin_t ss);
 
 	bool Reset(void)
 	{ return SetReg16(regPwrMgmt, regPwrMgmt_Reset); }

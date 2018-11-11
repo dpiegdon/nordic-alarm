@@ -1,6 +1,7 @@
 #pragma once
 
 #include "nrfx_twim.h"
+#include "nrfx_gpiote.h"
 
 #include <cstdint>
 #include <vector>
@@ -9,7 +10,7 @@
 
 class Ssd1306I2cDisplay {
 public:
-	Ssd1306I2cDisplay(uint32_t sck, uint32_t sda, bool flipShortEdge=false, bool flipLongEdge=false);
+	Ssd1306I2cDisplay(nrfx_gpiote_pin_t sck, nrfx_gpiote_pin_t sda, bool flipShortEdge=false, bool flipLongEdge=false);
 	~Ssd1306I2cDisplay(void);
 
 	void Clear(void);
