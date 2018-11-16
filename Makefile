@@ -23,6 +23,7 @@ SOURCES_C := \
 	nrfx/drivers/src/prs/nrfx_prs.c \
 	nrfx/drivers/src/nrfx_spim.c \
 	nrfx/drivers/src/nrfx_twim.c \
+	nrfx/drivers/src/nrfx_gpiote.c \
 
 SOURCES_CXX := \
 	syscalls.cpp \
