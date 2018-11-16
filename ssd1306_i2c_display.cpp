@@ -172,6 +172,8 @@ nrfx_err_t Ssd1306I2cDisplay::PutChar(const char c)
 	} else if(l == '\r') {
 		CursorSetPosition(0, mCursorY);
 		return NRFX_SUCCESS;
+	} else if(l == 0) {
+		return NRFX_SUCCESS;
 	} else if((l < ' ') || (l > '~')) {
 		return NRFX_ERROR_BUSY;
 	} else {
