@@ -30,14 +30,16 @@ public:
 	/* enable WakeOnMotion interrupt with given threshold in g */
 	bool ModeWakeOnMotion(float gThreshold);
 
+	bool SetupWakeOnMotionInterrupt(nrfx_gpiote_pin_t pin, float gThreshold, nrfx_gpiote_evt_handler_t eventHandler);
+
+	bool AcknowledgeInterrupt(uint8_t *interruptFlags)
+	{ return GetReg8(regIntStatus, interruptFlags); }
+
 	static float WomThr2g(uint8_t womThr)
 	{ return float(womThr)*(4./1000.); }
 
 	static uint8_t G2WomThr(float g)
 	{ return uint8_t(g*(1000/4)); }
-
-	bool AcknowledgeInterrupt(uint8_t *interruptFlags)
-	{ return GetReg8(regIntStatus, interruptFlags); }
 
 	void PrintAllRegisters(void);
 

@@ -16,45 +16,12 @@ namespace {
 	volatile bool interruptTriggered;
 	nrfx_gpiote_pin_t wakeOnMotionPin;
 
-	void gpioteEventHandler(nrfx_gpiote_pin_t pin, nrf_gpiote_polarity_t action)
+	void motionEventHandler(nrfx_gpiote_pin_t pin, nrf_gpiote_polarity_t action)
 	{
 		if(pin == wakeOnMotionPin)
 			if(NRF_GPIOTE_POLARITY_HITOLO == action)
 				interruptTriggered = true;
 	}
-
-	bool setupWakeOnMotionInterrupt(Mpu9250SpiSensor & motionSensor, nrfx_gpiote_pin_t pin)
-	{
-		interruptTriggered = false;
-		wakeOnMotionPin = pin;
-
-		// setup pin-change interrupt
-		nrfx_gpiote_init();
-
-		nrfx_gpiote_in_config_t interruptPinCfg;
-		interruptPinCfg.sense = NRF_GPIOTE_POLARITY_HITOLO;
-		interruptPinCfg.pull = NRF_GPIO_PIN_PULLUP;
-		interruptPinCfg.is_watcher = false;
-		interruptPinCfg.hi_accuracy = true;
-		interruptPinCfg.skip_gpio_setup = false;
-
-		if(NRFX_SUCCESS != nrfx_gpiote_in_init(	pin,
-							&interruptPinCfg,
-							gpioteEventHandler )) {
-			printf("Failed to setup gpiote event.");
-			return false;
-		}
-
-		nrfx_gpiote_in_event_enable(pin, true);
-
-		if(!motionSensor.ModeWakeOnMotion(/*0.012*/ 0.06)) {
-			printf("MotionInt bad\r\n");
-			return false;
-		};
-
-		return true;
-	}
-
 }
 
 #define USE_DISPLAY		1
@@ -84,7 +51,12 @@ int main(void)
 					NRF_GPIO_PIN_MAP(0, 7),
 					NRF_GPIO_PIN_MAP(0, 8));
 	nrfx_coredep_delay_us(10000); // wait for sensor to settle
-	setupWakeOnMotionInterrupt(motionSensor, NRF_GPIO_PIN_MAP(1, 3));
+
+	wakeOnMotionPin = NRF_GPIO_PIN_MAP(1, 3);
+	interruptTriggered = false;
+	if(!motionSensor.SetupWakeOnMotionInterrupt(wakeOnMotionPin, 0.024, motionEventHandler)) {
+		printf("MotionInt bad\r\n");
+	};
 
 	int16_t x = 0;
 	int16_t y = 0;

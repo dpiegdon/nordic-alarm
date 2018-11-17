@@ -23,7 +23,6 @@ Mpu9250SpiSensor::Mpu9250SpiSensor(nrfx_gpiote_pin_t sck, nrfx_gpiote_pin_t mosi
 	mSpimConfig.bit_order = NRF_SPIM_BIT_ORDER_MSB_FIRST;
 
 	if(NRFX_SUCCESS != nrfx_spim_init(&mSpimInstance, &mSpimConfig, NULL, NULL)) {
-		printf("spim init failed\r\n");
 		while(1) { };
 	}
 
@@ -253,6 +252,32 @@ bool Mpu9250SpiSensor::ModeWakeOnMotion(float gThreshold)
 			regPwrMgmt_Cycle ) )
 		return false;
 #endif
+
+	return true;
+}
+
+bool Mpu9250SpiSensor::SetupWakeOnMotionInterrupt(nrfx_gpiote_pin_t pin, float gThreshold, nrfx_gpiote_evt_handler_t eventHandler)
+{
+	nrfx_gpiote_init();
+
+	nrfx_gpiote_in_config_t interruptPinCfg;
+	interruptPinCfg.sense = NRF_GPIOTE_POLARITY_HITOLO;
+	interruptPinCfg.pull = NRF_GPIO_PIN_PULLUP;
+	interruptPinCfg.is_watcher = false;
+	interruptPinCfg.hi_accuracy = true;
+	interruptPinCfg.skip_gpio_setup = false;
+
+	if(NRFX_SUCCESS != nrfx_gpiote_in_init(	pin,
+						&interruptPinCfg,
+						eventHandler )) {
+		return false;
+	}
+
+	nrfx_gpiote_in_event_enable(pin, true);
+
+	if(!ModeWakeOnMotion(gThreshold)) {
+		return false;
+	};
 
 	return true;
 }
