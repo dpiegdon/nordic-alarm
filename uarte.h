@@ -8,14 +8,14 @@ class Uarte {
 public:
 	Uarte(uint32_t tx, uint32_t rx, uint32_t cts, uint32_t rts);
 
-	int Write(const char * data, const int len)
+	int Write(char const * data, int const len)
 	{
 		if(NRFX_SUCCESS != nrfx_uarte_tx(&mUarteInstance, (unsigned char*)data, len))
 			return -EINVAL;
 		return len;
 	}
 
-	int Read(char * data, const int len)
+	int Read(char * data, int const len)
 	{
 		if(NRFX_SUCCESS != nrfx_uarte_rx(&mUarteInstance, (unsigned char*)data, len))
 			return -EINVAL;

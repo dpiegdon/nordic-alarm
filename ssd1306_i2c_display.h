@@ -14,8 +14,8 @@ public:
 	~Ssd1306I2cDisplay(void);
 
 	void Clear(void);
-	nrfx_err_t PutChar(const char c);
-	int Write(const char *data, const int len);
+	nrfx_err_t PutChar(char const c);
+	int Write(char const *data, int const len);
 
 	void Off(void)			{ SSD1306DisplayCommand(0xae); };
 	void On(void)			{ SSD1306DisplayCommand(0xaf); };
@@ -27,15 +27,15 @@ public:
 	void CursorSetPosition(unsigned col, unsigned page);
 
 private:
-	const unsigned mDisplayWidth;
-	const unsigned mDisplayHeight;
-	const unsigned mColumnCount;
-	const unsigned mLineCount;
-	const bool mFlippedShortEdge;
-	const bool mFlippedLongEdge;
-	const uint8_t mAddress;
+	unsigned const mDisplayWidth;
+	unsigned const mDisplayHeight;
+	unsigned const mColumnCount;
+	unsigned const mLineCount;
+	bool const mFlippedShortEdge;
+	bool const mFlippedLongEdge;
+	uint8_t const mAddress;
 
-	const uint8_t mClearCommand[17];
+	uint8_t const mClearCommand[17];
 
 	nrfx_twim_t mTwimInstance;
 	nrfx_twim_config_t mTwimConfig;
@@ -49,12 +49,12 @@ private:
 
 	void CursorApplyPosition(void);
 
-	nrfx_err_t I2cXfer(const uint8_t *buf, size_t len)
+	nrfx_err_t I2cXfer(uint8_t const *buf, size_t len)
 	{
 		return  nrfx_twim_tx(&mTwimInstance, mAddress, buf, len, false);
 	}
 
-	nrfx_err_t I2cXfer(const std::vector<uint8_t> & payload)
+	nrfx_err_t I2cXfer(std::vector<uint8_t> const & payload)
 	{
 		return I2cXfer(&payload[0], payload.size());
 	}

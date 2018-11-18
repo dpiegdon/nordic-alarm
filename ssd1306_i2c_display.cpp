@@ -7,7 +7,7 @@
 
 // tama_mini02_font.h
 // copied from https://jared.geek.nz/2014/jan/custom-fonts-for-microcontrollers
-static const uint8_t font[96][5] = {
+static uint8_t const font[96][5] = {
 	{0x00,0x00,0x00,0x00,0x00}, //  
 	{0x2f,0x00,0x00,0x00,0x00}, // !
 	{0x03,0x00,0x03,0x00,0x00}, // "
@@ -106,10 +106,10 @@ static const uint8_t font[96][5] = {
 	{0x00,0x00,0x00,0x00,0x00}
 };
 
-static const unsigned font_width = sizeof(font[0]);
-static const unsigned font_height = 8;
-static const unsigned font_draw_width = (font_width+1);
-static const unsigned font_draw_height = font_height;
+static unsigned const font_width = sizeof(font[0]);
+static unsigned const font_height = 8;
+static unsigned const font_draw_width = (font_width+1);
+static unsigned const font_draw_height = font_height;
 
 Ssd1306I2cDisplay::Ssd1306I2cDisplay(nrfx_gpiote_pin_t sck, nrfx_gpiote_pin_t sda, bool flipShortEdge, bool flipLongEdge)
 	: mDisplayWidth(128)
@@ -162,7 +162,7 @@ void Ssd1306I2cDisplay::Clear(void)
 	CursorSetPosition(0, 0);
 }
 
-nrfx_err_t Ssd1306I2cDisplay::PutChar(const char c)
+nrfx_err_t Ssd1306I2cDisplay::PutChar(char const c)
 {
 	unsigned l = c;
 
@@ -194,7 +194,7 @@ nrfx_err_t Ssd1306I2cDisplay::PutChar(const char c)
 	}
 }
 
-int Ssd1306I2cDisplay::Write(const char *data, const int len)
+int Ssd1306I2cDisplay::Write(char const *data, int const len)
 {
 	for(int i=0; i<len; ++i)
 		if(NRFX_SUCCESS != PutChar(data[i]))
