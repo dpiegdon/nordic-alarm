@@ -8,3 +8,6 @@ _build
 *.map
 *.o
 *.su
+hardware/*.bak
+hardware/*-bak
+
