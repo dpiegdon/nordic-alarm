@@ -7,3 +7,6 @@
 [submodule "hardware/dpiegdon-kicad-modules"]
 	path = hardware/dpiegdon-kicad-modules
 	url = git@github.com:dpiegdon/kicad-modules.git
+[submodule "nRF-IEEE-802.15.4-radio-driver"]
+	path = nRF-IEEE-802.15.4-radio-driver
+	url = https://github.com/NordicSemiconductor/nRF-IEEE-802.15.4-radio-driver.git
