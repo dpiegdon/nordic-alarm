@@ -5,9 +5,9 @@ EELAYER END
 $Descr A4 8268 11693 portrait
 encoding utf-8
 Sheet 1 1
-Title ""
-Date ""
-Rev ""
+Title "nordic tripwire"
+Date "2018-11-25"
+Rev "1"
 Comp ""
 Comment1 ""
 Comment2 ""
