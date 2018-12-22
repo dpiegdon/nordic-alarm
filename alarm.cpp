@@ -30,29 +30,29 @@ namespace {
 int main(void)
 {
 #if USE_UART
-	Uarte uarte(	NRF_GPIO_PIN_MAP(1,10),
-			NRF_GPIO_PIN_MAP(1,11),
+	Uarte uarte(	NRF_GPIO_PIN_MAP(0, 10),
+			NRF_GPIO_PIN_MAP(0, 9),
 			NRF_UARTE_PSEL_DISCONNECTED,
 			NRF_UARTE_PSEL_DISCONNECTED);
 	stdio_via_uarte(&uarte);
 #endif
 
 #if USE_DISPLAY
-	Ssd1306I2cDisplay disp(	NRF_GPIO_PIN_MAP(1, 1),
-				NRF_GPIO_PIN_MAP(1, 2));
+	Ssd1306I2cDisplay disp(	NRF_GPIO_PIN_MAP(1, 9),
+				NRF_GPIO_PIN_MAP(0, 5));
 	stdio_via_ssd1306(&disp);
 #endif
 
 	// disable line-buffering
 	//setvbuf(stdout, NULL, _IONBF, 0); // FIXME triggers bug
 
-	Mpu9250SpiSensor motionSensor(	NRF_GPIO_PIN_MAP(0, 5),
-					NRF_GPIO_PIN_MAP(0, 6),
-					NRF_GPIO_PIN_MAP(0, 7),
-					NRF_GPIO_PIN_MAP(0, 8));
+	Mpu9250SpiSensor motionSensor(	NRF_GPIO_PIN_MAP(1, 13),
+					NRF_GPIO_PIN_MAP(0, 28),
+					NRF_GPIO_PIN_MAP(0, 3),
+					NRF_GPIO_PIN_MAP(1, 11));
 	nrfx_coredep_delay_us(10000); // wait for sensor to settle
 
-	wakeOnMotionPin = NRF_GPIO_PIN_MAP(1, 3);
+	wakeOnMotionPin = NRF_GPIO_PIN_MAP(1, 10);
 	interruptTriggered = false;
 	if(!motionSensor.SetupWakeOnMotionInterrupt(wakeOnMotionPin, 0.024, motionEventHandler)) {
 		printf("MotionInt bad\r\n");
