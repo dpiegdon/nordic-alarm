@@ -47,12 +47,12 @@ public:
 	unsigned const regAccelConfig_Ax_St_En = (1<<15);
 	unsigned const regAccelConfig_Ay_St_En = (1<<14);
 	unsigned const regAccelConfig_Az_St_En = (1<<13);
-	static unsigned const regAccelConfig_Accel_Fs_Sel(unsigned x) { return ((x&3)<<11); }
-	static unsigned const regAccelConfig_FChoic_B(unsigned x) { return ((x&3)<<2); }
-	static unsigned const regAccelConfig_A_Dlpf_Cfg(unsigned x) { return ((x&3)<<0); }
+	static unsigned regAccelConfig_Accel_Fs_Sel(unsigned x) { return ((x&3)<<11); }
+	static unsigned regAccelConfig_FChoic_B(unsigned x) { return ((x&3)<<2); }
+	static unsigned regAccelConfig_A_Dlpf_Cfg(unsigned x) { return ((x&3)<<0); }
 
 	unsigned const regLpAccelOdr = 0x1e;
-	static unsigned const regLpAccelOdr_Lposc_Clksel(unsigned x) { return (x&0xf); }
+	static unsigned regLpAccelOdr_Lposc_Clksel(unsigned x) { return (x&0xf); }
 	unsigned const regLpAccelOdr_Lposc_Clksel_0_24Hz  = 0;
 	unsigned const regLpAccelOdr_Lposc_Clksel_0_49Hz  = 1;
 	unsigned const regLpAccelOdr_Lposc_Clksel_0_98Hz  = 2;
@@ -105,7 +105,7 @@ public:
 	unsigned const regPwrMgmt_Sleep = (1<<13);
 	unsigned const regPwrMgmt_Gyro_StandBy = (1<<12);
 	unsigned const regPwrMgmt_Pd_Stat = (1<<11);
-	static unsigned const regPwrMgmt_ClkSel(unsigned x) { return ((x&7)<<8); }
+	static unsigned regPwrMgmt_ClkSel(unsigned x) { return ((x&7)<<8); }
 	unsigned const regPwrMgmt_Dis_XAccel = (1<<5);
 	unsigned const regPwrMgmt_Dis_YAccel = (1<<4);
 	unsigned const regPwrMgmt_Dis_ZAccel = (1<<3);
