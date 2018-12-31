@@ -55,6 +55,7 @@ SOURCES_CXX := \
 	ssd1306_i2c_display.cpp \
 	mpu9250_spi_sensor.cpp \
 	uarte.cpp \
+	keyboard.cpp \
 	$(PROJECT_NAME).cpp
 
 ###
