@@ -53,6 +53,7 @@ SOURCES_C := \
 SOURCES_CXX := \
 	syscalls.cpp \
 	ssd1306_i2c_display.cpp \
+	si7020_i2c_sensor.cpp \
 	mpu9250_spi_sensor.cpp \
 	uarte.cpp \
 	keyboard.cpp \

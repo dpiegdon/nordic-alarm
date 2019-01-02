@@ -9,6 +9,7 @@
 #include "uarte.h"
 #include "mpu9250_spi_sensor.h"
 #include "ssd1306_i2c_display.h"
+#include "si7020_i2c_sensor.h"
 #include "keyboard.h"
 #include "syscalls.h"
 
@@ -145,6 +146,8 @@ int main(void)
 	// disable line-buffering
 	//setvbuf(stdout, NULL, _IONBF, 0); // FIXME triggers bug
 
+	Si7020I2cSensor tempSensor(&twimInstance);
+
 	Mpu9250SpiSensor motionSensor(motionSck, motionMosi, motionMiso, motionSs);
 	nrfx_coredep_delay_us(10000); // wait for sensor to settle
 
@@ -170,6 +173,7 @@ int main(void)
 
 		int16_t new_x, new_y, new_z;
 		if(motionSensor.ReadAccel(&new_x, &new_y, &new_z)) {
+			/*
 			printf("%+5d %+5d %+5d %c%c\r",
 					int(new_x-x)/10,
 					int(new_y-y)/10,
@@ -177,15 +181,16 @@ int main(void)
 					intMark,
 					intMark ? '\n' : 0);
 			fflush(stdout);
+			*/
 			x = new_x;
 			y = new_y;
 			z = new_z;
 		}
-
-
-#if 0
+		float temp = tempSensor.ReadTemperature();
+		float humid = tempSensor.ReadHumidity();
+		printf("T:%+5.1fC H:%5.1f%%RH\r", temp, humid);
+		fflush(stdout);
 		nrfx_coredep_delay_us(100000);
-#endif
 	}
 
 	stdio_via_ssd1306(NULL);
