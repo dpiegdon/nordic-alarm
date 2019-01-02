@@ -10,7 +10,7 @@
 
 class Ssd1306I2cDisplay {
 public:
-	Ssd1306I2cDisplay(nrfx_gpiote_pin_t sck, nrfx_gpiote_pin_t sda, bool flipShortEdge=false, bool flipLongEdge=false);
+	Ssd1306I2cDisplay(nrfx_twim_t *twimInstance, bool flipShortEdge=false, bool flipLongEdge=false);
 	~Ssd1306I2cDisplay(void);
 
 	void Clear(void);
@@ -37,8 +37,7 @@ private:
 
 	uint8_t const mClearCommand[17];
 
-	nrfx_twim_t mTwimInstance;
-	nrfx_twim_config_t mTwimConfig;
+	nrfx_twim_t *mTwimInstance;
 
 	unsigned mCursorX;
 	unsigned mCursorY;
@@ -51,7 +50,7 @@ private:
 
 	nrfx_err_t I2cXfer(uint8_t const *buf, size_t len)
 	{
-		return  nrfx_twim_tx(&mTwimInstance, mAddress, buf, len, false);
+		return  nrfx_twim_tx(mTwimInstance, mAddress, buf, len, false);
 	}
 
 	nrfx_err_t I2cXfer(std::vector<uint8_t> const & payload)

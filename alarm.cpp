@@ -25,7 +25,6 @@ namespace {
 	}
 }
 
-#define USE_DISPLAY		1
 #define USE_UART		1
 
 const nrfx_gpiote_pin_t uartTx =		NRF_GPIO_PIN_MAP(0, 10);
@@ -99,17 +98,49 @@ void initKeyboard(void)
 	initLed(ledCancel);
 }
 
+void initTwi(nrfx_twim_t *twimInstance, nrfx_gpiote_pin_t sck, nrfx_gpiote_pin_t sda)
+{
+	nrfx_twim_config_t twimConfig;
+
+	twimInstance->p_twim       = NRF_TWIM1;
+	twimInstance->drv_inst_idx = NRFX_TWIM1_INST_IDX;
+
+	twimConfig.scl = sck;
+	twimConfig.sda = sda;
+	twimConfig.frequency = (nrf_twim_frequency_t)104857600; // magic value for 400 KHz
+	twimConfig.interrupt_priority = NRFX_TWIM_DEFAULT_CONFIG_IRQ_PRIORITY;
+	twimConfig.hold_bus_uninit = NRFX_TWIM_DEFAULT_CONFIG_HOLD_BUS_UNINIT;
+
+	nrfx_err_t r;
+	if(NRFX_SUCCESS != (r = nrfx_twim_init(twimInstance, &twimConfig, NULL, NULL))) {
+		printf("twim init failed: %s\r\n",
+				(r == NRFX_ERROR_INVALID_STATE) ? "invalid state" :
+				(r == NRFX_ERROR_BUSY) ? "busy" :
+				"?");
+		while(1) { };
+	}
+
+	nrfx_twim_enable(twimInstance);
+}
+
+void deinitTwi(nrfx_twim_t *twimInstance)
+{
+	nrfx_twim_disable(twimInstance);
+}
+
 int main(void)
 {
+	nrfx_twim_t twimInstance;
+
 #if USE_UART
 	Uarte uarte(uartTx, uartRx, uartCts, uartRts);
 	stdio_via_uarte(&uarte);
 #endif
 
-#if USE_DISPLAY
-	Ssd1306I2cDisplay disp(displaySck, displaySda);
+	initTwi(&twimInstance, displaySck, displaySda);
+
+	Ssd1306I2cDisplay disp(&twimInstance);
 	stdio_via_ssd1306(&disp);
-#endif
 
 	// disable line-buffering
 	//setvbuf(stdout, NULL, _IONBF, 0); // FIXME triggers bug

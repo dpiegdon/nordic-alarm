@@ -111,7 +111,7 @@ static unsigned const font_height = 8;
 static unsigned const font_draw_width = (font_width+1);
 static unsigned const font_draw_height = font_height;
 
-Ssd1306I2cDisplay::Ssd1306I2cDisplay(nrfx_gpiote_pin_t sck, nrfx_gpiote_pin_t sda, bool flipShortEdge, bool flipLongEdge)
+Ssd1306I2cDisplay::Ssd1306I2cDisplay(nrfx_twim_t *twimInstance, bool flipShortEdge, bool flipLongEdge)
 	: mDisplayWidth(128)
 	, mDisplayHeight(64)
 	, mColumnCount(mDisplayWidth/font_draw_width)
@@ -124,32 +124,13 @@ Ssd1306I2cDisplay::Ssd1306I2cDisplay(nrfx_gpiote_pin_t sck, nrfx_gpiote_pin_t sd
 			  0x00, 0x00, 0x00, 0x00,
 			  0x00, 0x00, 0x00, 0x00,
 			  0x00, 0x00, 0x00, 0x00, }
+	, mTwimInstance(twimInstance)
 {
-	mTwimInstance.p_twim       = NRF_TWIM1;
-	mTwimInstance.drv_inst_idx = NRFX_TWIM1_INST_IDX;
-
-	mTwimConfig.scl = sck;
-	mTwimConfig.sda = sda;
-	mTwimConfig.frequency = (nrf_twim_frequency_t)104857600; // magic value for 400 KHz
-	mTwimConfig.interrupt_priority = NRFX_TWIM_DEFAULT_CONFIG_IRQ_PRIORITY;
-	mTwimConfig.hold_bus_uninit = NRFX_TWIM_DEFAULT_CONFIG_HOLD_BUS_UNINIT;
-
-	nrfx_err_t r;
-	if(NRFX_SUCCESS != (r = nrfx_twim_init(&mTwimInstance, &mTwimConfig, NULL, NULL))) {
-		printf("twim init failed: %s\r\n",
-				(r == NRFX_ERROR_INVALID_STATE) ? "invalid state" :
-				(r == NRFX_ERROR_BUSY) ? "busy" :
-				"?");
-		while(1) { };
-	}
-
-	nrfx_twim_enable(&mTwimInstance);
 	Init();
 }
 
 Ssd1306I2cDisplay::~Ssd1306I2cDisplay(void)
 {
-	nrfx_twim_disable(&mTwimInstance);
 }
 
 void Ssd1306I2cDisplay::Clear(void)
