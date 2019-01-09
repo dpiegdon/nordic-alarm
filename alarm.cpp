@@ -171,26 +171,30 @@ int main(void)
 			interruptTriggered = false;
 		}
 
+		disp.CursorSetPosition(0, 0);
+
 		int16_t new_x, new_y, new_z;
 		if(motionSensor.ReadAccel(&new_x, &new_y, &new_z)) {
-			/*
-			printf("%+5d %+5d %+5d %c%c\r",
+			printf("%+5d %+5d %+5d %c          \n\r",
 					int(new_x-x)/10,
 					int(new_y-y)/10,
 					int(new_z-z)/10,
-					intMark,
-					intMark ? '\n' : 0);
-			fflush(stdout);
-			*/
+					intMark);
 			x = new_x;
 			y = new_y;
 			z = new_z;
 		}
+
+		disp.CursorSetPosition(0, 2);
+
 		float temp = tempSensor.ReadTemperature();
 		float humid = tempSensor.ReadHumidity();
-		printf("T:%+5.1fC H:%5.1f%%RH\r", temp, humid);
+		printf("T:%+5.1f C  H:%4.1f%% RH         \n\r", temp, humid);
+
+		/*
 		fflush(stdout);
 		nrfx_coredep_delay_us(100000);
+		*/
 	}
 
 	stdio_via_ssd1306(NULL);
