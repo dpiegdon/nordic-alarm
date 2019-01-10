@@ -59,6 +59,8 @@ const nrfx_gpiote_pin_t ext4 =			NRF_GPIO_PIN_MAP(0, 13);
 
 void keyPressHandler(nrfx_gpiote_pin_t key, nrf_gpiote_polarity_t polarity)
 {
+	(void) polarity;
+
 	switch(key) {
 		case keyLeft:
 			toggleLed(ledLeft);
@@ -187,9 +189,8 @@ int main(void)
 
 		disp.CursorSetPosition(0, 2);
 
-		float temp = tempSensor.ReadTemperature();
-		float humid = tempSensor.ReadHumidity();
-		printf("T:%+5.1f C  H:%4.1f%% RH         \n\r", temp, humid);
+		std::pair<float, float> humidityTemp = tempSensor.ReadHumidityTemperature();
+		printf("T:%+5.1f C  H:%4.1f%% RH         \n\r", humidityTemp.second, humidityTemp.first);
 
 		/*
 		fflush(stdout);

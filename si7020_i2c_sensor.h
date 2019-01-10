@@ -1,5 +1,7 @@
 #pragma once
 
+#include <utility>
+
 #include "nrfx_twim.h"
 #include "nrfx_gpiote.h"
 
@@ -8,9 +10,24 @@ public:
 	Si7020I2cSensor(nrfx_twim_t *twimInstance);
 	~Si7020I2cSensor(void);
 
-	float ReadTemperature(void);
 	float ReadHumidity(void);
+	float ReadTemperature(void);
+	std::pair<float, float> ReadHumidityTemperature(void);
 private:
+	float TempCodeToTemperature(uint16_t tempcode);
+	float RHCodeToHumidity(uint16_t rhcode);
+
+	const uint8_t Command_MeasureRelativeHumidity_HoldMaster = 0xe5;
+	const uint8_t Command_MeasureRelativeHumidity_NoHoldMaster = 0xf5;
+	const uint8_t Command_MeasureTemperature_HoldMaster = 0xe3;
+	const uint8_t Command_MeasureTemperature_NoHoldMaster = 0xf3;
+	const uint8_t Command_ReadTempFromRHMeasurement = 0xe0;
+	const uint8_t Command_Reset = 0xfe;
+	const uint8_t Command_WriteUserRegister_High = 0xe6;
+	const uint8_t Command_WriteUserRegister_Low = 0xe7;
+	const uint8_t Command_WriteHeaterControl = 0x51;
+	const uint8_t Command_ReadHeaterControl = 0x11;
+
 	nrfx_twim_t *mTwimInstance;
 	uint8_t const mAddress;
 };
