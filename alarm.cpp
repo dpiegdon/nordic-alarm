@@ -85,6 +85,19 @@ void keyPressHandler(nrfx_gpiote_pin_t key, nrf_gpiote_polarity_t polarity)
 	}
 }
 
+void irSignalHandler(nrfx_gpiote_pin_t key, nrf_gpiote_polarity_t polarity)
+{
+	(void) polarity;
+
+	if(irSignal != key)
+		return;
+
+	if(0 == nrf_gpio_pin_read(irSignal))
+		toggleLed(ledOk);
+	else
+		toggleLed(ledCancel);
+}
+
 void initKeyboard(void)
 {
 	initKey(keyLeft, keyPressHandler);
@@ -99,6 +112,7 @@ void initKeyboard(void)
 	initLed(ledOk);
 	initKey(keyCancel, keyPressHandler);
 	initLed(ledCancel);
+	initKey(irSignal, irSignalHandler);
 }
 
 void initTwi(nrfx_twim_t *twimInstance, nrfx_gpiote_pin_t sck, nrfx_gpiote_pin_t sda)
