@@ -94,7 +94,7 @@ void initRadio(void)
 	nrf_802154_pan_id_set(pan_id);
 	if(promisc)
 		nrf_802154_promiscuous_set(true);
-	nrf_802154_tx_power_set(-20);
+	nrf_802154_tx_power_set(8);
 	nrf_802154_channel_set(channel);
 	nrf_802154_receive();
 }
