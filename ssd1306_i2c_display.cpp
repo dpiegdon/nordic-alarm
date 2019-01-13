@@ -135,11 +135,15 @@ Ssd1306I2cDisplay::~Ssd1306I2cDisplay(void)
 
 void Ssd1306I2cDisplay::Clear(void)
 {
-	HideDisplay();
 	SetViewPortY(0);
-	for(unsigned i = 0; i < (mDisplayWidth*mDisplayHeight / 8 / (sizeof(mClearCommand)-1)); ++i)
-		I2cXfer(mClearCommand, sizeof(mClearCommand));
-	ShowDisplay();
+
+	for(unsigned page = 0; page < mLineCount; ++page) {
+		SSD1306DisplayCommand(0x22, page, page);
+		SSD1306DisplayCommand(0x21, 0, uint8_t(mDisplayWidth-1));
+		for(unsigned i = 0; i < (mDisplayWidth / (sizeof(mClearCommand)-1)); ++i)
+			I2cXfer(mClearCommand, sizeof(mClearCommand));
+	}
+
 	CursorSetPosition(0, 0);
 }
 
