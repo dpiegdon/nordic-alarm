@@ -12,6 +12,7 @@
 #include "si7020_i2c_sensor.h"
 #include "keyboard.h"
 #include "rtc.h"
+#include "radio.h"
 #include "syscalls.h"
 
 namespace {
@@ -180,6 +181,8 @@ int main(void)
 	initRtc(&rtcInstance);
 	disp.Clear();
 
+	initRadio();
+
 	int16_t x = 0;
 	int16_t y = 0;
 	int16_t z = 0;
@@ -192,11 +195,9 @@ int main(void)
 			interruptTriggered = false;
 		}
 
-		disp.CursorSetPosition(0, 0);
-
 		int16_t new_x, new_y, new_z;
 		if(motionSensor.ReadAccel(&new_x, &new_y, &new_z)) {
-			printf("%+5d %+5d %+5d %c          \n\r",
+			printf("%+5d %+5d %+5d %c \n\r",
 					int(new_x-x)/10,
 					int(new_y-y)/10,
 					int(new_z-z)/10,
@@ -206,17 +207,16 @@ int main(void)
 			z = new_z;
 		}
 
-		disp.CursorSetPosition(0, 2);
-
 		std::pair<float, float> humidityTemp = tempSensor.ReadHumidityTemperature();
-		printf("T:%+5.1f C  H:%4.1f%% RH         \n\r", humidityTemp.second, humidityTemp.first);
+		printf("T:%+5.1f C H:%4.1f%%RH\n\r", humidityTemp.second, humidityTemp.first);
 
 		printTime();
 
-		/*
-		fflush(stdout);
-		nrfx_coredep_delay_us(100000);
-		*/
+		transmit();
+		printReceived();
+
+		nrfx_coredep_delay_us(1000000);
+		printf("\n\n\n\r");
 	}
 
 	stdio_via_ssd1306(NULL);

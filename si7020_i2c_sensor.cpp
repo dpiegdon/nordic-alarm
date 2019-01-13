@@ -27,7 +27,7 @@ float Si7020I2cSensor::ReadHumidity(void)
 		if(NRFX_SUCCESS == nrfx_twim_rx(mTwimInstance, mAddress, (uint8_t*)&rxbuf, sizeof(rxbuf)))
 			return RHCodeToHumidity(rxbuf);
 
-	return -99.;
+	return -1.;
 }
 
 float Si7020I2cSensor::ReadTemperature(void)
@@ -44,7 +44,7 @@ float Si7020I2cSensor::ReadTemperature(void)
 
 std::pair<float, float> Si7020I2cSensor::ReadHumidityTemperature(void)
 {
-	float humidity = -99.;
+	float humidity = -1.;
 	float temperature = -999.;
 	uint8_t txbuf;
 	uint16_t rxbuf;
