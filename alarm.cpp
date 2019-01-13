@@ -4,6 +4,7 @@
 #include <cstring>
 
 #include "nrf_gpio.h"
+#include "nrf_nvmc.h"
 #include "nrfx_gpiote.h"
 
 #include "uarte.h"
@@ -27,8 +28,6 @@ namespace {
 				interruptTriggered = true;
 	}
 }
-
-#define USE_UART		1
 
 const nrfx_gpiote_pin_t uartTx =		NRF_GPIO_PIN_MAP(0, 10);
 const nrfx_gpiote_pin_t uartRx =		NRF_GPIO_PIN_MAP(0, 9);
@@ -147,15 +146,35 @@ void deinitTwi(nrfx_twim_t *twimInstance)
 	nrfx_twim_disable(twimInstance);
 }
 
+int flash_writes = 0;
+void setupUICR(void)
+{
+	if((NRF_UICR->NFCPINS & UICR_NFCPINS_PROTECT_Msk) != (UICR_NFCPINS_PROTECT_Disabled << UICR_NFCPINS_PROTECT_Pos)) {
+		nrf_nvmc_write_word((uint32_t)&NRF_UICR->NFCPINS,
+				(0xffffffff & ~UICR_NFCPINS_PROTECT_Msk)
+				| (UICR_NFCPINS_PROTECT_Disabled << UICR_NFCPINS_PROTECT_Pos));
+		++flash_writes;
+	}
+
+	if((NRF_UICR->REGOUT0 & UICR_REGOUT0_VOUT_Msk) != (UICR_REGOUT0_VOUT_3V3 << UICR_REGOUT0_VOUT_Pos)) {
+		nrf_nvmc_write_word((uint32_t)&NRF_UICR->REGOUT0,
+				(0xffffffff & ~UICR_REGOUT0_VOUT_Msk)
+				| (UICR_REGOUT0_VOUT_3V3 << UICR_REGOUT0_VOUT_Pos));
+		++flash_writes;
+	}
+}
+
 int main(void)
 {
 	nrfx_twim_t twimInstance;
 	nrfx_rtc_t rtcInstance;
 
-#if USE_UART
+
+
+	setupUICR();
+
 	Uarte uarte(uartTx, uartRx, uartCts, uartRts);
 	stdio_via_uarte(&uarte);
-#endif
 
 	initTwi(&twimInstance, displaySck, displaySda);
 
@@ -164,6 +183,14 @@ int main(void)
 
 	// disable line-buffering
 	//setvbuf(stdout, NULL, _IONBF, 0); // FIXME triggers bug
+
+	while(flash_writes) {
+		// infinite loop during production setup
+		printf("%d flash writes\n\r", flash_writes);
+		nrfx_coredep_delay_us(1000000);
+	}
+
+
 
 	Si7020I2cSensor tempSensor(&twimInstance);
 
@@ -182,6 +209,8 @@ int main(void)
 	disp.Clear();
 
 	initRadio();
+
+
 
 	int16_t x = 0;
 	int16_t y = 0;
