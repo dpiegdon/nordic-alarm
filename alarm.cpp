@@ -3,10 +3,10 @@
 #include <cstdio>
 #include <cstring>
 
-#include "nrf_gpio.h"
 #include "nrf_nvmc.h"
 #include "nrfx_gpiote.h"
 
+#include "bsp.h"
 #include "uarte.h"
 #include "mpu9250_spi_sensor.h"
 #include "ssd1306_i2c_display.h"
@@ -17,7 +17,6 @@
 #include "syscalls.h"
 
 namespace {
-
 	volatile bool interruptTriggered;
 	nrfx_gpiote_pin_t wakeOnMotionPin;
 
@@ -27,93 +26,6 @@ namespace {
 			if(NRF_GPIOTE_POLARITY_HITOLO == action)
 				interruptTriggered = true;
 	}
-}
-
-const nrfx_gpiote_pin_t uartTx =		NRF_GPIO_PIN_MAP(0, 10);
-const nrfx_gpiote_pin_t uartRx =		NRF_GPIO_PIN_MAP(0, 9);
-const nrfx_gpiote_pin_t uartCts =		NRF_UARTE_PSEL_DISCONNECTED;
-const nrfx_gpiote_pin_t uartRts =		NRF_UARTE_PSEL_DISCONNECTED;
-const nrfx_gpiote_pin_t displaySck =		NRF_GPIO_PIN_MAP(1, 9);
-const nrfx_gpiote_pin_t displaySda =		NRF_GPIO_PIN_MAP(0, 5);
-const nrfx_gpiote_pin_t motionSck =		NRF_GPIO_PIN_MAP(1, 13);
-const nrfx_gpiote_pin_t motionMosi =		NRF_GPIO_PIN_MAP(0, 28);
-const nrfx_gpiote_pin_t motionMiso =		NRF_GPIO_PIN_MAP(0, 3);
-const nrfx_gpiote_pin_t motionSs =		NRF_GPIO_PIN_MAP(1, 11);
-const nrfx_gpiote_pin_t motionInt =		NRF_GPIO_PIN_MAP(1, 10);
-const nrfx_gpiote_pin_t keyLeft =		NRF_GPIO_PIN_MAP(0, 29);
-const nrfx_gpiote_pin_t ledLeft =		NRF_GPIO_PIN_MAP(0, 2);
-const nrfx_gpiote_pin_t keyDown =		NRF_GPIO_PIN_MAP(0, 6);
-const nrfx_gpiote_pin_t ledDown =		NRF_GPIO_PIN_MAP(0, 26);
-const nrfx_gpiote_pin_t keyUp =			NRF_GPIO_PIN_MAP(0, 30);
-const nrfx_gpiote_pin_t ledUp =			NRF_GPIO_PIN_MAP(0, 31);
-const nrfx_gpiote_pin_t keyRight =		NRF_GPIO_PIN_MAP(0, 4);
-const nrfx_gpiote_pin_t ledRight =		NRF_GPIO_PIN_MAP(0, 8);
-const nrfx_gpiote_pin_t keyOk =			NRF_GPIO_PIN_MAP(0, 17);
-const nrfx_gpiote_pin_t ledOk =			NRF_GPIO_PIN_MAP(0, 15);
-const nrfx_gpiote_pin_t keyCancel =		NRF_GPIO_PIN_MAP(0, 22);
-const nrfx_gpiote_pin_t ledCancel =		NRF_GPIO_PIN_MAP(0, 20);
-const nrfx_gpiote_pin_t irSignal =		NRF_GPIO_PIN_MAP(0, 24);
-const nrfx_gpiote_pin_t ext1 =			NRF_GPIO_PIN_MAP(1, 2);
-const nrfx_gpiote_pin_t ext2 =			NRF_GPIO_PIN_MAP(1, 4);
-const nrfx_gpiote_pin_t ext3 =			NRF_GPIO_PIN_MAP(1, 6);
-const nrfx_gpiote_pin_t ext4 =			NRF_GPIO_PIN_MAP(0, 13);
-
-void keyPressHandler(nrfx_gpiote_pin_t key, nrf_gpiote_polarity_t polarity)
-{
-	(void) polarity;
-
-	switch(key) {
-		case keyLeft:
-			toggleLed(ledLeft);
-			break;
-		case keyDown:
-			toggleLed(ledDown);
-			break;
-		case keyUp:
-			toggleLed(ledUp);
-			break;
-		case keyRight:
-			toggleLed(ledRight);
-			break;
-		case keyOk:
-			toggleLed(ledOk);
-			break;
-		case keyCancel:
-			toggleLed(ledCancel);
-			break;
-		default:
-			break;
-	}
-}
-
-void irSignalHandler(nrfx_gpiote_pin_t key, nrf_gpiote_polarity_t polarity)
-{
-	(void) polarity;
-
-	if(irSignal != key)
-		return;
-
-	if(0 == nrf_gpio_pin_read(irSignal))
-		toggleLed(ledOk);
-	else
-		toggleLed(ledCancel);
-}
-
-void initKeyboard(void)
-{
-	initKey(keyLeft, keyPressHandler);
-	initLed(ledLeft);
-	initKey(keyDown, keyPressHandler);
-	initLed(ledDown);
-	initKey(keyUp, keyPressHandler);
-	initLed(ledUp);
-	initKey(keyRight, keyPressHandler);
-	initLed(ledRight);
-	initKey(keyOk, keyPressHandler);
-	initLed(ledOk);
-	initKey(keyCancel, keyPressHandler);
-	initLed(ledCancel);
-	initKey(irSignal, irSignalHandler);
 }
 
 void initTwi(nrfx_twim_t *twimInstance, nrfx_gpiote_pin_t sck, nrfx_gpiote_pin_t sda)
