@@ -24,6 +24,10 @@ SOURCES_C := \
 	nrfx/drivers/src/nrfx_spim.c \
 	nrfx/drivers/src/nrfx_twim.c \
 	nrfx/drivers/src/nrfx_gpiote.c \
+	nrfx/drivers/src/nrfx_rtc.c \
+	nrfx/drivers/src/nrfx_clock.c \
+
+TEMP := \
 	nRF-IEEE-802.15.4-radio-driver/src/fem/nrf_fem_control.c \
 	nRF-IEEE-802.15.4-radio-driver/src/mac_features/nrf_802154_ack_timeout.c \
 	nRF-IEEE-802.15.4-radio-driver/src/mac_features/nrf_802154_csma_ca.c \
@@ -57,6 +61,7 @@ SOURCES_CXX := \
 	mpu9250_spi_sensor.cpp \
 	uarte.cpp \
 	keyboard.cpp \
+	rtc.cpp \
 	$(PROJECT_NAME).cpp
 
 ###

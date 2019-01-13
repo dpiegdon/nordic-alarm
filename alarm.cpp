@@ -11,6 +11,7 @@
 #include "ssd1306_i2c_display.h"
 #include "si7020_i2c_sensor.h"
 #include "keyboard.h"
+#include "rtc.h"
 #include "syscalls.h"
 
 namespace {
@@ -148,6 +149,7 @@ void deinitTwi(nrfx_twim_t *twimInstance)
 int main(void)
 {
 	nrfx_twim_t twimInstance;
+	nrfx_rtc_t rtcInstance;
 
 #if USE_UART
 	Uarte uarte(uartTx, uartRx, uartCts, uartRts);
@@ -174,6 +176,9 @@ int main(void)
 	};
 
 	initKeyboard();
+
+	initRtc(&rtcInstance);
+	disp.Clear();
 
 	int16_t x = 0;
 	int16_t y = 0;
@@ -205,6 +210,8 @@ int main(void)
 
 		std::pair<float, float> humidityTemp = tempSensor.ReadHumidityTemperature();
 		printf("T:%+5.1f C  H:%4.1f%% RH         \n\r", humidityTemp.second, humidityTemp.first);
+
+		printTime();
 
 		/*
 		fflush(stdout);
