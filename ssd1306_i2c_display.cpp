@@ -104,7 +104,7 @@ static uint8_t font[96][7] = {
 	{0x40,0x3f,0x00,0x00,0x00,0x00,0x00}, // |
 	{0x40,0x21,0x3f,0x04,0x00,0x00,0x00}, // }
 	{0x40,0x01,0x02,0x02,0x01,0x00,0x00}, // ~
-	{0x40,0x00,0x00,0x00,0x00,0x00,0x00}
+	{0x40,0xff,0xff,0xff,0xff,0xff,0x00}
 };
 
 static unsigned const font_width = sizeof(font[0])-1;
@@ -161,7 +161,7 @@ bool Ssd1306I2cDisplay::PutChar(char const c)
 		return true;
 	} else if(l == 0) {
 		return true;
-	} else if((l < ' ') || (l > '~')) {
+	} else if((l < 0x20) || (l > 0x7f)) {
 		return false;
 	} else {
 		l -= ' ';
@@ -231,3 +231,105 @@ void Ssd1306I2cDisplay::CursorApplyPosition(void)
 	SSD1306DisplayCommand(0x21, col, uint8_t(mDisplayWidth-1));
 }
 
+void Ssd1306I2cDisplay::Test(void)
+{
+	unsigned i;
+
+	Clear();
+
+	for(i = 0; i < (2 * mColumnCount * mLineCount); ++i) {
+		if(0 == (i % mColumnCount)) {
+			PutChar(0x7f);
+			nrfx_coredep_delay_us(20000);
+		} else if(0 == (i / mColumnCount)) {
+			PutChar('<');
+			nrfx_coredep_delay_us(20000);
+		} else {
+			PutChar('0' + (i%10));
+		}
+	}
+
+	nrfx_coredep_delay_us(1000000);
+	Clear();
+
+	PutChar('\n');
+	for(i=0x20; i<=0x7f; ++i)
+		PutChar(i);
+
+	nrfx_coredep_delay_us(5000000);
+	Clear();
+
+	for(i=0; i<255; ++i)
+		Write("ScrollSpeed <--  ", 17);
+
+	nrfx_coredep_delay_us(1000000);
+	Clear();
+
+	char buf[] = "Page X ";
+	for(unsigned page=0; page<10; ++page) {
+		buf[5] = '0'+page;
+		for(i=0; i<(mColumnCount * mLineCount / sizeof(buf)); ++i)
+			Write(buf, sizeof(buf));
+		nrfx_coredep_delay_us(500000);
+	}
+
+	nrfx_coredep_delay_us(1000000);
+	Clear();
+
+	for(int x=mColumnCount-3; x>=0; --x) {
+		int y = x%mLineCount;
+		CursorSetPosition(x,y);
+		PutChar('*');
+		PutChar('0'+y);
+		PutChar('*');
+		nrfx_coredep_delay_us(100000);
+	}
+	CursorSetPosition(0, mLineCount-3);
+	const char newlineRemovesNextLine[] = "Newline removes next line?";
+	const char notThis[] = "\r\nNot this ->";
+	const char butThis[] = "\r\nBut this ->";
+	Write(newlineRemovesNextLine, sizeof(newlineRemovesNextLine));
+	nrfx_coredep_delay_us(1000000);
+	Write(notThis, sizeof(notThis));
+	nrfx_coredep_delay_us(1000000);
+	Write(butThis, sizeof(butThis));
+
+	nrfx_coredep_delay_us(5000000);
+	Clear();
+
+	Write("On/Off", 6);
+	nrfx_coredep_delay_us(500000);
+	Off();
+	nrfx_coredep_delay_us(500000);
+	On();
+	nrfx_coredep_delay_us(500000);
+	Off();
+	nrfx_coredep_delay_us(500000);
+	On();
+
+	Clear();
+
+	Write("Invert/Normal", 13);
+	nrfx_coredep_delay_us(500000);
+	ColorInvert();
+	nrfx_coredep_delay_us(500000);
+	ColorNormal();
+	nrfx_coredep_delay_us(500000);
+	ColorInvert();
+	nrfx_coredep_delay_us(500000);
+	ColorNormal();
+
+	Clear();
+
+	Write("Hide/Show", 9);
+	nrfx_coredep_delay_us(500000);
+	HideDisplay();
+	nrfx_coredep_delay_us(500000);
+	ShowDisplay();
+	nrfx_coredep_delay_us(500000);
+	HideDisplay();
+	nrfx_coredep_delay_us(500000);
+	ShowDisplay();
+
+	Clear();
+}

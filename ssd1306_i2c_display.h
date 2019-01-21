@@ -26,6 +26,7 @@ public:
 
 	void CursorSetPosition(unsigned col, unsigned page);
 
+	void Test(void);
 private:
 	unsigned const mDisplayWidth;
 	unsigned const mDisplayHeight;
