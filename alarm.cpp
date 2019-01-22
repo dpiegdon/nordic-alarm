@@ -122,8 +122,6 @@ int main(void)
 
 	initRadio();
 
-
-
 	int16_t x = 0;
 	int16_t y = 0;
 	int16_t z = 0;
@@ -132,7 +130,7 @@ int main(void)
 		char intMark = 0;
 		if(interruptTriggered) {
 			if(motionSensor.AcknowledgeInterrupt(&intflags))
-				intMark = (intflags & motionSensor.regIntStatus_WOM) ? '+' : '?';
+				intMark = (intflags & motionSensor.regIntStatus_WOM) ? '\b' : '?';
 			interruptTriggered = false;
 		}
 
@@ -156,8 +154,8 @@ int main(void)
 		transmit();
 		printReceived();
 
-		nrfx_coredep_delay_us(1000000);
-		printf("\n\n\n\r");
+		disp.PutChar('\x04');
+		disp.CursorSetPosition(0, 0);
 	}
 
 	stdio_via_ssd1306(NULL);
