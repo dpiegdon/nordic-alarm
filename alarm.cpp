@@ -76,6 +76,8 @@ void setupUICR(void)
 	}
 }
 
+static char vbuffer;
+
 int main(void)
 {
 	nrfx_twim_t twimInstance;
@@ -93,12 +95,12 @@ int main(void)
 	Ssd1306I2cDisplay disp(&twimInstance);
 	stdio_via_ssd1306(&disp);
 
-	// disable line-buffering
-	//setvbuf(stdout, NULL, _IONBF, 0); // FIXME triggers bug
+	// disable line-buffering (setting to _IONBF does not work)
+	setvbuf(stdout, &vbuffer, _IOLBF, sizeof(vbuffer));
 
 	while(flash_writes) {
 		// infinite loop during production setup
-		printf("%d flash writes\n\r", flash_writes);
+		printf("%d flash writes\r\n", flash_writes);
 		nrfx_coredep_delay_us(1000000);
 	}
 
@@ -107,7 +109,7 @@ int main(void)
 	Si7020I2cSensor tempSensor(&twimInstance);
 
 	Mpu9250SpiSensor motionSensor(motionSck, motionMosi, motionMiso, motionSs);
-	nrfx_coredep_delay_us(10000); // wait for sensor to settle
+	nrfx_coredep_delay_us(100000); // wait for sensor to settle
 
 	wakeOnMotionPin = motionInt;
 	interruptTriggered = false;
@@ -136,7 +138,7 @@ int main(void)
 
 		int16_t new_x, new_y, new_z;
 		if(motionSensor.ReadAccel(&new_x, &new_y, &new_z)) {
-			printf("%+5d %+5d %+5d %c \n\r",
+			printf("%+5d %+5d %+5d %c\r\n",
 					int(new_x-x)/10,
 					int(new_y-y)/10,
 					int(new_z-z)/10,
@@ -147,15 +149,16 @@ int main(void)
 		}
 
 		std::pair<float, float> humidityTemp = tempSensor.ReadHumidityTemperature();
-		printf("T:%+5.1f C H:%4.1f%%RH\n\r", humidityTemp.second, humidityTemp.first);
+		printf("T:%+5.1f C H:%4.1f%%RH\r\n", humidityTemp.second, humidityTemp.first);
 
 		printTime();
 
 		transmit();
 		printReceived();
 
-		disp.PutChar('\x04');
+		disp.ClearAfterCursor();
 		disp.CursorSetPosition(0, 0);
+		nrfx_coredep_delay_us(50000);
 	}
 
 	stdio_via_ssd1306(NULL);

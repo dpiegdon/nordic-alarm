@@ -73,7 +73,7 @@ void printReceived(void)
 
 	while(!receivedPackets->empty()) {
 		struct receivedPacket & rx = receivedPackets->front();
-		printf("RX: rssi %d lqi %u\r\n", int(rx.power), unsigned(rx.lqi));
+		printf("RX: rssi %-3d lqi %3u\r\n", int(rx.power), unsigned(rx.lqi));
 		nrf_802154_buffer_free(rx.data);
 		receivedPackets->pop();
 	}

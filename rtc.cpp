@@ -13,7 +13,7 @@ void printTime(void)
 	uint32_t hours = minutes / 60;
 	minutes = minutes % 60;
 
-	printf("%02lu:%02lu:%02lu\n\r", hours, minutes, seconds);
+	printf("%02lu:%02lu:%02lu\r\n", hours, minutes, seconds);
 }
 
 void rtcEventHandler(nrfx_rtc_int_type_t int_type)
@@ -36,7 +36,7 @@ void initRtc(nrfx_rtc_t *rtcInstance)
 	nrfx_clock_lfclk_start();
 
 	while(!nrfx_clock_lfclk_is_running()) {
-		printf("wait for LFCLK.\n\r");
+		printf("wait for LFCLK.\r\n");
 		nrfx_coredep_delay_us(10000);
 	}
 
