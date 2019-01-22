@@ -140,7 +140,7 @@ Ssd1306I2cDisplay::~Ssd1306I2cDisplay(void)
 void Ssd1306I2cDisplay::Clear(void)
 {
 
-	SSD1306DisplayCommand(0x22, 0, mLineCount-1);
+	SSD1306DisplayCommand(0x22, 0, uint8_t(mLineCount-1));
 	SSD1306DisplayCommand(0x21, 0, uint8_t(mDisplayWidth-1));
 	for(unsigned i = 0; i < mLineCount*mDisplayWidth / (sizeof(mClearCommand)-1); ++i)
 		I2cXfer(mClearCommand, sizeof(mClearCommand));
@@ -149,19 +149,72 @@ void Ssd1306I2cDisplay::Clear(void)
 	CursorSetPosition(0, 0);
 }
 
+void Ssd1306I2cDisplay::ClearColumnsAfterCursor(void)
+{
+	for(unsigned i = 0; i < mColumnCount-mCursorX; ++i)
+		I2cXfer(font[0], sizeof(font[0]));
+	CursorSetPosition(mCursorX, mCursorY);
+}
+
+void Ssd1306I2cDisplay::ClearLinesAfterCursor(void)
+{
+	int lines = mLineCount-mCursorY-1;
+	if(lines > 0) {
+		SSD1306DisplayCommand(0x22, uint8_t(mCursorY+1), uint8_t(mLineCount-1));
+		SSD1306DisplayCommand(0x21, 0, uint8_t(mDisplayWidth-1));
+
+		for(unsigned i = 0; i < lines * mDisplayWidth / (sizeof(mClearCommand)-1); ++i)
+			I2cXfer(mClearCommand, sizeof(mClearCommand));
+
+		CursorSetPosition(mCursorX, mCursorY);
+	}
+}
+
+void Ssd1306I2cDisplay::ClearAfterCursor(void)
+{
+	ClearColumnsAfterCursor();
+	ClearLinesAfterCursor();
+}
+
 bool Ssd1306I2cDisplay::PutChar(char const c)
 {
 	unsigned l = c;
 
-	if(l == '\n') {
-		CursorSetPosition(mCursorX, mCursorY+1);
-		return true;
-	} else if(l == '\r') {
-		CursorSetPosition(0, mCursorY);
-		return true;
-	} else if(l == 0) {
-		return true;
-	} else if((l < 0x20) || (l > 0x7f)) {
+	switch(l) {
+		case '\n': // new line
+			CursorSetPosition(mCursorX, mCursorY+1);
+			return true;
+		case '\r': // carriage return
+			CursorSetPosition(0, mCursorY);
+			return true;
+		case '\b': // bell
+			ColorInvert();
+			nrfx_coredep_delay_us(100000);
+			ColorNormal();
+			return true;
+		case '\f': // form feed
+			Clear();
+			return true;
+		case '\0':
+			return true;
+		case '\x01': // move cursor to the right
+			mCursorX += 1;
+			CursorApplyPosition();
+			return true;
+		case '\x02':
+			ClearColumnsAfterCursor();
+			return true;
+		case '\x03':
+			ClearLinesAfterCursor();
+			return true;
+		case '\x04':
+			ClearAfterCursor();
+			return true;
+		default:
+			break;
+	}
+
+	if((l < 0x20) || (l > 0x7f)) {
 		return false;
 	} else {
 		l -= ' ';
@@ -252,13 +305,6 @@ void Ssd1306I2cDisplay::Test(void)
 	nrfx_coredep_delay_us(1000000);
 	Clear();
 
-	PutChar('\n');
-	for(i=0x20; i<=0x7f; ++i)
-		PutChar(i);
-
-	nrfx_coredep_delay_us(5000000);
-	Clear();
-
 	for(i=0; i<255; ++i)
 		Write("ScrollSpeed <--  ", 17);
 
@@ -266,7 +312,7 @@ void Ssd1306I2cDisplay::Test(void)
 	Clear();
 
 	char buf[] = "Page X ";
-	for(unsigned page=0; page<10; ++page) {
+	for(unsigned page=0; page<5; ++page) {
 		buf[5] = '0'+page;
 		for(i=0; i<(mColumnCount * mLineCount / sizeof(buf)); ++i)
 			Write(buf, sizeof(buf));
@@ -282,7 +328,7 @@ void Ssd1306I2cDisplay::Test(void)
 		PutChar('*');
 		PutChar('0'+y);
 		PutChar('*');
-		nrfx_coredep_delay_us(100000);
+		nrfx_coredep_delay_us(20000);
 	}
 	CursorSetPosition(0, mLineCount-3);
 	const char newlineRemovesNextLine[] = "Newline removes next line?";
@@ -294,7 +340,37 @@ void Ssd1306I2cDisplay::Test(void)
 	nrfx_coredep_delay_us(1000000);
 	Write(butThis, sizeof(butThis));
 
-	nrfx_coredep_delay_us(5000000);
+	nrfx_coredep_delay_us(2000000);
+	Clear();
+
+	for(i = 0; i < mLineCount*mColumnCount - 1; ++i)
+		PutChar('H');
+	CursorSetPosition(5, 2);
+	PutChar('\x02');
+	CursorSetPosition(5, 3);
+	Write("^Cleared?", 9);
+
+	nrfx_coredep_delay_us(2000000);
+	Clear();
+
+	for(i = 0; i < mLineCount*mColumnCount - 1; ++i)
+		PutChar('V');
+	CursorSetPosition(5, 2);
+	PutChar('\x03');
+	CursorSetPosition(2, 2);
+	Write("__Cleared__?", 12);
+
+	nrfx_coredep_delay_us(2000000);
+	Clear();
+
+	for(i = 0; i < mLineCount*mColumnCount - 1; ++i)
+		PutChar('X');
+	CursorSetPosition(16, 1);
+	PutChar('\x04');
+	CursorSetPosition(1, 1);
+	Write("__Cleared_\x01\x01\x01>?", 15);
+
+	nrfx_coredep_delay_us(2000000);
 	Clear();
 
 	Write("On/Off", 6);
@@ -332,4 +408,12 @@ void Ssd1306I2cDisplay::Test(void)
 	ShowDisplay();
 
 	Clear();
+
+	PutChar('\n');
+	for(i=0x20; i<=0x7f; ++i)
+		PutChar(i);
+
+	nrfx_coredep_delay_us(10000000);
+	Clear();
+
 }
