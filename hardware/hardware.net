@@ -1,8 +1,8 @@
 (export (version D)
   (design
     (source /home/dpiegdon/programming/microcontroller/nordic/nordic-template/hardware/hardware.sch)
-    (date "Fri 11 Jan 2019 01:06:35 AM UTC")
-    (tool "Eeschema 5.0.0")
+    (date "Fri 01 Feb 2019 12:35:03 AM UTC")
+    (tool "Eeschema 5.0.1")
     (sheet (number 1) (name /) (tstamps /)
       (title_block
         (title "nordic tripwire")
@@ -19,7 +19,7 @@
       (value S9018)
       (footprint Package_TO_SOT_SMD:SOT-23)
       (datasheet ~)
-      (libsource (lib Device) (part Q_NPN_BEC) (description "Transistor NPN (general)"))
+      (libsource (lib Device) (part Q_NPN_BEC) (description "NPN transistor, base/emitter/collector"))
       (sheetpath (names /) (tstamps /))
       (tstamp 5BF40641))
     (comp (ref R7)
@@ -88,7 +88,7 @@
       (value Jumper)
       (footprint Resistor_SMD:R_0603_1608Metric)
       (datasheet ~)
-      (libsource (lib Device) (part Jumper) (description "Jumper, generic, normally closed"))
+      (libsource (lib Device) (part Jumper) (description "Jumper, normally closed"))
       (sheetpath (names /) (tstamps /))
       (tstamp 5C03849D))
     (comp (ref U2)
@@ -446,7 +446,7 @@
         (pin (num 1) (name K) (type passive))
         (pin (num 2) (name A) (type passive))))
     (libpart (lib Device) (part Jumper)
-      (description "Jumper, generic, normally closed")
+      (description "Jumper, normally closed")
       (docs ~)
       (fields
         (field (name Reference) JP)
@@ -455,7 +455,7 @@
         (pin (num 1) (name 1) (type passive))
         (pin (num 2) (name 2) (type passive))))
     (libpart (lib Device) (part Q_NPN_BEC)
-      (description "Transistor NPN (general)")
+      (description "NPN transistor, base/emitter/collector")
       (docs ~)
       (fields
         (field (name Reference) Q)
@@ -479,15 +479,16 @@
       (description "Ultra low capacitance double rail-to-rail ESD protection diode, SOT-363")
       (docs https://assets.nexperia.com/documents/data-sheet/PRTR5V0U2X.pdf)
       (footprints
-        (fp SOT143B*))
+        (fp SOT?143*))
       (fields
         (field (name Reference) D)
-        (field (name Value) PRTR5V0U2X))
+        (field (name Value) PRTR5V0U2X)
+        (field (name Footprint) Package_TO_SOT_SMD:SOT-143))
       (pins
-        (pin (num 1) (name GND) (type power_in))
+        (pin (num 1) (name GND) (type passive))
         (pin (num 2) (name I/O1) (type passive))
         (pin (num 3) (name I/O2) (type passive))
-        (pin (num 4) (name VCC) (type power_in))))
+        (pin (num 4) (name VCC) (type passive))))
     (libpart (lib Regulator_Linear) (part MCP1703A-3302_SOT23)
       (aliases
         (alias MCP1703A-1202_SOT23)
