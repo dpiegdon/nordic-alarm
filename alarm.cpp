@@ -157,7 +157,8 @@ int main(void)
 		printReceived();
 
 		nrfx_coredep_delay_us(50000);
-		disp.Clear();
+		disp.ClearColumnsAfterCursor(false);
+		disp.CursorSetPosition(0, 0);
 	}
 
 	stdio_via_ssd1306(NULL);

@@ -149,11 +149,12 @@ void Ssd1306I2cDisplay::Clear(void)
 	CursorSetPosition(0, 0);
 }
 
-void Ssd1306I2cDisplay::ClearColumnsAfterCursor(void)
+void Ssd1306I2cDisplay::ClearColumnsAfterCursor(bool keepCursorPosition)
 {
 	for(unsigned i = 0; i < mColumnCount-mCursorX; ++i)
 		I2cXfer(font[0], sizeof(font[0]));
-	CursorSetPosition(mCursorX, mCursorY);
+	if(keepCursorPosition)
+		CursorSetPosition(mCursorX, mCursorY);
 }
 
 void Ssd1306I2cDisplay::ClearLinesAfterCursor(void)

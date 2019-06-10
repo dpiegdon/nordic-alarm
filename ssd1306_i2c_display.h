@@ -14,7 +14,7 @@ public:
 	~Ssd1306I2cDisplay(void);
 
 	void Clear(void);
-	void ClearColumnsAfterCursor(void);
+	void ClearColumnsAfterCursor(bool keepCursorPosition = true);
 	void ClearLinesAfterCursor(void);
 	void ClearAfterCursor(void);
 	bool PutChar(char const c);
