@@ -7,7 +7,9 @@
 
 class Si7020I2cSensor {
 public:
-	Si7020I2cSensor(nrfx_twim_t *twimInstance);
+	Si7020I2cSensor(void * i2cContext,
+			bool(*i2cTx)(void * context, uint8_t address, const uint8_t * buffer, size_t len),
+			bool(*i2cRx)(void * context, uint8_t address, uint8_t * buffer, size_t len));
 	~Si7020I2cSensor(void);
 
 	float ReadHumidity(void);
@@ -28,7 +30,10 @@ private:
 	const uint8_t Command_WriteHeaterControl = 0x51;
 	const uint8_t Command_ReadHeaterControl = 0x11;
 
-	nrfx_twim_t *mTwimInstance;
 	uint8_t const mAddress;
+
+	void * mI2cContext;
+	bool(*mI2cTx)(void * context, uint8_t address, const uint8_t * buffer, size_t len);
+	bool(*mI2cRx)(void * context, uint8_t address, uint8_t * buffer, size_t len);
 };
 

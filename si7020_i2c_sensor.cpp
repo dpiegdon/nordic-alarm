@@ -2,9 +2,13 @@
 #include "si7020_i2c_sensor.h"
 #include "machine/endian.h"
 
-Si7020I2cSensor::Si7020I2cSensor(nrfx_twim_t *twimInstance)
-	: mTwimInstance(twimInstance)
-	, mAddress(0x40)
+Si7020I2cSensor::Si7020I2cSensor(void * i2cContext,
+			bool(*i2cTx)(void * context, uint8_t address, const uint8_t * buffer, size_t len),
+			bool(*i2cRx)(void * context, uint8_t address, uint8_t * buffer, size_t len))
+	: mAddress(0x40)
+	, mI2cContext(i2cContext)
+	, mI2cTx(i2cTx)
+	, mI2cRx(i2cRx)
 {
 }
 
@@ -23,8 +27,8 @@ float Si7020I2cSensor::ReadHumidity(void)
 	uint8_t txbuf = Command_MeasureRelativeHumidity_HoldMaster;
 	uint16_t rxbuf;
 
-	if(NRFX_SUCCESS == nrfx_twim_tx(mTwimInstance, mAddress, &txbuf, sizeof(txbuf), true))
-		if(NRFX_SUCCESS == nrfx_twim_rx(mTwimInstance, mAddress, (uint8_t*)&rxbuf, sizeof(rxbuf)))
+	if(mI2cTx(mI2cContext, mAddress, &txbuf, sizeof(txbuf)))
+		if(mI2cRx(mI2cContext, mAddress, (uint8_t*)&rxbuf, sizeof(rxbuf)))
 			return RHCodeToHumidity(rxbuf);
 
 	return -1.;
@@ -35,8 +39,8 @@ float Si7020I2cSensor::ReadTemperature(void)
 	uint8_t txbuf = Command_MeasureTemperature_HoldMaster;
 	uint16_t rxbuf;
 
-	if(NRFX_SUCCESS == nrfx_twim_tx(mTwimInstance, mAddress, &txbuf, sizeof(txbuf), true))
-		if(NRFX_SUCCESS == nrfx_twim_rx(mTwimInstance, mAddress, (uint8_t*)&rxbuf, sizeof(rxbuf)))
+	if(mI2cTx(mI2cContext, mAddress, &txbuf, sizeof(txbuf)))
+		if(mI2cRx(mI2cContext, mAddress, (uint8_t*)&rxbuf, sizeof(rxbuf)))
 			return TempCodeToTemperature(rxbuf);
 
 	return -999.;
@@ -50,13 +54,14 @@ std::pair<float, float> Si7020I2cSensor::ReadHumidityTemperature(void)
 	uint16_t rxbuf;
 
 	txbuf = Command_MeasureRelativeHumidity_HoldMaster;
-	if(NRFX_SUCCESS == nrfx_twim_tx(mTwimInstance, mAddress, &txbuf, sizeof(txbuf), true))
-		if(NRFX_SUCCESS == nrfx_twim_rx(mTwimInstance, mAddress, (uint8_t*)&rxbuf, sizeof(rxbuf)))
+
+	if(mI2cTx(mI2cContext, mAddress, &txbuf, sizeof(txbuf)))
+		if(mI2cRx(mI2cContext, mAddress, (uint8_t*)&rxbuf, sizeof(rxbuf)))
 			humidity = RHCodeToHumidity(rxbuf);
 
 	txbuf = Command_ReadTempFromRHMeasurement;
-	if(NRFX_SUCCESS == nrfx_twim_tx(mTwimInstance, mAddress, &txbuf, sizeof(txbuf), true))
-		if(NRFX_SUCCESS == nrfx_twim_rx(mTwimInstance, mAddress, (uint8_t*)&rxbuf, sizeof(rxbuf)))
+	if(mI2cTx(mI2cContext, mAddress, &txbuf, sizeof(txbuf)))
+		if(mI2cRx(mI2cContext, mAddress, (uint8_t*)&rxbuf, sizeof(rxbuf)))
 			temperature = TempCodeToTemperature(rxbuf);
 
 	return std::pair<float,float>(humidity, temperature);

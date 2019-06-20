@@ -6,17 +6,22 @@
 #include <cstdint>
 #include <vector>
 
-#define SSD1306DisplayCommand(...) I2cXfer({0x00, __VA_ARGS__})
+#define SSD1306DisplayCommand(...) I2cTx({0x00, __VA_ARGS__})
 
 class Ssd1306I2cDisplay {
 public:
-	Ssd1306I2cDisplay(nrfx_twim_t *twimInstance, bool flipLongEdge=false);
+	Ssd1306I2cDisplay(void * sleepMsecsContext,
+			void(*sleepMsecs)(void * context, unsigned msecs),
+			void * mI2cContext,
+			bool(*i2cTx)(void * context, uint8_t address, const uint8_t * buffer, size_t len),
+			bool(*i2cRx)(void * context, uint8_t address, uint8_t * buffer, size_t len),
+			bool flipLongEdge=false);
 	~Ssd1306I2cDisplay(void);
 
 	void Clear(void);
-	void ClearColumnsAfterCursor(bool keepCursorPosition = true);
-	void ClearLinesAfterCursor(void);
-	void ClearAfterCursor(void);
+	void ClearColumnsAfterCursor(bool fixCursorPosition = true);
+	void ClearLinesAfterCursor(bool fixCursorPosition = true);
+	void ClearAfterCursor(bool resetCursorToNull = true);
 	bool PutChar(char const c);
 	int Write(char const *data, int const len);
 
@@ -40,31 +45,39 @@ private:
 
 	uint8_t const mClearCommand[33];
 
-	nrfx_twim_t *mTwimInstance;
-
 	unsigned mCursorX;
 	unsigned mCursorY;
 	unsigned mViewPortY;
 
+	void * mSleepMsecsContext;
+	void(*mSleepMsecs)(void * context, unsigned msecs);
+	void * mI2cContext;
+	bool(*mI2cTx)(void * context, uint8_t address, const uint8_t * buffer, size_t len);
+	bool(*mI2cRx)(void * context, uint8_t address, uint8_t * buffer, size_t len);
 
 	void Init(void);
 
 	void CursorApplyPosition(void);
 
-	bool I2cXfer(uint8_t const *buf, size_t len)
+	bool I2cTx(const uint8_t * buf, size_t len)
 	{
-		return NRFX_SUCCESS == nrfx_twim_tx(mTwimInstance, mAddress, buf, len, false);
+		return mI2cTx(mI2cContext, mAddress, buf, len);
 	}
 
-	bool I2cXfer(std::vector<uint8_t> const & payload)
+	bool I2cTx(std::vector<uint8_t> const & payload)
 	{
-		return I2cXfer(&payload[0], payload.size());
+		return I2cTx(&payload[0], payload.size());
 	}
 
 	void SetViewPortY(unsigned y)
 	{
 		mViewPortY = y % mDisplayHeight;
 		SSD1306DisplayCommand(uint8_t(0x40 + mViewPortY));
+	}
+
+	void SleepMsecs(unsigned msecs)
+	{
+		mSleepMsecs(mSleepMsecsContext, msecs);
 	}
 };
 

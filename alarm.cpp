@@ -3,6 +3,10 @@
 #include <cstdio>
 #include <cstring>
 
+#include <FreeRTOS.h>
+#include <task.h>
+
+#include "nrf_clock.h"
 #include "nrf_nvmc.h"
 #include "nrfx_gpiote.h"
 
@@ -78,12 +82,31 @@ void setupUICR(void)
 
 static char vbuffer;
 
-int main(void)
+static void msleep_implementation(void * ctx, unsigned msecs)
 {
+	(void) ctx;
+	vTaskDelay((msecs * configTICK_RATE_HZ) / 1000);
+}
+
+static bool i2c_tx_implementation(void * context, uint8_t address, const uint8_t * buffer, size_t len)
+{
+	nrfx_twim_t * twimInstance = (nrfx_twim_t*)context;
+	return (NRFX_SUCCESS == nrfx_twim_tx(twimInstance, address, buffer, len, false));
+}
+
+static bool i2c_rx_implementation(void * context, uint8_t address, uint8_t * buffer, size_t len)
+{
+	nrfx_twim_t * twimInstance = (nrfx_twim_t*)context;
+	return (NRFX_SUCCESS == nrfx_twim_rx(twimInstance, address, buffer, len));
+}
+
+
+static void mainThread(void * p)
+{
+	(void) p;
+
 	nrfx_twim_t twimInstance;
 	nrfx_rtc_t rtcInstance;
-
-
 
 	setupUICR();
 
@@ -92,7 +115,7 @@ int main(void)
 
 	initTwi(&twimInstance, displaySck, displaySda);
 
-	Ssd1306I2cDisplay disp(&twimInstance);
+	Ssd1306I2cDisplay disp(NULL, msleep_implementation, &twimInstance, i2c_tx_implementation, i2c_rx_implementation);
 	stdio_via_ssd1306(&disp);
 
 	// disable line-buffering (setting to _IONBF does not work)
@@ -100,16 +123,18 @@ int main(void)
 
 	while(flash_writes) {
 		// infinite loop during production setup
-		printf("%d flash writes\r\n", flash_writes);
-		nrfx_coredep_delay_us(1000000);
+		printf("%d UICR changes\r\n", flash_writes);
+		vTaskDelay(1000);
 	}
 
+	printf("UICR changes completed.\r\n");
 
 
-	Si7020I2cSensor tempSensor(&twimInstance);
+
+	Si7020I2cSensor tempSensor(&twimInstance, i2c_tx_implementation, i2c_rx_implementation);
 
 	Mpu9250SpiSensor motionSensor(motionSck, motionMosi, motionMiso, motionSs);
-	nrfx_coredep_delay_us(100000); // wait for sensor to settle
+	vTaskDelay(1000); // wait for sensor to settle
 
 	wakeOnMotionPin = motionInt;
 	interruptTriggered = false;
@@ -127,6 +152,8 @@ int main(void)
 	int16_t x = 0;
 	int16_t y = 0;
 	int16_t z = 0;
+
+
 	while (1) {
 		uint8_t intflags;
 		char intMark = 0;
@@ -156,12 +183,24 @@ int main(void)
 		transmit();
 		printReceived();
 
-		nrfx_coredep_delay_us(50000);
-		disp.ClearColumnsAfterCursor(false);
-		disp.CursorSetPosition(0, 0);
+		printf("FreeRTOS");
+		disp.ClearAfterCursor();
+		vTaskDelay(50);
 	}
 
 	stdio_via_ssd1306(NULL);
 	stdio_via_uarte(NULL);
+}
+
+int main(void)
+{
+	TaskHandle_t mt = NULL;
+	BaseType_t r;
+
+	r = xTaskCreate(mainThread, "main", 1024, NULL, 1, &mt);
+
+	(void) r;
+
+	vTaskStartScheduler();
 }
 
