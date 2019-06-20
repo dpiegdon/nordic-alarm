@@ -2,6 +2,7 @@
 PROJECT_NAME := alarm
 
 CPU := nrf52840
+CPU_CLASS := nrf52
 CPUDEFINE := NRF52840_XXAA
 LINKER_SCRIPT := nrf52840_xxaa.ld
 HEAPSIZE := 8192
@@ -18,15 +19,15 @@ SOURCES_S := \
 	nrfx/mdk/gcc_startup_$(CPU).S
 
 SOURCES_C := \
-	nrfx/mdk/system_$(CPU).c \
-	nrfx/hal/nrf_nvmc.c \
-	nrfx/drivers/src/nrfx_uarte.c \
-	nrfx/drivers/src/prs/nrfx_prs.c \
-	nrfx/drivers/src/nrfx_spim.c \
-	nrfx/drivers/src/nrfx_twim.c \
-	nrfx/drivers/src/nrfx_gpiote.c \
-	nrfx/drivers/src/nrfx_rtc.c \
-	nrfx/drivers/src/nrfx_clock.c \
+	nrfx/mdk/system_$(CPU).c							\
+	nrfx/hal/nrf_nvmc.c								\
+	nrfx/drivers/src/nrfx_uarte.c							\
+	nrfx/drivers/src/prs/nrfx_prs.c							\
+	nrfx/drivers/src/nrfx_spim.c							\
+	nrfx/drivers/src/nrfx_twim.c							\
+	nrfx/drivers/src/nrfx_gpiote.c							\
+	nrfx/drivers/src/nrfx_rtc.c							\
+	nrfx/drivers/src/nrfx_clock.c							\
 	nRF-IEEE-802.15.4-radio-driver/src/fal/nrf_802154_fal.c				\
 	nRF-IEEE-802.15.4-radio-driver/src/fem/nrf_fem_control.c			\
 	nRF-IEEE-802.15.4-radio-driver/src/mac_features/ack_generator/nrf_802154_ack_data.c		\
@@ -60,9 +61,16 @@ SOURCES_C := \
 	nRF-IEEE-802.15.4-radio-driver/src/platform/random/nrf_802154_random_stdlib.c	\
 	nRF-IEEE-802.15.4-radio-driver/src/platform/temperature/nrf_802154_temperature_none.c	\
 	nRF-IEEE-802.15.4-radio-driver/src/timer_scheduler/nrf_802154_timer_sched.c	\
-	nrfx/drivers/src/nrfx_uarte.c							\
-	nrfx/drivers/src/nrfx_gpiote.c							\
-	nrfx/drivers/src/prs/nrfx_prs.c							\
+	freertos-source/lib/FreeRTOS/event_groups.c					\
+	freertos-source/lib/FreeRTOS/list.c						\
+	freertos-source/lib/FreeRTOS/queue.c						\
+	freertos-source/lib/FreeRTOS/stream_buffer.c					\
+	freertos-source/lib/FreeRTOS/timers.c						\
+	freertos-source/lib/FreeRTOS/tasks.c						\
+	freertos-source/lib/FreeRTOS/portable/MemMang/heap_3.c				\
+	freertos-port/CMSIS/$(CPU_CLASS)/port_cmsis.c					\
+	freertos-port/CMSIS/$(CPU_CLASS)/port_cmsis_systick.c				\
+	freertos-port/GCC/$(CPU_CLASS)/port.c						\
 	syscalls.c									\
 	$(PROJECT_NAME).c
 
@@ -134,13 +142,18 @@ CXXC_INCLUDE_FLAGS += -Inrfx/mdk
 CXXC_INCLUDE_FLAGS += -Inrfx/soc
 CXXC_INCLUDE_FLAGS += -ICMSIS_5/CMSIS/Core/Include/
 CXXC_INCLUDE_FLAGS += -InRF-IEEE-802.15.4-radio-driver/src -InRF-IEEE-802.15.4-radio-driver/src/rsch -InRF-IEEE-802.15.4-radio-driver/src/rsch/raal 
+CXXC_INCLUDE_FLAGS += -Inrfx-util
+CXXC_INCLUDE_FLAGS += -Ifreertos-config
+CXXC_INCLUDE_FLAGS += -Ifreertos-port/CMSIS/$(CPU_CLASS) -Ifreertos-port/GCC/$(CPU_CLASS)
+CXXC_INCLUDE_FLAGS += -Ifreertos-source/lib/include
+CXXC_INCLUDE_FLAGS += -Ifreertos-source/lib/include/private
 CXXC_INCLUDE_FLAGS += -I.
 
 DEBUG_OPTIMIZE_FLAGS += -O3 -g -gdwarf-4
 
 # if you are using LTO,
-DEBUG_OPTIMIZE_FLAGS += -flto -fdevirtualize-at-ltrans
-CXXC_EXTRA_FLAGS += -fsanitize=address
+#DEBUG_OPTIMIZE_FLAGS += -flto -fdevirtualize-at-ltrans
+#CXXC_EXTRA_FLAGS += -fsanitize=address
 # listings won't be worth anything, as LTO generated 'GIMPLE' instead of code. Also, ASAN does not work without LTO.
 #CXXC_EXTRA_FLAGS += -Wa,-aghlms=$<.lst
 
