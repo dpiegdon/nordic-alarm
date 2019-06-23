@@ -1,13 +1,12 @@
 #pragma once
 
-#include "nrfx_gpiote.h"
-#include "nrfx_spim.h"
-
 #include <cstdint>
 
 class Mpu9250SpiSensor {
+
+	typedef bool(*SpiXferCallback)(void * spi_context, uint8_t const * tx_buf, size_t tx_size, uint8_t * rx_buf, size_t rx_size);
 public:
-	Mpu9250SpiSensor(nrfx_gpiote_pin_t sck, nrfx_gpiote_pin_t mosi, nrfx_gpiote_pin_t miso, nrfx_gpiote_pin_t ss);
+	Mpu9250SpiSensor(void * spiContext, SpiXferCallback spiXfer);
 
 	bool Reset(void)
 	{ return SetReg16(regPwrMgmt, regPwrMgmt_Reset); }
@@ -29,8 +28,6 @@ public:
 
 	/* enable WakeOnMotion interrupt with given threshold in g */
 	bool ModeWakeOnMotion(float gThreshold);
-
-	bool SetupWakeOnMotionInterrupt(nrfx_gpiote_pin_t pin, float gThreshold, nrfx_gpiote_evt_handler_t eventHandler);
 
 	bool AcknowledgeInterrupt(uint8_t *interruptFlags)
 	{ return GetReg8(regIntStatus, interruptFlags); }
@@ -114,8 +111,8 @@ public:
 	unsigned const regPwrMgmt_Dis_ZGyro = (1<<0);
 
 private:
-	nrfx_spim_t mSpimInstance;
-	nrfx_spim_config_t mSpimConfig;
+	void * mSpiContext;
+	SpiXferCallback mSpiXfer;
 
 	uint8_t SpiTransferHeader(bool read, uint8_t reg)
 	{ return (read?1:0) << 7 | reg; }
