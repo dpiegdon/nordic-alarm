@@ -1,0 +1,445 @@
+
+#include <cstdio>
+#include <cstring>
+#include <cerrno>
+
+#include <FreeRTOS.h>
+#include <task.h>
+
+#include "embedded_drivers/ssd1306_i2c_display.h"
+
+#ifndef PLATFORM_SUPPORTS_DMA_FLASH_TO_I2C_CONST
+// NOTE: on some platforms DMA transfers are not possible from FLASH to I2C,
+// so it may be required to define this as NON-const.
+//# define PLATFORM_SUPPORTS_DMA_FLASH_TO_I2C_CONST const
+# define PLATFORM_SUPPORTS_DMA_FLASH_TO_I2C_CONST
+#endif
+
+namespace embedded_drivers {
+
+	// tama_mini02_font.h
+	// copied from https://jared.geek.nz/2014/jan/custom-fonts-for-microcontrollers
+	static PLATFORM_SUPPORTS_DMA_FLASH_TO_I2C_CONST uint8_t font[96][6] = {
+		{0x40,0x00,0x00,0x00,0x00,0x00}, //   (space)
+		{0x40,0x2f,0x00,0x00,0x00,0x00}, // !
+		{0x40,0x03,0x00,0x03,0x00,0x00}, // "
+		{0x40,0x14,0x3e,0x14,0x3e,0x14}, // #
+		{0x40,0x2e,0x6a,0x2b,0x3a,0x00}, // $
+		{0x40,0x26,0x12,0x08,0x24,0x32}, // %
+		{0x40,0x1c,0x17,0x15,0x34,0x00}, // &
+		{0x40,0x03,0x00,0x00,0x00,0x00}, // '
+		{0x40,0x1e,0x21,0x00,0x00,0x00}, // (
+		{0x40,0x21,0x1e,0x00,0x00,0x00}, // )
+		{0x40,0x22,0x08,0x1c,0x08,0x22}, // *
+		{0x40,0x08,0x1c,0x08,0x00,0x00}, // +
+		{0x40,0x40,0x20,0x00,0x00,0x00}, // ,
+		{0x40,0x08,0x08,0x00,0x00,0x00}, // -
+		{0x40,0x20,0x00,0x00,0x00,0x00}, // .
+		{0x40,0x20,0x10,0x08,0x04,0x02}, // /
+		{0x40,0x3f,0x21,0x21,0x3f,0x00}, // 0
+		{0x40,0x01,0x3f,0x00,0x00,0x00}, // 1
+		{0x40,0x3d,0x25,0x25,0x27,0x00}, // 2
+		{0x40,0x25,0x25,0x25,0x3f,0x00}, // 3
+		{0x40,0x07,0x04,0x04,0x3f,0x00}, // 4
+		{0x40,0x27,0x25,0x25,0x3d,0x00}, // 5
+		{0x40,0x3f,0x25,0x25,0x3d,0x00}, // 6
+		{0x40,0x01,0x39,0x05,0x03,0x00}, // 7
+		{0x40,0x3f,0x25,0x25,0x3f,0x00}, // 8
+		{0x40,0x27,0x25,0x25,0x3f,0x00}, // 9
+		{0x40,0x28,0x00,0x00,0x00,0x00}, // :
+		{0x40,0x40,0x28,0x00,0x00,0x00}, // ;
+		{0x40,0x04,0x0a,0x11,0x00,0x00}, // <
+		{0x40,0x14,0x14,0x00,0x00,0x00}, // =
+		{0x40,0x11,0x0a,0x04,0x00,0x00}, // >
+		{0x40,0x01,0x2d,0x05,0x07,0x00}, // ?
+		{0x40,0x3f,0x21,0x3d,0x25,0x1f}, // @
+		{0x40,0x3f,0x09,0x09,0x3f,0x00}, // A
+		{0x40,0x3f,0x25,0x27,0x3c,0x00}, // B
+		{0x40,0x3f,0x21,0x21,0x21,0x00}, // C
+		{0x40,0x3f,0x21,0x21,0x1e,0x00}, // D
+		{0x40,0x3f,0x25,0x25,0x25,0x00}, // E
+		{0x40,0x3f,0x05,0x05,0x05,0x00}, // F
+		{0x40,0x3f,0x21,0x25,0x3d,0x00}, // G
+		{0x40,0x3f,0x04,0x04,0x3f,0x00}, // H
+		{0x40,0x21,0x3f,0x21,0x00,0x00}, // I
+		{0x40,0x38,0x20,0x21,0x3f,0x01}, // J
+		{0x40,0x3f,0x04,0x04,0x3b,0x00}, // K
+		{0x40,0x3f,0x20,0x20,0x20,0x00}, // L
+		{0x40,0x3f,0x01,0x3f,0x01,0x3f}, // M
+		{0x40,0x3f,0x02,0x04,0x3f,0x00}, // N
+		{0x40,0x3f,0x21,0x21,0x3f,0x00}, // O
+		{0x40,0x3f,0x09,0x09,0x0f,0x00}, // P
+		{0x40,0x3f,0x21,0x31,0x3f,0x00}, // Q
+		{0x40,0x3f,0x09,0x39,0x2f,0x00}, // R
+		{0x40,0x27,0x25,0x25,0x3d,0x00}, // S
+		{0x40,0x01,0x01,0x3f,0x01,0x01}, // T
+		{0x40,0x3f,0x20,0x20,0x3f,0x00}, // U
+		{0x40,0x0f,0x10,0x30,0x1f,0x00}, // V
+		{0x40,0x3f,0x20,0x3f,0x20,0x3f}, // W
+		{0x40,0x3b,0x04,0x04,0x3b,0x00}, // X
+		{0x40,0x0f,0x08,0x38,0x0f,0x00}, // Y
+		{0x40,0x31,0x29,0x25,0x23,0x00}, // Z
+		{0x40,0x3f,0x21,0x00,0x00,0x00}, // [
+		{0x40,0x02,0x04,0x08,0x10,0x20}, // \ (backslash)
+		{0x40,0x21,0x3f,0x00,0x00,0x00}, // ]
+		{0x40,0x02,0x01,0x01,0x02,0x00}, // ^
+		{0x40,0x20,0x20,0x00,0x00,0x00}, // _
+		{0x40,0x01,0x02,0x00,0x00,0x00}, // `
+		{0x40,0x38,0x24,0x24,0x3c,0x00}, // a
+		{0x40,0x3f,0x24,0x24,0x3c,0x00}, // b
+		{0x40,0x3c,0x24,0x24,0x24,0x00}, // c
+		{0x40,0x3c,0x24,0x24,0x3f,0x00}, // d
+		{0x40,0x3c,0x2c,0x2c,0x2c,0x00}, // e
+		{0x40,0x04,0x3f,0x05,0x00,0x00}, // f
+		{0x40,0xbc,0xa4,0xa4,0xfc,0x00}, // g
+		{0x40,0x3f,0x04,0x04,0x3c,0x00}, // h
+		{0x40,0x3d,0x00,0x00,0x00,0x00}, // i
+		{0x40,0x80,0xfd,0x00,0x00,0x00}, // j
+		{0x40,0x3f,0x08,0x08,0x34,0x00}, // k
+		{0x40,0x3f,0x00,0x00,0x00,0x00}, // l
+		{0x40,0x3c,0x04,0x3c,0x04,0x3c}, // m
+		{0x40,0x3c,0x04,0x04,0x3c,0x00}, // n
+		{0x40,0x3c,0x24,0x24,0x3c,0x00}, // o
+		{0x40,0xfc,0x24,0x24,0x3c,0x00}, // p
+		{0x40,0x3c,0x24,0x24,0xfc,0x00}, // q
+		{0x40,0x3c,0x08,0x04,0x00,0x00}, // r
+		{0x40,0x2c,0x2c,0x2c,0x3c,0x00}, // s
+		{0x40,0x04,0x3f,0x24,0x00,0x00}, // t
+		{0x40,0x3c,0x20,0x20,0x3c,0x00}, // u
+		{0x40,0x0c,0x10,0x30,0x1c,0x00}, // v
+		{0x40,0x3c,0x20,0x3c,0x20,0x3c}, // w
+		{0x40,0x34,0x08,0x08,0x34,0x00}, // x
+		{0x40,0xbc,0xa0,0xa0,0xfc,0x00}, // y
+		{0x40,0x24,0x34,0x2c,0x24,0x00}, // z
+		{0x40,0x04,0x3f,0x21,0x00,0x00}, // {
+		{0x40,0x3f,0x00,0x00,0x00,0x00}, // |
+		{0x40,0x21,0x3f,0x04,0x00,0x00}, // }
+		{0x40,0x01,0x02,0x02,0x01,0x00}, // ~
+		{0x40,0xff,0xff,0xff,0xff,0xff}
+	};
+
+	static unsigned const font_width = sizeof(font[0])-1;
+	static unsigned const font_height = 8;
+	static unsigned const font_draw_width = font_width;
+	static unsigned const font_draw_height = font_height;
+
+	Ssd1306I2cDisplay::Ssd1306I2cDisplay(void * sleepMsecsContext,
+				void(*sleepMsecs)(void * context, unsigned msecs),
+				void * i2cContext,
+				bool(*i2cTx)(void * context, uint8_t address, const uint8_t * buffer, size_t len),
+				bool(*i2cRx)(void * context, uint8_t address, uint8_t * buffer, size_t len),
+				bool flipLongEdge)
+		: mDisplayWidth(128)
+		, mDisplayHeight(64)
+		, mColumnCount(mDisplayWidth/font_draw_width)
+		, mLineCount(mDisplayHeight/font_draw_height)
+		, mFlipLongEdge(flipLongEdge)
+		, mAddress(0x3c)
+		, mClearCommand{ 0x40,
+				  0x00, 0x00, 0x00, 0x00,
+				  0x00, 0x00, 0x00, 0x00,
+				  0x00, 0x00, 0x00, 0x00,
+				  0x00, 0x00, 0x00, 0x00,
+				  0x00, 0x00, 0x00, 0x00,
+				  0x00, 0x00, 0x00, 0x00,
+				  0x00, 0x00, 0x00, 0x00,
+				  0x00, 0x00, 0x00, 0x00, }
+		, mSleepMsecsContext(sleepMsecsContext)
+		, mSleepMsecs(sleepMsecs)
+		, mI2cContext(i2cContext)
+		, mI2cTx(i2cTx)
+		, mI2cRx(i2cRx)
+	{
+		Init();
+	}
+
+	Ssd1306I2cDisplay::~Ssd1306I2cDisplay(void)
+	{
+	}
+
+	void Ssd1306I2cDisplay::Clear(void)
+	{
+
+		SSD1306DisplayCommand(0x22, 0, uint8_t(mLineCount-1));
+		SSD1306DisplayCommand(0x21, 0, uint8_t(mDisplayWidth-1));
+		for(unsigned i = 0; i < mLineCount*mDisplayWidth / (sizeof(mClearCommand)-1); ++i)
+			I2cTx(mClearCommand, sizeof(mClearCommand));
+
+		SetViewPortY(0);
+		CursorSetPosition(0, 0);
+	}
+
+	void Ssd1306I2cDisplay::ClearColumnsAfterCursor(bool fixCursorPosition)
+	{
+		for(unsigned i = 0; i < mColumnCount-mCursorX; ++i)
+			I2cTx(font[0], sizeof(font[0]));
+		if(fixCursorPosition)
+			CursorSetPosition(mCursorX, mCursorY);
+	}
+
+	void Ssd1306I2cDisplay::ClearLinesAfterCursor(bool fixCursorPosition)
+	{
+		int lines = mLineCount-mCursorY-1;
+		if(lines > 0) {
+			SSD1306DisplayCommand(0x22, uint8_t(mCursorY+1), uint8_t(mLineCount-1));
+			SSD1306DisplayCommand(0x21, 0, uint8_t(mDisplayWidth-1));
+
+			for(unsigned i = 0; i < lines * mDisplayWidth / (sizeof(mClearCommand)-1); ++i)
+				I2cTx(mClearCommand, sizeof(mClearCommand));
+
+			if(fixCursorPosition)
+				CursorSetPosition(mCursorX, mCursorY);
+		}
+	}
+
+	void Ssd1306I2cDisplay::ClearAfterCursor(bool resetCursorToNull)
+	{
+		ClearColumnsAfterCursor(false);
+		ClearLinesAfterCursor(!resetCursorToNull);
+		if(resetCursorToNull)
+			CursorSetPosition(0, 0);
+	}
+
+	bool Ssd1306I2cDisplay::PutChar(char const c)
+	{
+		unsigned l = c;
+
+		switch(l) {
+			case '\n': // new line
+				CursorSetPosition(mCursorX, mCursorY+1);
+				return true;
+			case '\r': // carriage return
+				CursorSetPosition(0, mCursorY);
+				return true;
+			case '\b': // bell
+				ColorInvert();
+				SleepMsecs(60);
+				ColorNormal();
+				return true;
+			case '\f': // form feed
+				Clear();
+				return true;
+			case '\0':
+				return true;
+			case '\x01': // move cursor to the right
+				mCursorX += 1;
+				CursorApplyPosition();
+				return true;
+			case '\x02':
+				ClearColumnsAfterCursor();
+				return true;
+			case '\x03':
+				ClearLinesAfterCursor();
+				return true;
+			case '\x04':
+				ClearAfterCursor();
+				return true;
+			default:
+				break;
+		}
+
+		if((l < 0x20) || (l > 0x7f)) {
+			return false;
+		} else {
+			l -= ' ';
+
+			bool ret = I2cTx(font[l], sizeof(font[l]));
+			mCursorX += 1;
+			if(mCursorX >= mColumnCount)
+				CursorApplyPosition();
+
+			return ret;
+		}
+	}
+
+	int Ssd1306I2cDisplay::Write(char const *data, int const len)
+	{
+		for(int i=0; i<len; ++i)
+			if(!PutChar(data[i]))
+				return -EINVAL;
+		return len;
+	}
+
+	void Ssd1306I2cDisplay::CursorSetPosition(unsigned col, unsigned page)
+	{
+		mCursorX = col;
+		mCursorY = page;
+		CursorApplyPosition();
+	}
+
+	void Ssd1306I2cDisplay::Init(void)
+	{
+		SSD1306DisplayCommand(0xd3, 0);		// disable display, start line := COM0
+		if(mFlipLongEdge)
+			SSD1306DisplayCommand(0xc8);	// COM output scan direction := inverted
+		else
+			SSD1306DisplayCommand(0xc0);	// COM output scan direction := normal mode
+		SSD1306DisplayCommand(0xda, 0x12);	// "alternative" COM pin config, disable COM left/right remap
+		SSD1306DisplayCommand(0x81, 127);	// set contrast for to 127
+		SSD1306DisplayCommand(0xa4);		// display on
+		SSD1306DisplayCommand(0xd5, 0x80);	// set OSC frequency: DIV=1, F=0b1000 (400 KHz?)
+		SSD1306DisplayCommand(0x8d, 0x14);	// enable charge pump regulator during display on
+		SSD1306DisplayCommand(0x20, 0);		// set horizontal addressing mode
+		On();
+		Clear();
+	}
+
+	void Ssd1306I2cDisplay::CursorApplyPosition(void)
+	{
+		bool clearLine = false;
+		if(mCursorX >= mColumnCount) {
+			mCursorX = 0;
+			mCursorY += 1;
+		}
+		if(mCursorY >= mLineCount) {
+			mCursorY = mLineCount-1;
+			SetViewPortY(mViewPortY + font_draw_height);
+			clearLine = true;
+		}
+
+		uint8_t col = mCursorX * font_draw_width;
+		uint8_t page = (mViewPortY/font_draw_height + mCursorY) % (mDisplayHeight / font_draw_height);
+		SSD1306DisplayCommand(0x22, page, page);
+		if(clearLine) {
+			SSD1306DisplayCommand(0x21, 0, uint8_t(mDisplayWidth-1));
+			for(unsigned i = 0; i < (mDisplayWidth / (sizeof(mClearCommand)-1)); ++i)
+				I2cTx(mClearCommand, sizeof(mClearCommand));
+		}
+		SSD1306DisplayCommand(0x21, col, uint8_t(mDisplayWidth-1));
+	}
+
+	void Ssd1306I2cDisplay::Test(void)
+	{
+		unsigned i;
+
+		Clear();
+
+		for(i = 0; i < (2 * mColumnCount * mLineCount); ++i) {
+			if(0 == (i % mColumnCount)) {
+				PutChar(0x7f);
+				SleepMsecs(20);
+			} else if(0 == (i / mColumnCount)) {
+				PutChar('<');
+				SleepMsecs(20);
+			} else {
+				PutChar('0' + (i%10));
+			}
+		}
+
+		SleepMsecs(1000);
+		Clear();
+
+		for(i=0; i<255; ++i)
+			Write("ScrollSpeed <--  ", 17);
+
+		SleepMsecs(1000);
+		Clear();
+
+		char buf[] = "Page X ";
+		for(unsigned page=0; page<5; ++page) {
+			buf[5] = '0'+page;
+			for(i=0; i<(mColumnCount * mLineCount / sizeof(buf)); ++i)
+				Write(buf, sizeof(buf));
+			SleepMsecs(500);
+		}
+
+		SleepMsecs(1000);
+		Clear();
+
+		for(int x=mColumnCount-3; x>=0; --x) {
+			int y = x%mLineCount;
+			CursorSetPosition(x,y);
+			PutChar('*');
+			PutChar('0'+y);
+			PutChar('*');
+			SleepMsecs(20);
+		}
+		CursorSetPosition(0, mLineCount-3);
+		const char newlineRemovesNextLine[] = "Newline removes next line?";
+		const char notThis[] = "\r\nNot this ->";
+		const char butThis[] = "\r\nBut this ->";
+		Write(newlineRemovesNextLine, sizeof(newlineRemovesNextLine));
+		SleepMsecs(1000);
+		Write(notThis, sizeof(notThis));
+		SleepMsecs(1000);
+		Write(butThis, sizeof(butThis));
+
+		SleepMsecs(2000);
+		Clear();
+
+		for(i = 0; i < mLineCount*mColumnCount - 1; ++i)
+			PutChar('H');
+		CursorSetPosition(5, 2);
+		PutChar('\x02');
+		CursorSetPosition(5, 3);
+		Write("^Cleared?", 9);
+
+		SleepMsecs(2000);
+		Clear();
+
+		for(i = 0; i < mLineCount*mColumnCount - 1; ++i)
+			PutChar('V');
+		CursorSetPosition(5, 2);
+		PutChar('\x03');
+		CursorSetPosition(2, 2);
+		Write("__Cleared__?", 12);
+
+		SleepMsecs(2000);
+		Clear();
+
+		for(i = 0; i < mLineCount*mColumnCount - 1; ++i)
+			PutChar('X');
+		CursorSetPosition(16, 1);
+		PutChar('\x04');
+		CursorSetPosition(1, 1);
+		Write("__Cleared_\x01\x01\x01>?", 15);
+
+		SleepMsecs(2000);
+		Clear();
+
+		Write("On/Off", 6);
+		SleepMsecs(500);
+		Off();
+		SleepMsecs(500);
+		On();
+		SleepMsecs(500);
+		Off();
+		SleepMsecs(500);
+		On();
+
+		Clear();
+
+		Write("Invert/Normal", 13);
+		SleepMsecs(500);
+		ColorInvert();
+		SleepMsecs(500);
+		ColorNormal();
+		SleepMsecs(500);
+		ColorInvert();
+		SleepMsecs(500);
+		ColorNormal();
+
+		Clear();
+
+		Write("Hide/Show", 9);
+		SleepMsecs(500);
+		HideDisplay();
+		SleepMsecs(500);
+		ShowDisplay();
+		SleepMsecs(500);
+		HideDisplay();
+		SleepMsecs(500);
+		ShowDisplay();
+
+		Clear();
+
+		PutChar('\n');
+		for(i=0x20; i<=0x7f; ++i)
+			PutChar(i);
+
+		SleepMsecs(10000);
+		Clear();
+	}
+
+} // end of namespace embedded_drivers
+
