@@ -80,6 +80,7 @@ SOURCES_CXX := \
 	embedded_drivers/ssd1306_i2c_display.cpp \
 	embedded_drivers/si7020_i2c_sensor.cpp \
 	embedded_drivers/mpu9250_spi_sensor.cpp \
+	embedded_drivers/font_tama_mini02.cpp \
 	uarte.cpp \
 	keyboard.cpp \
 	rtc.cpp \

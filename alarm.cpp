@@ -21,6 +21,7 @@
 #include "embedded_drivers/mpu9250_spi_sensor.h"
 #include "embedded_drivers/ssd1306_i2c_display.h"
 #include "embedded_drivers/si7020_i2c_sensor.h"
+#include "embedded_drivers/font_tama_mini02.h"
 
 namespace { // anonymous
 
@@ -84,8 +85,9 @@ namespace { // anonymous
 				NRFX_TWIM_DEFAULT_CONFIG_IRQ_PRIORITY,
 				NRFX_TWIM_DEFAULT_CONFIG_HOLD_BUS_UNINIT);
 
-		embedded_drivers::Ssd1306I2cDisplay disp(NULL, msleep_implementation, &twim_instance,
-				embedded_drivers::nrfx_twim_tx_implementation, embedded_drivers::nrfx_twim_rx_implementation);
+		embedded_drivers::Ssd1306I2cDisplay disp(NULL, msleep_implementation,
+				&twim_instance, embedded_drivers::nrfx_twim_tx_implementation, embedded_drivers::nrfx_twim_rx_implementation,
+				embedded_drivers::font_tama_mini02::dataptr, embedded_drivers::font_tama_mini02::width, embedded_drivers::font_tama_mini02::height);
 		stdio_via_ssd1306(&disp);
 
 		// disable line-buffering (setting to _IONBF does not work)

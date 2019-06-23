@@ -1,8 +1,27 @@
+/*
+    This file is part of embedded_drivers.
+
+    embedded_drivers is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    embedded_drivers is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with embedded_drivers.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
 #pragma once
 
 #include "nrfx_twim.h"
 #include "nrfx_gpiote.h"
 
+#include <alloca.h>
+#include <cstring>
 #include <cstdint>
 #include <vector>
 
@@ -15,8 +34,11 @@ namespace embedded_drivers {
 		Ssd1306I2cDisplay(void * sleepMsecsContext,
 				void(*sleepMsecs)(void * context, unsigned msecs),
 				void * mI2cContext,
-				bool(*i2cTx)(void * context, uint8_t address, const uint8_t * buffer, size_t len),
+				bool(*i2cTx)(void * context, uint8_t address, uint8_t const * buffer, size_t len),
 				bool(*i2cRx)(void * context, uint8_t address, uint8_t * buffer, size_t len),
+				uint8_t const * font_data,
+				unsigned font_width,
+				unsigned font_height,
 				bool flipLongEdge=false);
 		~Ssd1306I2cDisplay(void);
 
@@ -40,12 +62,15 @@ namespace embedded_drivers {
 	private:
 		unsigned const mDisplayWidth;
 		unsigned const mDisplayHeight;
+		uint8_t const * mFontData;
+		unsigned const mFontWidth;
+		unsigned const mFontHeight;
+		unsigned const mFontFaceSize;
 		unsigned const mColumnCount;
 		unsigned const mLineCount;
 		bool const mFlipLongEdge;
 		uint8_t const mAddress;
-
-		uint8_t const mClearCommand[33];
+		std::vector<uint8_t> const mClearCommand;
 
 		unsigned mCursorX;
 		unsigned mCursorY;
@@ -54,21 +79,30 @@ namespace embedded_drivers {
 		void * mSleepMsecsContext;
 		void(*mSleepMsecs)(void * context, unsigned msecs);
 		void * mI2cContext;
-		bool(*mI2cTx)(void * context, uint8_t address, const uint8_t * buffer, size_t len);
+		bool(*mI2cTx)(void * context, uint8_t address, uint8_t const * buffer, size_t len);
 		bool(*mI2cRx)(void * context, uint8_t address, uint8_t * buffer, size_t len);
 
 		void Init(void);
 
 		void CursorApplyPosition(void);
 
-		bool I2cTx(const uint8_t * buf, size_t len)
+		bool DrawFont(unsigned c)
+		{
+			unsigned const tx_size = 1+mFontFaceSize;
+			uint8_t * buf = static_cast<uint8_t*>(alloca(tx_size));
+			buf[0] = 0x40;
+			memcpy(buf+1, &mFontData[c*mFontFaceSize], mFontFaceSize);
+			return I2cTx(buf, tx_size);
+		}
+
+		bool I2cTx(uint8_t const * buf, size_t len)
 		{
 			return mI2cTx(mI2cContext, mAddress, buf, len);
 		}
 
 		bool I2cTx(std::vector<uint8_t> const & payload)
 		{
-			return I2cTx(&payload[0], payload.size());
+			return mI2cTx(mI2cContext, mAddress, &payload[0], payload.size());
 		}
 
 		void SetViewPortY(unsigned y)
