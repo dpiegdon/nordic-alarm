@@ -13,3 +13,6 @@
 [submodule "freertos"]
 	path = freertos-source
 	url = https://github.com/aws/amazon-freertos.git
+[submodule "embedded_drivers"]
+	path = embedded_drivers
+	url = https://github.com/dpiegdon/embedded_drivers.git
