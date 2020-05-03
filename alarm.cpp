@@ -17,7 +17,7 @@
 #include "radio.h"
 #include "syscalls.h"
 
-#include "embedded_drivers/glue_nrfx.h"
+#include "embedded_drivers/nrfx/glue.h"
 #include "embedded_drivers/mpu9250_spi_sensor.h"
 #include "embedded_drivers/ssd1306_i2c_display.h"
 #include "embedded_drivers/si7020_i2c_sensor.h"
