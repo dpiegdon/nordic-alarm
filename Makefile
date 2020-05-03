@@ -76,12 +76,12 @@ SOURCES_C := \
 
 SOURCES_CXX := \
 	syscalls.cpp \
-	embedded_drivers/nrfx/glue.cpp \
 	embedded_drivers/ssd1306_i2c_display.cpp \
 	embedded_drivers/si7020_i2c_sensor.cpp \
 	embedded_drivers/mpu9250_spi_sensor.cpp \
 	embedded_drivers/font_tama_mini02.cpp \
-	uarte.cpp \
+	embedded_drivers/nrfx/glue.cpp \
+	embedded_drivers/nrfx/uarte.cpp \
 	keyboard.cpp \
 	rtc.cpp \
 	radio.cpp \

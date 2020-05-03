@@ -1,7 +1,7 @@
 #pragma once
 
-#include "uarte.h"
 #include "embedded_drivers/ssd1306_i2c_display.h"
+#include "embedded_drivers/nrfx/uarte.h"
 
 // use UARTE for all stdio
 void stdio_via_uarte(Uarte * uarte);
