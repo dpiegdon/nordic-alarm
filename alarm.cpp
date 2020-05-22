@@ -80,6 +80,9 @@ namespace { // anonymous
 		Uarte uarte(uartTx, uartRx, uartCts, uartRts);
 		stdio_via_uarte(&uarte);
 
+		twim_instance.p_twim = NRF_TWIM1;
+		twim_instance.drv_inst_idx = NRFX_TWIM1_INST_IDX;
+
 		embedded_drivers::nrfx_init_twim(&twim_instance, displaySck, displaySda,
 				(nrf_twim_frequency_t)104857600, // magic value for 400 KHz
 				NRFX_TWIM_DEFAULT_CONFIG_IRQ_PRIORITY,
@@ -104,8 +107,8 @@ namespace { // anonymous
 		embedded_drivers::Si7020I2cSensor tempSensor(&twim_instance,
 				embedded_drivers::nrfx_twim_tx_implementation, embedded_drivers::nrfx_twim_rx_implementation);
 
-		spim_instance.p_reg = NRFX_CONCAT_2(NRF_SPIM, 0);
-		spim_instance.drv_inst_idx = NRFX_CONCAT_3(NRFX_SPIM, 0, _INST_IDX);
+		spim_instance.p_reg = NRF_SPIM0;
+		spim_instance.drv_inst_idx = NRFX_SPIM0_INST_IDX;
 
 		embedded_drivers::nrfx_init_spim(&spim_instance,
 				motionSck, motionMosi, motionMiso, motionSs,
