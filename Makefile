@@ -28,6 +28,7 @@ SOURCES_C := \
 	nrfx/drivers/src/nrfx_gpiote.c							\
 	nrfx/drivers/src/nrfx_rtc.c							\
 	nrfx/drivers/src/nrfx_clock.c							\
+	nrfx/drivers/src/nrfx_rng.c							\
 	nRF-IEEE-802.15.4-radio-driver/src/fal/nrf_802154_fal.c				\
 	nRF-IEEE-802.15.4-radio-driver/src/fem/nrf_fem_control.c			\
 	nRF-IEEE-802.15.4-radio-driver/src/mac_features/ack_generator/nrf_802154_ack_data.c		\
@@ -82,6 +83,7 @@ SOURCES_CXX := \
 	embedded_drivers/font_tama_mini02.cpp \
 	embedded_drivers/nrfx/glue.cpp \
 	embedded_drivers/nrfx/uarte.cpp \
+	embedded_drivers/nrfx/lfsr_rng.cpp \
 	keyboard.cpp \
 	rtc.cpp \
 	radio.cpp \

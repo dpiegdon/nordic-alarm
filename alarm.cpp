@@ -22,6 +22,7 @@
 #include "embedded_drivers/font_tama_mini02.h"
 #include "embedded_drivers/nrfx/glue.h"
 #include "embedded_drivers/nrfx/uarte.h"
+#include "embedded_drivers/nrfx/lfsr_rng.h"
 
 namespace { // anonymous
 
@@ -131,6 +132,8 @@ namespace { // anonymous
 
 		initRadio();
 
+		lfsr_rng_init();
+
 		int16_t x = 0;
 		int16_t y = 0;
 		int16_t z = 0;
@@ -165,7 +168,7 @@ namespace { // anonymous
 			transmit();
 			printReceived();
 
-			printf("FreeRTOS");
+			printf("RNG 0x%04x\n", lfsr_rng.iterate<16>());
 			disp.ClearAfterCursor();
 			vTaskDelay(50);
 		}
