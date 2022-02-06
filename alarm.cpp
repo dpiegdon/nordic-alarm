@@ -26,20 +26,20 @@
 
 namespace { // anonymous
 
-	void msleep_implementation(void * ctx, unsigned msecs)
+	void MSleepImplementation(void * ctx, unsigned msecs)
 	{
 		(void) ctx;
 		vTaskDelay((msecs * configTICK_RATE_HZ) / 1000);
 	}
 
-	volatile bool interruptTriggered;
-	nrfx_gpiote_pin_t wakeOnMotionPin;
+	volatile bool motion_interrupt_triggered;
+	nrfx_gpiote_pin_t wake_on_motion_pin;
 
 	void motionEventHandler(nrfx_gpiote_pin_t pin, nrf_gpiote_polarity_t action)
 	{
-		if(pin == wakeOnMotionPin)
+		if(pin == wake_on_motion_pin)
 			if(NRF_GPIOTE_POLARITY_HITOLO == action)
-				interruptTriggered = true;
+				motion_interrupt_triggered = true;
 	}
 
 	void prepare_hardware(void)
@@ -89,7 +89,7 @@ namespace { // anonymous
 				NRFX_TWIM_DEFAULT_CONFIG_IRQ_PRIORITY,
 				NRFX_TWIM_DEFAULT_CONFIG_HOLD_BUS_UNINIT);
 
-		embedded_drivers::Ssd1306I2cDisplay disp(NULL, msleep_implementation,
+		embedded_drivers::Ssd1306I2cDisplay disp(NULL, MSleepImplementation,
 				&twim_instance, embedded_drivers::nrfx_twim_tx_implementation, embedded_drivers::nrfx_twim_rx_implementation,
 				embedded_drivers::font_tama_mini02::dataptr, embedded_drivers::font_tama_mini02::width, embedded_drivers::font_tama_mini02::height);
 		stdio_via_ssd1306(&disp);
@@ -119,9 +119,9 @@ namespace { // anonymous
 		embedded_drivers::Mpu9250SpiSensor motionSensor(&spim_instance, embedded_drivers::nrfx_spim_xfer_implementation);
 		//vTaskDelay(1000); // wait for sensor to settle
 
-		wakeOnMotionPin = motionInt;
-		interruptTriggered = false;
-		if(!embedded_drivers::nrfx_setup_mpu9250_motion_interrupt(motionSensor, wakeOnMotionPin, 0.024, motionEventHandler)) {
+		wake_on_motion_pin = motionInt;
+		motion_interrupt_triggered = false;
+		if(!embedded_drivers::nrfx_setup_mpu9250_motion_interrupt(motionSensor, wake_on_motion_pin, 0.024, motionEventHandler)) {
 			printf("MotionInt bad\r\n");
 		};
 
@@ -142,10 +142,10 @@ namespace { // anonymous
 		while (1) {
 			uint8_t intflags;
 			char intMark = 0;
-			if(interruptTriggered) {
+			if(motion_interrupt_triggered) {
 				if(motionSensor.AcknowledgeInterrupt(&intflags))
 					intMark = (intflags & motionSensor.regIntStatus_WOM) ? '\b' : '?';
-				interruptTriggered = false;
+				motion_interrupt_triggered = false;
 			}
 
 			int16_t new_x, new_y, new_z;
@@ -168,7 +168,7 @@ namespace { // anonymous
 			transmit();
 			printReceived();
 
-			printf("RNG 0x%04x\n", lfsr_rng.iterate<16>());
+			printf("RNG 0x%04x\n", lfsr_rng.Iterate<16>());
 			disp.ClearAfterCursor();
 			vTaskDelay(50);
 		}
