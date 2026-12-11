@@ -43,6 +43,8 @@
 #include <zephyr/logging/log.h>
 
 #include <algorithm>
+#include <cinttypes>
+#include <cstdio>
 #include <cstring>
 #include <optional>
 
@@ -399,7 +401,21 @@ namespace Ntw::AppTask
 
 CHIP_ERROR Run()
 {
-	ReturnErrorOnFailure(Init());
+	const CHIP_ERROR err = Init();
+
+	if (err != CHIP_NO_ERROR) {
+		/* Nothing works without the Matter stack. Say so instead of
+		 * leaving the start screen up. */
+		LOG_ERR("Start failed: %" CHIP_ERROR_FORMAT, err.Format());
+#ifdef CONFIG_NTW_DISPLAY
+		char code[24];
+
+		snprintf(code, sizeof(code), "Error 0x%08" PRIX32, err.AsInteger());
+		Ntw::Display::ShowMessage("Start failed", code, "See serial log");
+#endif
+		Ntw::Leds::SetAlert(Ntw::Leds::Alert::ResetWarning);
+		return err;
+	}
 
 	while (true) {
 		Nrf::DispatchNextTask();
