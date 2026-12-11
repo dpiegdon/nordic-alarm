@@ -39,7 +39,7 @@
 		};
 	};
 
-	/* Optional MPU9250 header J7 (not populated by default). */
+	/* MPU9250 on J7. */
 	spi1_default: spi1_default {
 		group1 {
 			psels = <NRF_PSEL(SPIM_SCK, 1, 13)>,

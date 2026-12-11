@@ -13,7 +13,10 @@
 namespace Ntw::Buttons
 {
 
-bool Init();
+/** Called on the system work queue for every debounced press and release. */
+using ActivityHook = void (*)();
+
+bool Init(ActivityHook hook = nullptr);
 
 /** Momentary state of the pin, not debounced. Valid after Init(). */
 bool IsPressed(size_t button);

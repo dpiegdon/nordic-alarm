@@ -29,3 +29,13 @@
 		watchdog0 = &wdt0;
 	};
 };
+
+/* Motion sensor on J7. Boards without it work as well: the firmware probes
+ * for the chip when it starts. */
+&spi1 {
+	status = "okay";
+};
+
+&mpu {
+	status = "okay";
+};

@@ -44,6 +44,7 @@ struct Button {
 };
 
 Button sState[Ntw::kButtonCount];
+Ntw::Buttons::ActivityHook sHook;
 
 void WorkHandler(k_work *work);
 K_WORK_DELAYABLE_DEFINE(sWork, WorkHandler);
@@ -113,6 +114,9 @@ void OnDebouncedEdge(void *ctx, bool pressed, int64_t at_ms)
 	Button *state = static_cast<Button *>(ctx);
 	const size_t button = static_cast<size_t>(state - sState);
 
+	if (sHook != nullptr) {
+		sHook();
+	}
 	PostToMatter(button, kKindPosition, pressed ? BTN_FSM_PRESSED_POSITION : 0);
 	btn_fsm_input(&state->fsm, pressed, at_ms, OnGesture, state);
 }
@@ -148,8 +152,10 @@ void GpioHandler(const device *, gpio_callback *, uint32_t)
 namespace Ntw::Buttons
 {
 
-bool Init()
+bool Init(ActivityHook hook)
 {
+	sHook = hook;
+
 	const btn_fsm_config config = {
 		.long_press_ms = CONFIG_NTW_BUTTON_LONG_PRESS_MS,
 		.multi_press_window_ms = CONFIG_NTW_BUTTON_MULTI_PRESS_WINDOW_MS,

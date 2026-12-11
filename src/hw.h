@@ -9,6 +9,10 @@
  *   2                humidity sensor
  *   3 ...            one On/Off Light per LED, in devicetree order
  *   3 + LEDs ...     one Generic Switch per button, in devicetree order
+ * and, on boards with the motion sensor, after the buttons:
+ *   + 0              motion (Occupancy Sensor)
+ *   + 1              taps (Generic Switch: single / double tap)
+ *   + 2              setting "display sleep" (On/Off Plug-in Unit)
  */
 
 #pragma once
@@ -36,7 +40,15 @@ constexpr uint16_t kEndpointTemperature = 1;
 constexpr uint16_t kEndpointHumidity = 2;
 constexpr uint16_t kEndpointFirstLed = 3;
 constexpr uint16_t kEndpointFirstButton = kEndpointFirstLed + kLedCount;
-constexpr uint16_t kEndpointCount = kEndpointFirstButton + kButtonCount;
+constexpr uint16_t kEndpointAfterButtons = kEndpointFirstButton + kButtonCount;
+#ifdef CONFIG_NTW_MOTION
+constexpr uint16_t kEndpointMotion = kEndpointAfterButtons;
+constexpr uint16_t kEndpointTap = kEndpointAfterButtons + 1;
+constexpr uint16_t kEndpointDisplaySleep = kEndpointAfterButtons + 2;
+constexpr uint16_t kEndpointCount = kEndpointAfterButtons + 3;
+#else
+constexpr uint16_t kEndpointCount = kEndpointAfterButtons;
+#endif
 
 constexpr uint16_t LedEndpoint(size_t led)
 {

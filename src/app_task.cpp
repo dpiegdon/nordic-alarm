@@ -16,6 +16,9 @@
 #include "hw.h"
 #include "identity.h"
 #include "leds.h"
+#ifdef CONFIG_NTW_MOTION
+#include "presence.h"
+#endif
 #include "sensor.h"
 
 #ifdef CONFIG_NTW_DISPLAY
@@ -180,6 +183,10 @@ CHIP_ERROR PostServerInit()
 	 * (tools/pairing_code.py computes them from the chip ID as well). */
 	LOG_INF("Pairing: %s  manual code %s  QR %s", Ntw::Identity::ShortId(), sManualCode, sQrCode);
 
+#ifdef CONFIG_NTW_MOTION
+	Ntw::Presence::PostServerInit();
+#endif
+
 	/* Bluetooth name while pairing, so several unpaired boards can be
 	 * told apart in a scanner. */
 	(void)ConnectivityMgr().SetBLEDeviceName(Ntw::Identity::ShortId());
@@ -264,6 +271,15 @@ void PixelShift(int8_t &x, int8_t &y)
 
 void UpdateDisplay(const Snapshot &snapshot)
 {
+#ifdef CONFIG_NTW_MOTION
+	/* Only the clock may go dark, never pairing or reset screens. */
+	if (snapshot.paired && sResetStage == ResetStage::None && Ntw::Presence::DisplayShouldSleep()) {
+		Ntw::Display::SetPower(false);
+		return;
+	}
+	Ntw::Display::SetPower(true);
+#endif
+
 	if (sResetStage == ResetStage::Resetting) {
 		Ntw::Display::ShowMessage("Factory reset", "Erasing pairing", "and restarting");
 		return;
@@ -342,6 +358,9 @@ void Tick()
 	const Snapshot snapshot = TakeSnapshot(sTick % kNameRefreshTicks == 0);
 
 	UpdateResetStage();
+#ifdef CONFIG_NTW_MOTION
+	Ntw::Presence::Tick();
+#endif
 	UpdateLeds(snapshot);
 #ifdef CONFIG_NTW_DISPLAY
 	UpdateDisplay(snapshot);
@@ -362,6 +381,9 @@ CHIP_ERROR Init()
 	 * with a broken sensor or display should still be reachable. */
 	(void)Ntw::Leds::Init();
 	(void)Ntw::Sensor::Init();
+#ifdef CONFIG_NTW_MOTION
+	Ntw::Presence::Init();
+#endif
 #ifdef CONFIG_NTW_DISPLAY
 	if (Ntw::Display::Init()) {
 		Ntw::Display::ShowMessage("NTW", "Starting...", nullptr);
@@ -384,7 +406,13 @@ CHIP_ERROR Init()
 
 	ReturnErrorOnFailure(Nrf::Matter::StartServer());
 
-	if (Ntw::Buttons::Init() && Ntw::Buttons::IsPressed(Ntw::kSystemButton)) {
+#ifdef CONFIG_NTW_MOTION
+	const Ntw::Buttons::ActivityHook hook = Ntw::Presence::NoteButtonActivity;
+#else
+	const Ntw::Buttons::ActivityHook hook = nullptr;
+#endif
+
+	if (Ntw::Buttons::Init(hook) && Ntw::Buttons::IsPressed(Ntw::kSystemButton)) {
 		sResetStage = ResetStage::Warning;
 		sResetHoldStartedAt = k_uptime_get();
 		LOG_INF("Keep holding for factory reset, release to cancel");

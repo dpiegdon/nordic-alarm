@@ -16,6 +16,9 @@ bool Init();
 
 void ShowClock(const ui_clock_view &view);
 void ShowPairing(const ui_pairing_view &view);
+/** Switches the panel off or on; the content is kept. */
+void SetPower(bool on);
+
 void ShowMessage(const char *title, const char *line1, const char *line2, int progressPercent = -1);
 
 } /* namespace Ntw::Display */

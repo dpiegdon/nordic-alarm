@@ -7,7 +7,7 @@ fragments. This script documents where every JSON block came from and exactly
 which values were changed, and lets the fragments be refreshed after an SDK
 update (review the resulting diff of tools/zap/fragments/ before committing).
 
-The west workspace is assumed to be the parent directory of this repository.
+The SDK is expected in deps/ of this repository (see bootstrap.sh).
 Python 3 standard library only.
 """
 
@@ -18,7 +18,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
-WS = REPO.parent
+WS = REPO / "deps"
 FRAG = HERE / "fragments"
 
 REF_TEMPLATE = WS / "nrf/samples/matter/template/src/default_zap/template.zap"
@@ -26,6 +26,7 @@ REF_LIGHT_BULB = WS / "nrf/samples/matter/light_bulb/src/default_zap/light_bulb.
 REF_WEATHER = WS / "nrf/applications/matter_weather_station/src/default_zap/weather-station.zap"
 REF_ALL_CLUSTERS = WS / "modules/lib/matter/examples/all-clusters-app/all-clusters-common/all-clusters-app.zap"
 REF_CHEF_SWITCH = WS / "modules/lib/matter/examples/chef/devices/rootnode_genericswitch_2dfff6e516.zap"
+REF_CHEF_OCCUPANCY = WS / "modules/lib/matter/examples/chef/devices/rootnode_occupancysensor_iHyVgifZuo.zap"
 
 PROFILE_ID = 259  # 0x0103, Matter
 
@@ -223,6 +224,35 @@ def main():
                      "MultiPressOngoing", "MultiPressComplete"])
     btn["clusters"] = [copy.deepcopy(descriptor), sw]
     write("ep_button.json", btn)
+
+    # ---- tap sensor: Generic Switch without long press, double tap at most ----
+    tap = device_type_header("MA-genericswitch", 0x000F, 3)
+    tap_sw = copy.deepcopy(sw)
+    set_ram(tap_sw, "MultiPressMax", "2")
+    attr(tap_sw, "FeatureMap")["defaultValue"] = "0x16"  # MS | MSR | MSM
+    keep_events(tap_sw, ["InitialPress", "ShortRelease", "MultiPressOngoing", "MultiPressComplete"])
+    tap["clusters"] = [copy.deepcopy(descriptor), tap_sw]
+    write("ep_tap.json", tap)
+
+    # ---- motion: Occupancy Sensor (chef occupancy sensor endpoint 1) -----------
+    occ = device_type_header("MA-occupancysensor", 0x0107, 4)  # rev 4 per data_model/1.5
+    os_cluster = cluster(endpoint_type(load(REF_CHEF_OCCUPANCY), "Anonymous Endpoint Type"), "Occupancy Sensing")
+    keep_attrs(os_cluster, ["Occupancy", "OccupancySensorType", "OccupancySensorTypeBitmap",
+                            "GeneratedCommandList", "AcceptedCommandList", "AttributeList",
+                            "FeatureMap", "ClusterRevision"])
+    assert attr(os_cluster, "Occupancy")["storageOption"] == "RAM"
+    assert attr(os_cluster, "FeatureMap")["storageOption"] == "External"  # from the cluster's Instance
+    occ["clusters"] = [copy.deepcopy(descriptor), os_cluster]
+    write("ep_occupancy.json", occ)
+
+    # ---- setting switch: On/Off Plug-in Unit that survives a restart ----------
+    plug = device_type_header("MA-onoffpluginunit", 0x010A, 4)  # rev 4 per data_model/1.5
+    plug_onoff = copy.deepcopy(onoff)
+    a = attr(plug_onoff, "OnOff")
+    a["storageOption"] = "NVM"  # as light_bulb has it
+    a["defaultValue"] = "0x00"
+    plug["clusters"] = [plug_onoff, copy.deepcopy(descriptor)]
+    write("ep_setting.json", plug)
 
 
 if __name__ == "__main__":

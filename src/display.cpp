@@ -21,6 +21,7 @@ fb sFrame; /* what is being drawn */
 fb sShown; /* what the display shows */
 bool sShownValid;
 bool sReady;
+bool sPowered = true;
 
 void Flush()
 {
@@ -77,6 +78,19 @@ bool Init()
 	display_blanking_off(sDevice);
 	sReady = true;
 	return true;
+}
+
+void SetPower(bool on)
+{
+	if (!sReady || on == sPowered) {
+		return;
+	}
+	if (on) {
+		display_blanking_off(sDevice);
+	} else {
+		display_blanking_on(sDevice);
+	}
+	sPowered = on;
 }
 
 void ShowClock(const ui_clock_view &view)

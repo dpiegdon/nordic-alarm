@@ -6,12 +6,14 @@ with `west zap-gui`; change the script or its fragments and regenerate.
 | Path | What |
 |------|------|
 | `tools/zap/gen_zap.py` | writes `src/zap_<variant>/ntw.zap` for every variant (stdlib Python 3) |
-| `tools/zap/fragments/*.json` | one ZAP endpoint type per file (root, temperature, humidity, LED, button) plus the file header |
+| `tools/zap/fragments/*.json` | one ZAP endpoint type per file (root, temperature, humidity, LED, button, occupancy, tap, setting) plus the file header |
 | `tools/zap/extract_fragments.py` | one-off helper that created the fragments from the NCS / Matter SDK reference `.zap` files; documents every changed value. Not needed for normal regeneration |
 | `src/zap_<variant>/ntw.matter`, `src/zap_<variant>/zap-generated/` | output of `west zap-generate`, checked in like in Nordic's samples |
 
 Endpoint layout (contiguous IDs): 0 root, 1 temperature, 2 humidity,
-3.. one On/Off Light per LED, then one Generic Switch per button.
+3.. one On/Off Light per LED, then one Generic Switch per button; with
+`"motion": True` followed by an Occupancy Sensor, a Generic Switch for taps
+and an On/Off Plug-in Unit for the "display sleep" setting.
 
 ## Regenerate
 
@@ -40,8 +42,8 @@ Edit `VARIANTS` at the top of `gen_zap.py`:
 
 ```python
 VARIANTS = {
-    "full":   {"leds": 6, "buttons": 6, "zap": "src/zap_full/ntw.zap"},
-    "sensor": {"leds": 1, "buttons": 1, "zap": "src/zap_sensor/ntw.zap"},
+    "full":   {"leds": 6, "buttons": 6, "motion": True,  "zap": "src/zap_full/ntw.zap"},
+    "sensor": {"leds": 1, "buttons": 1, "motion": False, "zap": "src/zap_sensor/ntw.zap"},
 }
 ```
 

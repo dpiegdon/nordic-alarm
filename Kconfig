@@ -50,12 +50,16 @@ config NTW_TEMPERATURE_OFFSET_CENTI
 	  Added to every temperature reading. The sensor sits on the same PCB
 	  as the linear regulator, so it reads a little warm; measure the
 	  difference to a reference thermometer and put the (negative) value
-	  here.
+	  here. The humidity reading is converted to the corrected
+	  temperature automatically.
 
 config NTW_HUMIDITY_OFFSET_CENTI
 	int "Relative humidity correction in 0.01 %RH"
 	range -2000 2000
 	default 0
+	help
+	  Added after the automatic conversion to the corrected temperature;
+	  normally left at 0.
 
 config NTW_BUTTON_LONG_PRESS_MS
 	int "Hold time that turns a button press into a long press"
@@ -77,6 +81,51 @@ config NTW_FACTORY_RESET_S
 	help
 	  The button has to be down when the board is powered up and stay
 	  down for this long. It cannot trigger a reset later on.
+
+DT_NODELABEL_NTW_MPU := mpu
+
+config NTW_MOTION
+	def_bool y
+	depends on $(dt_nodelabel_enabled,$(DT_NODELABEL_NTW_MPU))
+	select SPI
+	help
+	  Motion and tap detection with the MPU9250 on J7. Follows the
+	  board variant, because its endpoints are part of the data model.
+	  Boards without the chip are detected when the firmware starts.
+
+if NTW_MOTION
+
+config NTW_MOTION_THRESHOLD_MG
+	int "Acceleration change that counts as motion, in mg"
+	range 10 2000
+	default 40
+
+config NTW_MOTION_HOLD_S
+	int "Seconds the motion sensor stays on after the last motion"
+	range 1 3600
+	default 30
+
+config NTW_TAP_THRESHOLD_MG
+	int "Acceleration spike that counts as a tap, in mg"
+	range 50 4000
+	default 350
+
+config NTW_TAP_MULTI_WINDOW_MS
+	int "Longest pause between the taps of a double tap, in ms"
+	range 150 1500
+	default 450
+
+config NTW_DISPLAY_SLEEP_S
+	int "Seconds without activity until the display switches off"
+	range 5 3600
+	default 60
+	depends on NTW_DISPLAY
+	help
+	  Only applies while "display sleep" is switched on for the device
+	  (an On/Off endpoint, off by default). Motion, a tap or a button
+	  press switch the display back on.
+
+endif # NTW_MOTION
 
 config NTW_TZ_FALLBACK_OFFSET_MIN
 	int "Fallback UTC offset in minutes"

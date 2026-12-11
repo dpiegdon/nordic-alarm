@@ -52,6 +52,7 @@ target_sources(app PRIVATE
   src/buttons/btn_fsm.c
   src/buttons/debounce.c
   src/clock.cpp
+  src/humidity_correct.c
   src/identity.cpp
   src/identity_derive.c
   src/leds.cpp
@@ -74,6 +75,15 @@ if(CONFIG_NTW_DISPLAY)
   # Two always-true comparisons in upstream asserts
   set_source_files_properties(src/third_party/qrcodegen/qrcodegen.c
     PROPERTIES COMPILE_OPTIONS "-Wno-type-limits")
+endif()
+
+if(CONFIG_NTW_MOTION)
+  target_sources(app PRIVATE
+    src/motion.cpp
+    src/motion/motion_detect.c
+    src/mpu9250.cpp
+    src/presence.cpp
+  )
 endif()
 
 ncs_configure_data_model()

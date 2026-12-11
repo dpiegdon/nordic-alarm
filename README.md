@@ -9,7 +9,9 @@ In Home Assistant the board shows up as one device with
 
  * a temperature and a humidity sensor,
  * one switchable light per LED (status LEDs),
- * one event entity per button (triggers for automations).
+ * one event entity per button (triggers for automations),
+ * with the MPU9250 motion sensor fitted: a motion sensor, a tap sensor
+   (single / double tap on the case) and a switch "display sleep".
 
 The display shows the time (large), temperature and humidity (small), the
 device name and the network state. While the device is unpaired it shows the
@@ -19,17 +21,19 @@ Two build variants:
 
 | Board target           | Hardware assumed                                  | Matter endpoints |
 |------------------------|---------------------------------------------------|------------------|
-| `ntw/nrf52840`         | everything except the MPU9250                     | 15 |
+| `ntw/nrf52840`         | everything; the MPU9250 is detected at start      | 18 (15 without MPU9250) |
 | `ntw/nrf52840/sensor`  | Si7020, OK button, OK LED. No display             | 5  |
 
 
 Status
 ------
 
-Both variants build, and the hardware-independent parts (button state
-machine, display rendering incl. QR decoding, time zone fallback, pairing code
-derivation) have host tests. **Nothing has been run on a board yet.** Things
-to check on first power-up are listed under "Not yet verified on hardware".
+Running on four boards: start-up, display, pairing codes, Bluetooth
+advertising, the Si7020 and one button were checked on hardware. Not yet
+tested: joining a Thread network and everything behind it (entities in Home
+Assistant, LEDs, button events, clock), and the motion sensor, which did not
+answer on the one board it was tried on. See "Not yet verified on hardware".
+The hardware-independent parts have host tests.
 
 
 Building
@@ -81,7 +85,7 @@ keeps the settings area (last 32 kB of flash).
 | Option | Default | Meaning |
 |--------|---------|---------|
 | `CONFIG_NTW_TEMPERATURE_OFFSET_CENTI` | 0 | added to the temperature, 1/100 °C. The LDO next to the sensor warms it, expect to need a negative value |
-| `CONFIG_NTW_HUMIDITY_OFFSET_CENTI` | 0 | same for humidity, 1/100 % |
+| `CONFIG_NTW_HUMIDITY_OFFSET_CENTI` | 0 | extra humidity correction, 1/100 %. Normally 0: humidity is converted to the corrected temperature automatically |
 | `CONFIG_NTW_SENSOR_INTERVAL_S` | 10 | sampling interval |
 | `CONFIG_NTW_DISPLAY_CONTRAST` | 96 | 0..255 |
 | `CONFIG_NTW_DISPLAY_SHOW_NAME` | y | show the device name on the clock screen |
@@ -158,6 +162,9 @@ Using it in Home Assistant
 | 2 | 2 | humidity |
 | 3..8 | 3 | LEDs: Up, Down, Left, Right, OK, Cancel (sensor variant: OK) |
 | 9..14 | 4 | buttons in the same order |
+| 15 | – | motion (occupancy sensor) |
+| 16 | – | taps (event entity) |
+| 17 | – | setting: display sleep (switch) |
 
 Home Assistant numbers the entities instead of naming them. Rename them once
 by the order above.
@@ -172,6 +179,26 @@ The LEDs are plain on/off lights and stay off after a power cycle until
 switched again. The OK LED is also used for pairing/reset indication, which
 takes priority while active. Buttons do not drive their LEDs locally. That
 is left to automations.
+
+### Motion sensor
+
+Boards with the MPU9250 on J7 offer three more entities. Use the ones you
+want per device and disable the others in Home Assistant. Boards without the
+chip do not show them.
+
+ * **Motion** (binary sensor): on when the board is moved, bumped or its
+   surface vibrates, and for 30 s after the last motion.
+ * **Taps** (event entity): `multi_press_1` for a single tap on the case,
+   `multi_press_2` for a double tap. A single tap is reported about half a
+   second late, because a second tap might follow. Jolts from pressing a
+   button are not taps.
+ * **Display sleep** (switch, off by default, remembered across restarts):
+   when on, the display goes dark after 60 s without motion, taps or key
+   presses and comes back with the next one. The pairing screen never sleeps.
+
+Thresholds and times are build options (`CONFIG_NTW_MOTION_THRESHOLD_MG`,
+`CONFIG_NTW_MOTION_HOLD_S`, `CONFIG_NTW_TAP_THRESHOLD_MG`,
+`CONFIG_NTW_TAP_MULTI_WINDOW_MS`, `CONFIG_NTW_DISPLAY_SLEEP_S`).
 
 ### Time
 
@@ -193,6 +220,7 @@ Layout of the sources
     boards/dpiegdon/ntw/   board definition, pin assignment (both variants)
     src/                   application
     src/buttons/           debounce + press detection (portable C)
+    src/motion/            motion + tap detection (portable C)
     src/ui/                display rendering (portable C), own 5x7 font
     src/third_party/       QR code generator (Nayuki, MIT)
     src/zap_full/, src/zap_sensor/   Matter data model, generated
@@ -206,6 +234,8 @@ Host tests:
     make -C tests/host/ui test          # `make images` renders the screens to PNG
     python3 tests/host/tz/test_tz.py
     python3 tests/host/identity/test_identity.py
+    python3 tests/host/humidity/test_humidity.py
+    make -C tests/host/motion test
 
 The buttons have 10 nF hardware debouncing. The firmware adds a 10 ms
 software debounce on top.
@@ -217,9 +247,13 @@ repository (branch `alarm`).
 Not yet verified on hardware
 ----------------------------
 
- * Anything at runtime: boot, Thread join, commissioning, sensor readings.
- * Display orientation and whether the QR code scans from the real panel
-   (it decodes from the rendered image in the host test).
- * LED polarity (taken as active high) and button mapping, from the netlist.
- * The temperature offset.
- * RAM/stack head-room under load. The build uses 68 % of RAM statically.
+ * Thread join and commissioning end to end, and with them the entities in
+   Home Assistant, LED control, button events and the clock.
+ * The motion sensor: driver, thresholds for motion and taps, display sleep.
+ * LED polarity (taken as active high) and the mapping of five of the six
+   buttons (Left is confirmed), from the netlist.
+ * Whether the QR code scans from the real panel.
+ * The power-on factory reset.
+ * The temperature offset. Without one the sensor read about 3.7 degC above
+   a room thermometer some metres away.
+ * RAM/stack head-room under load. The build uses 69 % of RAM statically.

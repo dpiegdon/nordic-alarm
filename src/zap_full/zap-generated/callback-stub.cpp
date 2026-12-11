@@ -54,6 +54,9 @@ void emberAfClusterInitCallback(EndpointId endpoint, ClusterId clusterId) {
   case app::Clusters::NetworkCommissioning::Id:
     emberAfNetworkCommissioningClusterInitCallback(endpoint);
     break;
+  case app::Clusters::OccupancySensing::Id:
+    emberAfOccupancySensingClusterInitCallback(endpoint);
+    break;
   case app::Clusters::OnOff::Id:
     emberAfOnOffClusterInitCallback(endpoint);
     break;
@@ -123,6 +126,11 @@ emberAfIdentifyClusterInitCallback(EndpointId endpoint) {
 }
 void __attribute__((weak))
 emberAfNetworkCommissioningClusterInitCallback(EndpointId endpoint) {
+  // To prevent warning
+  (void)endpoint;
+}
+void __attribute__((weak))
+emberAfOccupancySensingClusterInitCallback(EndpointId endpoint) {
   // To prevent warning
   (void)endpoint;
 }

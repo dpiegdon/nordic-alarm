@@ -1,0 +1,12 @@
+description: |
+  InvenSense MPU-9250 motion sensor on SPI, as fitted to J7 of the NTW board.
+  Only the accelerometer is used. (Zephyr's own MPU-9250 driver is I2C only.)
+
+compatible: "dpiegdon,mpu9250-spi"
+
+include: spi-device.yaml
+
+properties:
+  int-gpios:
+    type: phandle-array
+    description: INT output of the sensor (not used by the firmware yet).

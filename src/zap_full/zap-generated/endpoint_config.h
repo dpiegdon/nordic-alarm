@@ -47,7 +47,7 @@
   }
 
 // This is an array of EmberAfAttributeMetadata structures.
-#define GENERATED_ATTRIBUTE_COUNT 325
+#define GENERATED_ATTRIBUTE_COUNT 356
 #define GENERATED_ATTRIBUTES                                                   \
   {                                                                            \
                                                                                \
@@ -1060,10 +1060,105 @@
        ZAP_ATTRIBUTE_MASK(READABLE)}, /* FeatureMap */                         \
       {ZAP_SIMPLE_DEFAULT(2), 0x0000FFFD, 2, ZAP_TYPE(INT16U),                 \
        ZAP_ATTRIBUTE_MASK(READABLE)}, /* ClusterRevision */                    \
+                                                                               \
+      /* Endpoint: 15, Cluster: Descriptor (server) */                         \
+      {ZAP_EMPTY_DEFAULT(), 0x00000000, 0, ZAP_TYPE(ARRAY),                    \
+       ZAP_ATTRIBUTE_MASK(EXTERNAL_STORAGE) |                                  \
+           ZAP_ATTRIBUTE_MASK(READABLE)}, /* DeviceTypeList */                 \
+      {ZAP_EMPTY_DEFAULT(), 0x00000001, 0, ZAP_TYPE(ARRAY),                    \
+       ZAP_ATTRIBUTE_MASK(EXTERNAL_STORAGE) |                                  \
+           ZAP_ATTRIBUTE_MASK(READABLE)}, /* ServerList */                     \
+      {ZAP_EMPTY_DEFAULT(), 0x00000002, 0, ZAP_TYPE(ARRAY),                    \
+       ZAP_ATTRIBUTE_MASK(EXTERNAL_STORAGE) |                                  \
+           ZAP_ATTRIBUTE_MASK(READABLE)}, /* ClientList */                     \
+      {ZAP_EMPTY_DEFAULT(), 0x00000003, 0, ZAP_TYPE(ARRAY),                    \
+       ZAP_ATTRIBUTE_MASK(EXTERNAL_STORAGE) |                                  \
+           ZAP_ATTRIBUTE_MASK(READABLE)}, /* PartsList */                      \
+      {ZAP_EMPTY_DEFAULT(), 0x0000FFFC, 4, ZAP_TYPE(BITMAP32),                 \
+       ZAP_ATTRIBUTE_MASK(EXTERNAL_STORAGE) |                                  \
+           ZAP_ATTRIBUTE_MASK(READABLE)}, /* FeatureMap */                     \
+      {ZAP_EMPTY_DEFAULT(), 0x0000FFFD, 2, ZAP_TYPE(INT16U),                   \
+       ZAP_ATTRIBUTE_MASK(EXTERNAL_STORAGE) |                                  \
+           ZAP_ATTRIBUTE_MASK(READABLE)}, /* ClusterRevision */                \
+                                                                               \
+      /* Endpoint: 15, Cluster: Occupancy Sensing (server) */                  \
+      {ZAP_SIMPLE_DEFAULT(0), 0x00000000, 1, ZAP_TYPE(BITMAP8),                \
+       ZAP_ATTRIBUTE_MASK(READABLE)}, /* Occupancy */                          \
+      {ZAP_SIMPLE_DEFAULT(0), 0x00000001, 1, ZAP_TYPE(ENUM8),                  \
+       ZAP_ATTRIBUTE_MASK(READABLE)}, /* OccupancySensorType */                \
+      {ZAP_SIMPLE_DEFAULT(0x1), 0x00000002, 1, ZAP_TYPE(BITMAP8),              \
+       ZAP_ATTRIBUTE_MASK(READABLE)}, /* OccupancySensorTypeBitmap */          \
+      {ZAP_EMPTY_DEFAULT(), 0x0000FFFC, 4, ZAP_TYPE(BITMAP32),                 \
+       ZAP_ATTRIBUTE_MASK(EXTERNAL_STORAGE) |                                  \
+           ZAP_ATTRIBUTE_MASK(READABLE)}, /* FeatureMap */                     \
+      {ZAP_EMPTY_DEFAULT(), 0x0000FFFD, 2, ZAP_TYPE(INT16U),                   \
+       ZAP_ATTRIBUTE_MASK(EXTERNAL_STORAGE) |                                  \
+           ZAP_ATTRIBUTE_MASK(READABLE)}, /* ClusterRevision */                \
+                                                                               \
+      /* Endpoint: 16, Cluster: Descriptor (server) */                         \
+      {ZAP_EMPTY_DEFAULT(), 0x00000000, 0, ZAP_TYPE(ARRAY),                    \
+       ZAP_ATTRIBUTE_MASK(EXTERNAL_STORAGE) |                                  \
+           ZAP_ATTRIBUTE_MASK(READABLE)}, /* DeviceTypeList */                 \
+      {ZAP_EMPTY_DEFAULT(), 0x00000001, 0, ZAP_TYPE(ARRAY),                    \
+       ZAP_ATTRIBUTE_MASK(EXTERNAL_STORAGE) |                                  \
+           ZAP_ATTRIBUTE_MASK(READABLE)}, /* ServerList */                     \
+      {ZAP_EMPTY_DEFAULT(), 0x00000002, 0, ZAP_TYPE(ARRAY),                    \
+       ZAP_ATTRIBUTE_MASK(EXTERNAL_STORAGE) |                                  \
+           ZAP_ATTRIBUTE_MASK(READABLE)}, /* ClientList */                     \
+      {ZAP_EMPTY_DEFAULT(), 0x00000003, 0, ZAP_TYPE(ARRAY),                    \
+       ZAP_ATTRIBUTE_MASK(EXTERNAL_STORAGE) |                                  \
+           ZAP_ATTRIBUTE_MASK(READABLE)}, /* PartsList */                      \
+      {ZAP_EMPTY_DEFAULT(), 0x0000FFFC, 4, ZAP_TYPE(BITMAP32),                 \
+       ZAP_ATTRIBUTE_MASK(EXTERNAL_STORAGE) |                                  \
+           ZAP_ATTRIBUTE_MASK(READABLE)}, /* FeatureMap */                     \
+      {ZAP_EMPTY_DEFAULT(), 0x0000FFFD, 2, ZAP_TYPE(INT16U),                   \
+       ZAP_ATTRIBUTE_MASK(EXTERNAL_STORAGE) |                                  \
+           ZAP_ATTRIBUTE_MASK(READABLE)}, /* ClusterRevision */                \
+                                                                               \
+      /* Endpoint: 16, Cluster: Switch (server) */                             \
+      {ZAP_SIMPLE_DEFAULT(2), 0x00000000, 1, ZAP_TYPE(INT8U),                  \
+       ZAP_ATTRIBUTE_MASK(READABLE)}, /* NumberOfPositions */                  \
+      {ZAP_SIMPLE_DEFAULT(0), 0x00000001, 1, ZAP_TYPE(INT8U),                  \
+       ZAP_ATTRIBUTE_MASK(READABLE)}, /* CurrentPosition */                    \
+      {ZAP_SIMPLE_DEFAULT(2), 0x00000002, 1, ZAP_TYPE(INT8U),                  \
+       ZAP_ATTRIBUTE_MASK(READABLE)}, /* MultiPressMax */                      \
+      {ZAP_SIMPLE_DEFAULT(0x16), 0x0000FFFC, 4, ZAP_TYPE(BITMAP32),            \
+       ZAP_ATTRIBUTE_MASK(READABLE)}, /* FeatureMap */                         \
+      {ZAP_SIMPLE_DEFAULT(2), 0x0000FFFD, 2, ZAP_TYPE(INT16U),                 \
+       ZAP_ATTRIBUTE_MASK(READABLE)}, /* ClusterRevision */                    \
+                                                                               \
+      /* Endpoint: 17, Cluster: On/Off (server) */                             \
+      {ZAP_SIMPLE_DEFAULT(0x00), 0x00000000, 1, ZAP_TYPE(BOOLEAN),             \
+       ZAP_ATTRIBUTE_MASK(TOKENIZE) |                                          \
+           ZAP_ATTRIBUTE_MASK(READABLE)}, /* OnOff */                          \
+      {ZAP_SIMPLE_DEFAULT(0), 0x0000FFFC, 4, ZAP_TYPE(BITMAP32),               \
+       ZAP_ATTRIBUTE_MASK(READABLE)}, /* FeatureMap */                         \
+      {ZAP_SIMPLE_DEFAULT(6), 0x0000FFFD, 2, ZAP_TYPE(INT16U),                 \
+       ZAP_ATTRIBUTE_MASK(READABLE)}, /* ClusterRevision */                    \
+                                                                               \
+      /* Endpoint: 17, Cluster: Descriptor (server) */                         \
+      {ZAP_EMPTY_DEFAULT(), 0x00000000, 0, ZAP_TYPE(ARRAY),                    \
+       ZAP_ATTRIBUTE_MASK(EXTERNAL_STORAGE) |                                  \
+           ZAP_ATTRIBUTE_MASK(READABLE)}, /* DeviceTypeList */                 \
+      {ZAP_EMPTY_DEFAULT(), 0x00000001, 0, ZAP_TYPE(ARRAY),                    \
+       ZAP_ATTRIBUTE_MASK(EXTERNAL_STORAGE) |                                  \
+           ZAP_ATTRIBUTE_MASK(READABLE)}, /* ServerList */                     \
+      {ZAP_EMPTY_DEFAULT(), 0x00000002, 0, ZAP_TYPE(ARRAY),                    \
+       ZAP_ATTRIBUTE_MASK(EXTERNAL_STORAGE) |                                  \
+           ZAP_ATTRIBUTE_MASK(READABLE)}, /* ClientList */                     \
+      {ZAP_EMPTY_DEFAULT(), 0x00000003, 0, ZAP_TYPE(ARRAY),                    \
+       ZAP_ATTRIBUTE_MASK(EXTERNAL_STORAGE) |                                  \
+           ZAP_ATTRIBUTE_MASK(READABLE)}, /* PartsList */                      \
+      {ZAP_EMPTY_DEFAULT(), 0x0000FFFC, 4, ZAP_TYPE(BITMAP32),                 \
+       ZAP_ATTRIBUTE_MASK(EXTERNAL_STORAGE) |                                  \
+           ZAP_ATTRIBUTE_MASK(READABLE)}, /* FeatureMap */                     \
+      {ZAP_EMPTY_DEFAULT(), 0x0000FFFD, 2, ZAP_TYPE(INT16U),                   \
+       ZAP_ATTRIBUTE_MASK(EXTERNAL_STORAGE) |                                  \
+           ZAP_ATTRIBUTE_MASK(READABLE)}, /* ClusterRevision */                \
   }
 
 // clang-format off
-#define GENERATED_EVENT_COUNT 43
+#define GENERATED_EVENT_COUNT 47
 #define GENERATED_EVENTS { \
   /* Endpoint: 0, Cluster: Basic Information (server) */ \
   /* EventList (index=0) */ \
@@ -1124,6 +1219,12 @@
   0x00000004, /* LongRelease */ \
   0x00000005, /* MultiPressOngoing */ \
   0x00000006, /* MultiPressComplete */ \
+  /* Endpoint: 16, Cluster: Switch (server) */ \
+  /* EventList (index=43) */ \
+  0x00000001, /* InitialPress */ \
+  0x00000003, /* ShortRelease */ \
+  0x00000005, /* MultiPressOngoing */ \
+  0x00000006, /* MultiPressComplete */ \
 }
 
 // clang-format on
@@ -1133,6 +1234,11 @@
   const EmberAfGenericClusterFunction chipFuncArrayOnOffServer[] = {           \
       (EmberAfGenericClusterFunction)emberAfOnOffClusterServerInitCallback,    \
       (EmberAfGenericClusterFunction)MatterOnOffClusterServerShutdownCallback, \
+  };                                                                           \
+  const EmberAfGenericClusterFunction chipFuncArrayOccupancySensingServer[] =  \
+      {                                                                        \
+          (EmberAfGenericClusterFunction)                                      \
+              emberAfOccupancySensingClusterServerInitCallback,                \
   };
 
 // clang-format off
@@ -1291,12 +1397,18 @@
   0x00000001 /* On */, \
   0x00000002 /* Toggle */, \
   chip::kInvalidCommandId /* end of list */, \
+  /* Endpoint: 17, Cluster: On/Off (server) */\
+  /*   AcceptedCommandList (index=106) */ \
+  0x00000000 /* Off */, \
+  0x00000001 /* On */, \
+  0x00000002 /* Toggle */, \
+  chip::kInvalidCommandId /* end of list */, \
 }
 
 // clang-format on
 
 // This is an array of EmberAfCluster structures.
-#define GENERATED_CLUSTER_COUNT 46
+#define GENERATED_CLUSTER_COUNT 52
 // clang-format off
 #define GENERATED_CLUSTERS { \
   { \
@@ -1897,11 +2009,89 @@
       .eventList = ZAP_GENERATED_EVENTS_INDEX( 37 ), \
       .eventCount = 6, \
     },\
+  { \
+      /* Endpoint: 15, Cluster: Descriptor (server) */ \
+      .clusterId = 0x0000001D, \
+      .attributes = ZAP_ATTRIBUTE_INDEX(325), \
+      .attributeCount = 6, \
+      .clusterSize = 0, \
+      .mask = ZAP_CLUSTER_MASK(SERVER), \
+      .functions = NULL, \
+      .acceptedCommandList = nullptr, \
+      .generatedCommandList = nullptr, \
+      .eventList = nullptr, \
+      .eventCount = 0, \
+    },\
+  { \
+      /* Endpoint: 15, Cluster: Occupancy Sensing (server) */ \
+      .clusterId = 0x00000406, \
+      .attributes = ZAP_ATTRIBUTE_INDEX(331), \
+      .attributeCount = 5, \
+      .clusterSize = 3, \
+      .mask = ZAP_CLUSTER_MASK(SERVER) | ZAP_CLUSTER_MASK(INIT_FUNCTION), \
+      .functions = chipFuncArrayOccupancySensingServer, \
+      .acceptedCommandList = nullptr, \
+      .generatedCommandList = nullptr, \
+      .eventList = nullptr, \
+      .eventCount = 0, \
+    },\
+  { \
+      /* Endpoint: 16, Cluster: Descriptor (server) */ \
+      .clusterId = 0x0000001D, \
+      .attributes = ZAP_ATTRIBUTE_INDEX(336), \
+      .attributeCount = 6, \
+      .clusterSize = 0, \
+      .mask = ZAP_CLUSTER_MASK(SERVER), \
+      .functions = NULL, \
+      .acceptedCommandList = nullptr, \
+      .generatedCommandList = nullptr, \
+      .eventList = nullptr, \
+      .eventCount = 0, \
+    },\
+  { \
+      /* Endpoint: 16, Cluster: Switch (server) */ \
+      .clusterId = 0x0000003B, \
+      .attributes = ZAP_ATTRIBUTE_INDEX(342), \
+      .attributeCount = 5, \
+      .clusterSize = 9, \
+      .mask = ZAP_CLUSTER_MASK(SERVER), \
+      .functions = NULL, \
+      .acceptedCommandList = nullptr, \
+      .generatedCommandList = nullptr, \
+      .eventList = ZAP_GENERATED_EVENTS_INDEX( 43 ), \
+      .eventCount = 4, \
+    },\
+  { \
+      /* Endpoint: 17, Cluster: On/Off (server) */ \
+      .clusterId = 0x00000006, \
+      .attributes = ZAP_ATTRIBUTE_INDEX(347), \
+      .attributeCount = 3, \
+      .clusterSize = 7, \
+      .mask = ZAP_CLUSTER_MASK(SERVER) | ZAP_CLUSTER_MASK(INIT_FUNCTION) | ZAP_CLUSTER_MASK(SHUTDOWN_FUNCTION), \
+      .functions = chipFuncArrayOnOffServer, \
+      .acceptedCommandList = ZAP_GENERATED_COMMANDS_INDEX( 106 ), \
+      .generatedCommandList = nullptr, \
+      .eventList = nullptr, \
+      .eventCount = 0, \
+    },\
+  { \
+      /* Endpoint: 17, Cluster: Descriptor (server) */ \
+      .clusterId = 0x0000001D, \
+      .attributes = ZAP_ATTRIBUTE_INDEX(350), \
+      .attributeCount = 6, \
+      .clusterSize = 0, \
+      .mask = ZAP_CLUSTER_MASK(SERVER), \
+      .functions = NULL, \
+      .acceptedCommandList = nullptr, \
+      .generatedCommandList = nullptr, \
+      .eventList = nullptr, \
+      .eventCount = 0, \
+    },\
 }
 
 // clang-format on
 
-#define ZAP_FIXED_ENDPOINT_DATA_VERSION_COUNT 46
+#define ZAP_FIXED_ENDPOINT_DATA_VERSION_COUNT 52
 
 // This is an array of EmberAfEndpointType structures.
 #define GENERATED_ENDPOINT_TYPES                                               \
@@ -1913,7 +2103,8 @@
       {ZAP_CLUSTER_INDEX(31), 3, 7},  {ZAP_CLUSTER_INDEX(34), 2, 9},           \
       {ZAP_CLUSTER_INDEX(36), 2, 9},  {ZAP_CLUSTER_INDEX(38), 2, 9},           \
       {ZAP_CLUSTER_INDEX(40), 2, 9},  {ZAP_CLUSTER_INDEX(42), 2, 9},           \
-      {ZAP_CLUSTER_INDEX(44), 2, 9},                                           \
+      {ZAP_CLUSTER_INDEX(44), 2, 9},  {ZAP_CLUSTER_INDEX(46), 2, 3},           \
+      {ZAP_CLUSTER_INDEX(48), 2, 9},  {ZAP_CLUSTER_INDEX(50), 2, 7},           \
   }
 
 // Largest attribute size is needed for various buffers
@@ -1926,42 +2117,46 @@ static_assert(ATTRIBUTE_LARGEST <= CHIP_CONFIG_MAX_ATTRIBUTE_STORE_ELEMENT_SIZE,
 #define ATTRIBUTE_SINGLETONS_SIZE (0)
 
 // Total size of attribute storage
-#define ATTRIBUTE_MAX_SIZE (136)
+#define ATTRIBUTE_MAX_SIZE (155)
 
 // Number of fixed endpoints
-#define FIXED_ENDPOINT_COUNT (15)
+#define FIXED_ENDPOINT_COUNT (18)
 
 // Array of endpoints that are supported, the data inside
 // the array is the endpoint number.
 #define FIXED_ENDPOINT_ARRAY                                                   \
-  {0x0000, 0x0001, 0x0002, 0x0003, 0x0004, 0x0005, 0x0006, 0x0007,             \
-   0x0008, 0x0009, 0x000A, 0x000B, 0x000C, 0x000D, 0x000E}
+  {0x0000, 0x0001, 0x0002, 0x0003, 0x0004, 0x0005, 0x0006, 0x0007, 0x0008,     \
+   0x0009, 0x000A, 0x000B, 0x000C, 0x000D, 0x000E, 0x000F, 0x0010, 0x0011}
 
 // Array of profile ids
 #define FIXED_PROFILE_IDS                                                      \
-  {0x0103, 0x0103, 0x0103, 0x0103, 0x0103, 0x0103, 0x0103, 0x0103,             \
-   0x0103, 0x0103, 0x0103, 0x0103, 0x0103, 0x0103, 0x0103}
+  {0x0103, 0x0103, 0x0103, 0x0103, 0x0103, 0x0103, 0x0103, 0x0103, 0x0103,     \
+   0x0103, 0x0103, 0x0103, 0x0103, 0x0103, 0x0103, 0x0103, 0x0103, 0x0103}
 
 // Array of device types
 #define FIXED_DEVICE_TYPES                                                     \
   {{0x00000016, 4}, {0x00000302, 3}, {0x00000307, 2}, {0x00000100, 3},         \
    {0x00000100, 3}, {0x00000100, 3}, {0x00000100, 3}, {0x00000100, 3},         \
    {0x00000100, 3}, {0x0000000F, 3}, {0x0000000F, 3}, {0x0000000F, 3},         \
-   {0x0000000F, 3}, {0x0000000F, 3}, {0x0000000F, 3}}
+   {0x0000000F, 3}, {0x0000000F, 3}, {0x0000000F, 3}, {0x00000107, 4},         \
+   {0x0000000F, 3}, {0x0000010A, 4}}
 
 // Array of device type offsets
 #define FIXED_DEVICE_TYPE_OFFSETS                                              \
-  {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14}
+  {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17}
 
 // Array of device type lengths
-#define FIXED_DEVICE_TYPE_LENGTHS {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+#define FIXED_DEVICE_TYPE_LENGTHS                                              \
+  {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
 
 // Array of endpoint types supported on each endpoint
-#define FIXED_ENDPOINT_TYPES {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14}
+#define FIXED_ENDPOINT_TYPES                                                   \
+  {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17}
 
 // Array of parent endpoints for each endpoint
 #define FIXED_PARENT_ENDPOINTS                                                 \
   {kInvalidEndpointId, kInvalidEndpointId, kInvalidEndpointId,                 \
+   kInvalidEndpointId, kInvalidEndpointId, kInvalidEndpointId,                 \
    kInvalidEndpointId, kInvalidEndpointId, kInvalidEndpointId,                 \
    kInvalidEndpointId, kInvalidEndpointId, kInvalidEndpointId,                 \
    kInvalidEndpointId, kInvalidEndpointId, kInvalidEndpointId,                 \

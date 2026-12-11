@@ -110,7 +110,7 @@
 	 * Not used by the firmware (yet), listed for reference:
 	 *   IR receiver (J5 via Q1, inverted)  P0.24
 	 *   EXT1..EXT4 (J8)                    P1.02, P1.04, P1.06, P0.13
-	 *   MPU9250 (J7) CS / INT              P1.11 / P1.10  (bus: spi1, disabled)
+	 *   MPU9250 (J7) CS / INT              P1.11 / P1.10  (bus: spi1)
 	 */
 
 };
@@ -183,11 +183,19 @@
 
 &spi1 {
 	compatible = "nordic,nrf-spim";
-	/* status = "okay"; -- enable when an MPU9250 is fitted on J7 */
+	/* Enabled by the board variant that uses the MPU9250 on J7. */
 	pinctrl-0 = <&spi1_default>;
 	pinctrl-1 = <&spi1_sleep>;
 	pinctrl-names = "default", "sleep";
 	cs-gpios = <&gpio1 11 GPIO_ACTIVE_LOW>;
+
+	mpu: mpu9250@0 {
+		compatible = "dpiegdon,mpu9250-spi";
+		reg = <0>;
+		spi-max-frequency = <1000000>;
+		int-gpios = <&gpio1 10 GPIO_ACTIVE_HIGH>;
+		status = "disabled";
+	};
 };
 
 &ieee802154 {

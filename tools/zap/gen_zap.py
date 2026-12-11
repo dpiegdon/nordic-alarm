@@ -39,8 +39,8 @@ from pathlib import Path
 # Declarative description of the variants. Paths are relative to the repo root.
 # --------------------------------------------------------------------------
 VARIANTS = {
-    "full": {"leds": 6, "buttons": 6, "zap": "src/zap_full/ntw.zap"},
-    "sensor": {"leds": 1, "buttons": 1, "zap": "src/zap_sensor/ntw.zap"},
+    "full": {"leds": 6, "buttons": 6, "motion": True, "zap": "src/zap_full/ntw.zap"},
+    "sensor": {"leds": 1, "buttons": 1, "motion": False, "zap": "src/zap_sensor/ntw.zap"},
 }
 
 # Matter SDK location relative to the repository root. The repository is expected
@@ -76,6 +76,10 @@ def build(variant):
     layout = [("ep_root.json", 1, None), ("ep_temperature.json", 1, None),
               ("ep_humidity.json", 1, None),
               ("ep_led.json", leds, "led"), ("ep_button.json", buttons, "button")]
+    if cfg.get("motion"):
+        # motion sensor, tap sensor, "display sleep" setting (src/hw.h)
+        layout += [("ep_occupancy.json", 1, "motion"), ("ep_tap.json", 1, "tap"),
+                   ("ep_setting.json", 1, "displaysleep")]
 
     doc = load_fragment("file_header.json")
     sdk = matter_sdk_relative_to(cfg["zap"])

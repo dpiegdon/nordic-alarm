@@ -11,3 +11,4 @@ tests/host/buttons/test_buttons
 /.west/
 /deps/
 /build/
+tests/host/motion/test_motion
