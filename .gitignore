@@ -5,3 +5,9 @@ hardware/*-bak
 # host tests
 __pycache__/
 tests/host/buttons/test_buttons
+
+# created by bootstrap.sh and the build
+/.venv/
+/.west/
+/deps/
+/build/

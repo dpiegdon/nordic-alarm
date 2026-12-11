@@ -1,9 +1,7 @@
 # West manifest: pins the nRF Connect SDK version this firmware is built against.
 #
-#   mkdir smart && cd smart
-#   git clone <this repo> matter-ntw
-#   west init -l matter-ntw
-#   west update --narrow -o=--depth=1
+# The repository itself is the west workspace; everything west downloads goes
+# to deps/ (not tracked by git). Use ./bootstrap.sh to set it up.
 manifest:
   version: "0.13"
   remotes:
@@ -14,6 +12,7 @@ manifest:
       repo-path: sdk-nrf
       remote: ncs
       revision: v3.4.3
-      import: true
+      import:
+        path-prefix: deps
   self:
-    path: matter-ntw
+    path: .

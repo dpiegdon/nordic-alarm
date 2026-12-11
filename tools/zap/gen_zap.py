@@ -44,8 +44,8 @@ VARIANTS = {
 }
 
 # Matter SDK location relative to the repository root. The repository is expected
-# to sit directly inside the west workspace (<workspace>/<repo>/).
-MATTER_SDK_FROM_REPO = "../modules/lib/matter"
+# is its own west workspace, with the SDK in deps/ (see bootstrap.sh).
+MATTER_SDK_FROM_REPO = "deps/modules/lib/matter"
 
 PROFILE_ID = 259  # 0x0103
 HERE = Path(__file__).resolve().parent
@@ -60,7 +60,7 @@ def load_fragment(name):
 
 def matter_sdk_relative_to(zap_rel_path):
     """Lexical path from the directory of the .zap file to the Matter SDK, e.g.
-    src/zap_full/ntw.zap -> ../../../modules/lib/matter. Independent of where
+    src/zap_full/ntw.zap -> ../../deps/modules/lib/matter. Independent of where
     the repository is checked out and of its directory name."""
     zap_dir = posixpath.dirname(zap_rel_path)
     return posixpath.relpath(MATTER_SDK_FROM_REPO, zap_dir or ".")

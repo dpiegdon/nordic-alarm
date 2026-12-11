@@ -15,8 +15,7 @@ Endpoint layout (contiguous IDs): 0 root, 1 temperature, 2 humidity,
 
 ## Regenerate
 
-From the repository root, with the west workspace environment active
-(`. <workspace>/env.sh` or equivalent):
+From the repository root, after `./bootstrap.sh` and `. ./env.sh`:
 
 ```sh
 python3 tools/zap/gen_zap.py                  # all variants (or: gen_zap.py full)
@@ -29,8 +28,8 @@ Do not pass `--full` to `west zap-generate`; it is only needed for custom
 clusters. `zap-generate` prints ZAP "compliance" warnings; the expected ones are
 listed below - anything else is new.
 
-The `.zap` files reference the Matter SDK as `../../../modules/lib/matter`,
-i.e. the repository must sit directly in the west workspace.
+The `.zap` files reference the Matter SDK as `../../deps/modules/lib/matter`,
+which is where `bootstrap.sh` puts it.
 
 Formatting of the generated C++ depends on the `clang-format` found in `PATH`
 and on the nearest `.clang-format` above `src/zap_*`; content does not.

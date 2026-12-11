@@ -35,36 +35,40 @@ to check on first power-up are listed under "Not yet verified on hardware".
 Building
 --------
 
-The firmware is a west application on nRF Connect SDK v3.4.3. This repository
-is the west manifest, so it has to sit directly inside the workspace:
+The firmware is built on nRF Connect SDK v3.4.3 (Zephyr). Everything needed
+is downloaded into this repository, in directories git ignores:
 
-    mkdir ncs && cd ncs
-    git clone <this repository> matter-ntw
-    west init -l matter-ntw
-    west update --narrow -o=--depth=1
-    pip install -r zephyr/scripts/requirements-base.txt \
-                -r nrf/scripts/requirements-build.txt \
-                -r modules/lib/matter/scripts/setup/requirements.build.txt \
-                -r modules/lib/matter/scripts/setup/requirements.nrfconnect.txt
+    git clone --recursive <this repository> matter-ntw
+    cd matter-ntw
+    ./bootstrap.sh          # once; about 6 GB, needs x86-64 Linux
 
-Also needed: the Zephyr SDK (arm-zephyr-eabi toolchain), `ninja`, and `gn` in
-the version the Matter SDK pins (see `modules/lib/matter/scripts/setup/`;
-newer gn releases reject the SDK's build files).
+    . ./env.sh              # in every new shell
+    west build -b ntw/nrf52840        --sysbuild -d build/full   .
+    west build -b ntw/nrf52840/sensor --sysbuild -d build/sensor .
 
-    west build -b ntw/nrf52840        --sysbuild -d build-full   matter-ntw
-    west build -b ntw/nrf52840/sensor --sysbuild -d build-sensor matter-ntw
+The images are `build/full/matter-ntw/zephyr/zephyr.hex` and
+`build/sensor/matter-ntw/zephyr/zephyr.hex` (about 770 kB of the 992 kB
+available).
 
-The image is `build-*/matter-ntw/zephyr/zephyr.hex` (about 770 kB of the
-992 kB available).
+| Directory | Content | Created by |
+|-----------|---------|------------|
+| `deps/`   | SDK sources, compiler (`deps/toolchain`), gn (`deps/tools`) | `bootstrap.sh` |
+| `.venv/`  | Python environment with west | `bootstrap.sh` |
+| `.west/`  | west configuration | `bootstrap.sh` |
+| `build/`  | build output | `west build` |
+
+All four can be deleted at any time and recreated. The SDK version is pinned
+in `west.yml`. After changing it, run `./bootstrap.sh` again. The repository
+is its own west workspace, which `west init` cannot set up, so use the script.
 
 ### Flashing
 
 There is no bootloader and no over-the-air update (the board has no external
 flash for a second image), so firmware goes in over SWD:
 
-    west flash -d build-full                        # J-Link (default runner)
-    west flash -d build-full -r blackmagicprobe
-    west flash -d build-full -r pyocd
+    west flash -d build/full                        # J-Link (default runner)
+    west flash -d build/full -r blackmagicprobe
+    west flash -d build/full -r pyocd
 
 Flashing with a chip erase also erases the pairing. A normal `west flash`
 keeps the settings area (last 32 kB of flash).
@@ -182,6 +186,7 @@ Until a time zone has been set the firmware uses CET/CEST.
 Layout of the sources
 ---------------------
 
+    bootstrap.sh, env.sh   build environment setup
     boards/dpiegdon/ntw/   board definition, pin assignment (both variants)
     src/                   application
     src/buttons/           debounce + press detection (portable C)

@@ -3,7 +3,7 @@
 (src/identity_derive.c, compiled for the host) and, when its dependencies are
 installed, against the Matter SDK's own setup payload generator.
 
-    python3 tests/host/identity/test_identity.py [path/to/modules/lib/matter]
+    python3 tests/host/identity/test_identity.py [path/to/matter-sdk]
 """
 
 import ctypes
@@ -73,7 +73,7 @@ def main():
           "QR code of the SDK test device")
 
     # Optional: compare with the SDK implementation.
-    sdk = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "..", "modules", "lib", "matter")
+    sdk = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "deps", "modules", "lib", "matter")
     sdk_dir = os.path.join(sdk, "src", "setup_payload", "python")
     compared = 0
     try:
