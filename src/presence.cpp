@@ -80,8 +80,8 @@ void TapWork(intptr_t)
 /* Motion thread. */
 void OnMotion()
 {
+	/* Motion alone does not wake the display: a tap or a key does. */
 	Touch(sMotionAt);
-	Touch(sActivityAt);
 }
 
 /* Motion thread. */

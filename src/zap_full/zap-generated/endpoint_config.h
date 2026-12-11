@@ -1126,7 +1126,7 @@
        ZAP_ATTRIBUTE_MASK(READABLE)}, /* ClusterRevision */                    \
                                                                                \
       /* Endpoint: 17, Cluster: On/Off (server) */                             \
-      {ZAP_SIMPLE_DEFAULT(0x00), 0x00000000, 1, ZAP_TYPE(BOOLEAN),             \
+      {ZAP_SIMPLE_DEFAULT(0x01), 0x00000000, 1, ZAP_TYPE(BOOLEAN),             \
        ZAP_ATTRIBUTE_MASK(TOKENIZE) |                                          \
            ZAP_ATTRIBUTE_MASK(READABLE)}, /* OnOff */                          \
       {ZAP_SIMPLE_DEFAULT(0), 0x0000FFFC, 4, ZAP_TYPE(BITMAP32),               \

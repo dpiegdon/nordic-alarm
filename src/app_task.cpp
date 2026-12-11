@@ -259,18 +259,6 @@ void UpdateResetStage()
 }
 
 #ifdef CONFIG_NTW_DISPLAY
-/* Burn-in protection: the clock layout wanders around by up to two pixels. */
-void PixelShift(int8_t &x, int8_t &y)
-{
-	static const int8_t kPath[][2] = { { 0, 0 },   { 1, 0 },   { 2, 1 },   { 1, 2 },  { 0, 1 },
-					   { -1, 2 },  { -2, 1 },  { -1, 0 },  { -2, -1 }, { -1, -2 },
-					   { 0, -1 },  { 1, -2 },  { 2, -1 } };
-	const size_t step = static_cast<size_t>(k_uptime_get() / (2 * 60 * 1000)) % ARRAY_SIZE(kPath);
-
-	x = kPath[step][0];
-	y = kPath[step][1];
-}
-
 void UpdateDisplay(const Snapshot &snapshot)
 {
 #ifdef CONFIG_NTW_MOTION
@@ -327,7 +315,6 @@ void UpdateDisplay(const Snapshot &snapshot)
 		.name = sName[0] != '\0' ? sName : Ntw::Identity::ShortId(),
 	};
 
-	PixelShift(view.shift_x, view.shift_y);
 	Ntw::Display::ShowClock(view);
 }
 #endif /* CONFIG_NTW_DISPLAY */

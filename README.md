@@ -201,9 +201,11 @@ chip do not show them.
    at most one every 0.5 s. There is no double tap. A tap also counts as
    motion. Jolts from pressing a button are not taps, and neither is
    picking the board up.
- * **Display sleep** (switch, off by default, remembered across restarts):
-   when on, the display goes dark after 60 s without motion, taps or key
-   presses and comes back with the next one. The pairing screen never sleeps.
+ * **Display sleep** (switch, on by default, remembered across restarts):
+   the display goes dark 30 s after the last tap or key press and comes
+   back with the next one. This also protects the OLED from burn-in.
+   Switch it off to keep the clock on permanently. The pairing screen
+   never sleeps.
 
 Thresholds and times are build options (`CONFIG_NTW_MOTION_THRESHOLD_MG`,
 `CONFIG_NTW_MOTION_HOLD_S`, `CONFIG_NTW_TAP_THRESHOLD_MG`,

@@ -129,7 +129,7 @@ config NTW_MOTION_TRACE
 config NTW_DISPLAY_SLEEP_S
 	int "Seconds without activity until the display switches off"
 	range 5 3600
-	default 60
+	default 30
 	depends on NTW_DISPLAY
 	help
 	  Only applies while "display sleep" is switched on for the device
