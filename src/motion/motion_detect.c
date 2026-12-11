@@ -8,24 +8,39 @@
 
 #include <string.h>
 
-#define GRAVITY_SHIFT 6 /* average over 64 samples */
+/* Gravity is the average over about 64 samples. At the beginning of a
+ * disturbance it follows eight times slower, so that a jolt does not drag it
+ * along (which would look like activity afterwards). A disturbance that
+ * lasts is a new orientation and is learned at normal speed again. */
+#define GRAVITY_SHIFT 9
+#define GRAVITY_FAST 8
+#define GRAVITY_HOLD_SAMPLES 100
 
 static uint16_t activity_of(struct motion_detect *md, const int16_t mg[3])
 {
+	int32_t delta[3];
 	uint32_t sum = 0;
 
 	for (int i = 0; i < 3; i++) {
 		if (!md->primed) {
 			md->gravity_q[i] = (int32_t)mg[i] * (1 << GRAVITY_SHIFT);
 		}
-
-		const int32_t gravity = md->gravity_q[i] / (1 << GRAVITY_SHIFT);
-		const int32_t delta = mg[i] - gravity;
-
-		sum += (uint32_t)(delta < 0 ? -delta : delta);
-		md->gravity_q[i] += delta;
+		delta[i] = mg[i] - md->gravity_q[i] / (1 << GRAVITY_SHIFT);
+		sum += (uint32_t)(delta[i] < 0 ? -delta[i] : delta[i]);
 	}
 	md->primed = true;
+
+	if (sum < md->config.motion_threshold_mg) {
+		md->busy_samples = 0;
+	} else if (md->busy_samples < UINT16_MAX) {
+		md->busy_samples++;
+	}
+
+	const int32_t gain = md->busy_samples == 0 || md->busy_samples > GRAVITY_HOLD_SAMPLES ? GRAVITY_FAST : 1;
+
+	for (int i = 0; i < 3; i++) {
+		md->gravity_q[i] += delta[i] * gain;
+	}
 
 	return sum > UINT16_MAX ? UINT16_MAX : (uint16_t)sum;
 }
@@ -59,7 +74,7 @@ void motion_detect_init(struct motion_detect *md, const struct motion_config *co
 void motion_detect_cancel_taps(struct motion_detect *md)
 {
 	md->tap_count = 0;
-	if (md->tap_state == MOTION_TAP_SPIKE || md->tap_state == MOTION_TAP_SETTLE) {
+	if (md->tap_state == MOTION_TAP_SPIKE) {
 		md->tap_state = MOTION_TAP_REJECTED;
 	}
 }
@@ -92,47 +107,38 @@ void motion_detect_input(struct motion_detect *md, const int16_t mg[3], int64_t 
 	}
 
 	/* --- taps --- */
-	const bool loud = activity >= c->tap_threshold_mg / 3;
-	const bool calm_before = now_ms - md->last_loud_ms >= c->tap_quiet_ms;
+	const bool loud = activity >= c->tap_threshold_mg / 2;
+	const int64_t calm_ms = now_ms - md->last_loud_ms;
+
+	/* A disturbance begins with the first loud sample after a calm time;
+	 * a push may take a moment to reach the tap threshold. */
+	if (loud && calm_ms >= c->tap_quiet_ms) {
+		md->loud_start_ms = now_ms;
+	}
 
 	switch (md->tap_state) {
 	case MOTION_TAP_IDLE:
-		if (activity >= c->tap_threshold_mg && calm_before) {
+		if (activity >= c->tap_threshold_mg) {
 			md->tap_state = MOTION_TAP_SPIKE;
-			md->spike_start_ms = now_ms;
+			md->spike_start_ms = md->loud_start_ms;
 		}
 		break;
 
 	case MOTION_TAP_SPIKE:
-		if (activity < c->tap_threshold_mg / 2) {
-			md->spike_end_ms = now_ms;
-			md->settle_samples = 0;
-			md->settle_loud = 0;
-			md->tap_state = MOTION_TAP_SETTLE;
-		} else if (now_ms - md->spike_start_ms > c->tap_max_ms) {
-			/* A push or a shake, not a tap. */
+		if (!loud && calm_ms >= c->tap_quiet_ms) {
+			/* Over. Short enough for a tap? */
+			if (md->last_loud_ms - md->spike_start_ms <= c->tap_max_ms) {
+				tap_detected(md, cb, user);
+			}
+			md->tap_state = MOTION_TAP_IDLE;
+		} else if (loud && now_ms - md->spike_start_ms > c->tap_max_ms) {
+			/* Being carried, shaken or turned over: not a tap. */
 			md->tap_state = MOTION_TAP_REJECTED;
 		}
 		break;
 
-	case MOTION_TAP_SETTLE:
-		md->settle_samples++;
-		if (activity >= c->tap_threshold_mg / 2) {
-			md->settle_loud++;
-		}
-		if (now_ms - md->spike_start_ms >= c->tap_settle_ms) {
-			/* Some ringing is fine, lasting commotion is not. */
-			if ((uint32_t)md->settle_loud * 3 <= md->settle_samples) {
-				tap_detected(md, cb, user);
-				md->tap_state = MOTION_TAP_IDLE;
-			} else {
-				md->tap_state = MOTION_TAP_REJECTED;
-			}
-		}
-		break;
-
 	case MOTION_TAP_REJECTED:
-		if (calm_before && !loud) {
+		if (!loud && calm_ms >= c->tap_quiet_ms) {
 			md->tap_state = MOTION_TAP_IDLE;
 		}
 		break;
@@ -142,7 +148,7 @@ void motion_detect_input(struct motion_detect *md, const int16_t mg[3], int64_t 
 		md->last_loud_ms = now_ms;
 	}
 
-	if (md->tap_count > 0 && md->tap_state != MOTION_TAP_SPIKE && md->tap_state != MOTION_TAP_SETTLE &&
+	if (md->tap_count > 0 && md->tap_state != MOTION_TAP_SPIKE &&
 	    now_ms - md->last_tap_ms > c->multi_tap_window_ms) {
 		const uint8_t count = md->tap_count;
 

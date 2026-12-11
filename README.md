@@ -31,8 +31,8 @@ Status
 Running on four boards: start-up, display, pairing codes, Bluetooth
 advertising, the Si7020 and one button were checked on hardware. Not yet
 tested: joining a Thread network and everything behind it (entities in Home
-Assistant, LEDs, button events, clock), and the motion sensor, which did not
-answer on the one board it was tried on. See "Not yet verified on hardware".
+Assistant, LEDs, button events, clock). Motion and tap detection were tuned
+on one board with real taps. See "Not yet verified on hardware".
 The hardware-independent parts have host tests.
 
 
@@ -191,7 +191,7 @@ chip do not show them.
  * **Taps** (event entity): `multi_press_1` for a single tap on the case,
    `multi_press_2` for a double tap. A single tap is reported about half a
    second late, because a second tap might follow. Jolts from pressing a
-   button are not taps.
+   button are not taps, and neither is picking the board up.
  * **Display sleep** (switch, off by default, remembered across restarts):
    when on, the display goes dark after 60 s without motion, taps or key
    presses and comes back with the next one. The pairing screen never sleeps.
@@ -249,7 +249,8 @@ Not yet verified on hardware
 
  * Thread join and commissioning end to end, and with them the entities in
    Home Assistant, LED control, button events and the clock.
- * The motion sensor: driver, thresholds for motion and taps, display sleep.
+ * The motion sensor's entities in Home Assistant and the display sleep
+   (detection itself was tuned and checked on one board).
  * LED polarity (taken as active high) and the mapping of five of the six
    buttons (Left is confirmed), from the netlist.
  * Whether the QR code scans from the real panel.

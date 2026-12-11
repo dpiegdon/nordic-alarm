@@ -115,6 +115,9 @@ config NTW_TAP_MULTI_WINDOW_MS
 	range 150 1500
 	default 450
 
+config NTW_MOTION_TRACE
+	bool "Record the motion signal around jolts (for tuning, with a debugger)"
+
 config NTW_DISPLAY_SLEEP_S
 	int "Seconds without activity until the display switches off"
 	range 5 3600

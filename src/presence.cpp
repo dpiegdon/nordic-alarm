@@ -16,6 +16,7 @@
 
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
+#include <zephyr/spinlock.h>
 #include <zephyr/sys/atomic.h>
 
 LOG_MODULE_DECLARE(app, CONFIG_CHIP_APP_LOG_LEVEL);
@@ -26,26 +27,37 @@ using namespace chip::app::Clusters;
 namespace
 {
 
-constexpr uint32_t kHoldMs = CONFIG_NTW_MOTION_HOLD_S * 1000u;
+constexpr int64_t kHoldMs = CONFIG_NTW_MOTION_HOLD_S * 1000;
 constexpr uint8_t kTapPosition = 1;
 
-/* Uptime in ms, truncated to 32 bit; compared with wrap-around in mind. */
-atomic_t sMotionAt;
-atomic_t sActivityAt;
-atomic_t sMotionSeen;
+/* Uptime in ms of the latest motion and of the latest activity of any kind
+ * (motion, tap, button). 64 bit and shared between threads, hence the lock. */
+constexpr int64_t kNever = INT64_MIN / 2;
+
+k_spinlock sLock;
+int64_t sMotionAt = kNever;
+int64_t sActivityAt = kNever;
 atomic_t sDisplaySleep;
 bool sOccupied;
 
 OccupancySensing::Instance sOccupancy{ BitMask<OccupancySensing::Feature>(OccupancySensing::Feature::kOther) };
 
-uint32_t Since(atomic_t *at)
+int64_t Since(const int64_t &at)
 {
-	return k_uptime_get_32() - static_cast<uint32_t>(atomic_get(at));
+	const k_spinlock_key_t key = k_spin_lock(&sLock);
+	const int64_t value = at;
+
+	k_spin_unlock(&sLock, key);
+	return k_uptime_get() - value;
 }
 
-void Touch(atomic_t *at)
+void Touch(int64_t &at)
 {
-	atomic_set(at, static_cast<atomic_val_t>(k_uptime_get_32()));
+	const int64_t now = k_uptime_get();
+	const k_spinlock_key_t key = k_spin_lock(&sLock);
+
+	at = now;
+	k_spin_unlock(&sLock, key);
 }
 
 /* Matter thread. */
@@ -79,15 +91,14 @@ void TapWork(intptr_t arg)
 /* Motion thread. */
 void OnMotion()
 {
-	Touch(&sMotionAt);
-	Touch(&sActivityAt);
-	atomic_set(&sMotionSeen, 1);
+	Touch(sMotionAt);
+	Touch(sActivityAt);
 }
 
 /* Motion thread. */
 void OnTaps(uint8_t count)
 {
-	Touch(&sActivityAt);
+	Touch(sActivityAt);
 	if (DeviceLayer::PlatformMgr().ScheduleWork(TapWork, count) != CHIP_NO_ERROR) {
 		LOG_ERR("Dropped tap event");
 	}
@@ -107,7 +118,7 @@ namespace Ntw::Presence
 
 void Init()
 {
-	Touch(&sActivityAt);
+	Touch(sActivityAt);
 	(void)Ntw::Motion::Init({ .motion = OnMotion, .taps = OnTaps });
 }
 
@@ -139,7 +150,7 @@ void Tick()
 		return;
 	}
 
-	const bool occupied = atomic_get(&sMotionSeen) != 0 && Since(&sMotionAt) < kHoldMs;
+	const bool occupied = Since(sMotionAt) < kHoldMs;
 
 	if (occupied != sOccupied &&
 	    DeviceLayer::PlatformMgr().ScheduleWork(OccupancyWork, occupied ? 1 : 0) == CHIP_NO_ERROR) {
@@ -149,7 +160,7 @@ void Tick()
 
 void NoteButtonActivity()
 {
-	Touch(&sActivityAt);
+	Touch(sActivityAt);
 	Ntw::Motion::NoteButtonActivity();
 }
 
@@ -157,7 +168,7 @@ void SetDisplaySleep(bool enabled)
 {
 	if (enabled) {
 		/* Count the idle time from now, not from the last activity. */
-		Touch(&sActivityAt);
+		Touch(sActivityAt);
 	}
 	atomic_set(&sDisplaySleep, enabled ? 1 : 0);
 }
@@ -166,7 +177,7 @@ bool DisplayShouldSleep()
 {
 #ifdef CONFIG_NTW_DISPLAY
 	return Ntw::Motion::IsAvailable() && atomic_get(&sDisplaySleep) != 0 &&
-	       Since(&sActivityAt) >= CONFIG_NTW_DISPLAY_SLEEP_S * 1000u;
+	       Since(sActivityAt) >= CONFIG_NTW_DISPLAY_SLEEP_S * 1000;
 #else
 	return false;
 #endif

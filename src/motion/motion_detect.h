@@ -6,9 +6,11 @@
  * summed over the three axes ("activity", in mg):
  *
  *   motion  activity above a low threshold for a few samples in a row
- *   tap     a short spike above a high threshold that dies down quickly.
- *           Taps in quick succession are counted; the sequence is complete
- *           once no further tap follows within the multi-tap window.
+ *   tap     activity that rises above a high threshold and is over again
+ *           shortly after: a knock, or a finger pushing a board that gives
+ *           way a little. Taps in quick succession are counted; the
+ *           sequence is complete once no further tap follows within the
+ *           multi-tap window.
  *
  * SPDX-License-Identifier: MIT
  */
@@ -27,9 +29,8 @@ struct motion_config {
 	uint16_t motion_threshold_mg;
 	uint8_t motion_samples;       /* consecutive samples above the threshold */
 	uint16_t tap_threshold_mg;
-	uint16_t tap_max_ms;          /* longest spike that still is a tap */
-	uint16_t tap_settle_ms;       /* observation time after the spike began */
-	uint16_t tap_quiet_ms;        /* calm time required before a spike */
+	uint16_t tap_max_ms;          /* longest disturbance that still is a tap */
+	uint16_t tap_quiet_ms;        /* calm time required before and after it */
 	uint16_t multi_tap_window_ms; /* max. distance between taps of a sequence */
 	uint8_t multi_tap_max;
 };
@@ -46,17 +47,16 @@ struct motion_detect {
 	struct motion_config config;
 	int32_t gravity_q[3]; /* average * 2^GRAVITY_SHIFT */
 	bool primed;
+	uint16_t busy_samples; /* consecutive samples with activity */
 	uint16_t activity;    /* of the latest sample, for diagnostics */
 	uint16_t activity_peak;
 
 	uint8_t motion_run;
 
-	enum { MOTION_TAP_IDLE, MOTION_TAP_SPIKE, MOTION_TAP_SETTLE, MOTION_TAP_REJECTED } tap_state;
-	int64_t last_loud_ms;   /* latest sample above tap_threshold / 3 */
+	enum { MOTION_TAP_IDLE, MOTION_TAP_SPIKE, MOTION_TAP_REJECTED } tap_state;
+	int64_t last_loud_ms;   /* latest sample above tap_threshold / 2 */
+	int64_t loud_start_ms;  /* start of the current run of loud samples */
 	int64_t spike_start_ms;
-	int64_t spike_end_ms;
-	uint16_t settle_samples;
-	uint16_t settle_loud;
 
 	uint8_t tap_count;
 	int64_t last_tap_ms;

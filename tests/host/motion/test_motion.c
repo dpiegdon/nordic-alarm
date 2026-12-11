@@ -18,9 +18,8 @@ static const struct motion_config config = {
 	.motion_threshold_mg = 40,
 	.motion_samples = 3,
 	.tap_threshold_mg = 350,
-	.tap_max_ms = 60,
-	.tap_settle_ms = 150,
-	.tap_quiet_ms = 60,
+	.tap_max_ms = 200,
+	.tap_quiet_ms = 80,
 	.multi_tap_window_ms = 450,
 	.multi_tap_max = 2,
 };
@@ -63,6 +62,9 @@ static void on_event(enum motion_event event, uint8_t arg, void *user)
 		s->log.motion++;
 		break;
 	case MOTION_EV_TAP:
+		if (getenv("TRACE")) {
+			printf("  tap %d at %lld\n", arg, (long long)s->now);
+		}
 		s->log.taps++;
 		break;
 	case MOTION_EV_TAP_COMPLETE:
@@ -117,6 +119,53 @@ static void tap(struct sim *s, double strength)
 	for (unsigned int i = 0; i < sizeof(shape) / sizeof(shape[0]); i++) {
 		step(s, 0.2 * strength * shape[i], 0.1 * strength * shape[i], strength * shape[i]);
 	}
+}
+
+/* Taps as recorded on a real board that gives way under the finger: the
+ * activity signal (mg) at 200 Hz. */
+static const int16_t soft_tap_a[] = { 776, 764, 752, 740, 728, 717, 310, 306, 301, 296, 291, 287, 282,
+				      278, 274, 270, 265, 246, 179, 293, 401, 222, 228, 446, 478, 322,
+				      194, 197, 193, 166, 128, 103, 105, 91,  89,  100, 109, 92,  88 };
+static const int16_t soft_tap_b[] = { 171, 169, 166, 164, 161, 158, 359, 354, 347, 342, 337, 331, 327,
+				      322, 317, 312, 307, 315, 588, 563, 374, 173, 348, 421, 326, 217,
+				      179, 225, 249, 234, 196, 97,  46,  28,  45,  59,  50,  43,  52 };
+static const int16_t hard_tap[] = { 1706, 928, 1552, 128, 126, 125, 123, 121, 119, 117, 115, 40 };
+
+static void replay(struct sim *s, const int16_t *signal, size_t length)
+{
+	for (size_t i = 0; i < length; i++) {
+		/* the recorded value is the sum over the axes; put it on one */
+		step(s, 0, 0, signal[i]);
+	}
+}
+
+#define REPLAY(s, signal) replay(s, signal, sizeof(signal) / sizeof((signal)[0]))
+
+static void test_recorded(void)
+{
+	struct sim s;
+
+	sim_init(&s);
+	rest(&s, 1000);
+	REPLAY(&s, hard_tap);
+	rest(&s, 2000);
+	REPLAY(&s, soft_tap_a);
+	rest(&s, 2000);
+	REPLAY(&s, soft_tap_b);
+	rest(&s, 2000);
+	CHECK(s.log.completes == 3, "recorded single taps: %d sequences", s.log.completes);
+	for (int i = 0; i < 3 && i < s.log.completes; i++) {
+		CHECK(s.log.complete_count[i] == 1, "recorded tap %d has count %d", i, s.log.complete_count[i]);
+	}
+
+	sim_init(&s);
+	rest(&s, 1000);
+	REPLAY(&s, soft_tap_a);
+	rest(&s, 120);
+	REPLAY(&s, soft_tap_b);
+	rest(&s, 2000);
+	CHECK(s.log.completes == 1 && s.log.complete_count[0] == 2, "recorded double tap: %d sequences, count %d",
+	      s.log.completes, s.log.complete_count[0]);
 }
 
 static void test_still(void)
@@ -264,13 +313,14 @@ static void test_latency(void)
 	tap(&s, 900);
 	rest(&s, 2000);
 	CHECK(s.log.completes == 1, "latency: %d", s.log.completes);
-	CHECK(s.log.complete_at[0] - at >= 450 && s.log.complete_at[0] - at <= 700, "single tap reported after %lld ms",
+	CHECK(s.log.complete_at[0] - at >= 450 && s.log.complete_at[0] - at <= 800, "single tap reported after %lld ms",
 	      (long long)(s.log.complete_at[0] - at));
 }
 
 int main(void)
 {
 	test_still();
+	test_recorded();
 	test_tilt();
 	test_small_vibration();
 	test_taps(1, 0, 1, 1);

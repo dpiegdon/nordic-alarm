@@ -9,7 +9,7 @@
 
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
-#include <zephyr/sys/atomic.h>
+#include <zephyr/spinlock.h>
 
 #include <cstring>
 
@@ -19,18 +19,17 @@ namespace
 {
 
 constexpr int32_t kSamplePeriodMs = 5;
-/* Pressing a button shakes the board. A tap is reported 150 ms after its
- * spike, so "a button edge up to this long ago" covers jolts shortly before
- * and after the edge. */
-constexpr int64_t kButtonGuardMs = 550;
+/* Pressing a button shakes the board. A tap is reported up to 280 ms after
+ * it began, so "a button edge up to this long ago" covers jolts shortly
+ * before and after the edge. */
+constexpr int64_t kButtonGuardMs = 700;
 
 const motion_config kConfig = {
 	.motion_threshold_mg = CONFIG_NTW_MOTION_THRESHOLD_MG,
 	.motion_samples = 3,
 	.tap_threshold_mg = CONFIG_NTW_TAP_THRESHOLD_MG,
-	.tap_max_ms = 60,
-	.tap_settle_ms = 150,
-	.tap_quiet_ms = 60,
+	.tap_max_ms = 200,
+	.tap_quiet_ms = 80,
 	.multi_tap_window_ms = CONFIG_NTW_TAP_MULTI_WINDOW_MS,
 	.multi_tap_max = 2,
 };
@@ -41,23 +40,67 @@ k_thread sThread;
 bool sAvailable;
 Ntw::Motion::Handlers sHandlers;
 motion_detect sDetector;
-atomic_t sButtonActivityAt = ATOMIC_INIT(0); /* uptime in ms, 32 bit */
+/* Uptime of the latest button edge. 64 bit, hence the lock. */
+k_spinlock sButtonLock;
+int64_t sButtonActivityAt = INT64_MIN / 2;
 bool sSequenceTainted;
 /* For diagnostics with a debugger. */
 [[gnu::used]] volatile int16_t sLastSample[3];
 [[gnu::used]] volatile uint32_t sReadErrors;
+[[gnu::used]] volatile uint32_t sStatMotion;
+[[gnu::used]] volatile uint32_t sStatTaps[4]; /* by count; [3]: dropped (button, too many) */
+
+#ifdef CONFIG_NTW_MOTION_TRACE
+/* Recorder for tuning: keeps the activity signal around the first few
+ * jolts, to be read with a debugger. */
+constexpr size_t kTraceLength = 200; /* 1 s */
+constexpr size_t kTracePre = 40;
+constexpr size_t kTraceCount = 4;
+[[gnu::used]] volatile uint16_t sTrace[kTraceCount][kTraceLength];
+[[gnu::used]] volatile uint32_t sTraceUsed;
+uint16_t sTracePre[kTracePre];
+size_t sTracePreAt;
+size_t sTraceFill;
+
+void Trace(uint16_t activity)
+{
+	if (sTraceFill > 0) {
+		sTrace[sTraceUsed][sTraceFill++] = activity;
+		if (sTraceFill == kTraceLength) {
+			sTraceFill = 0;
+			sTraceUsed = sTraceUsed + 1;
+		}
+		return;
+	}
+
+	if (activity >= 150 && sTraceUsed < kTraceCount) {
+		for (size_t i = 0; i < kTracePre; i++) {
+			sTrace[sTraceUsed][i] = sTracePre[(sTracePreAt + i) % kTracePre];
+		}
+		sTrace[sTraceUsed][kTracePre] = activity;
+		sTraceFill = kTracePre + 1;
+		return;
+	}
+
+	sTracePre[sTracePreAt] = activity;
+	sTracePreAt = (sTracePreAt + 1) % kTracePre;
+}
+#endif
 
 bool ButtonActivityWithin(int64_t ms)
 {
-	const uint32_t at = static_cast<uint32_t>(atomic_get(&sButtonActivityAt));
+	const k_spinlock_key_t key = k_spin_lock(&sButtonLock);
+	const int64_t at = sButtonActivityAt;
 
-	return static_cast<int32_t>(k_uptime_get_32() - at) < ms;
+	k_spin_unlock(&sButtonLock, key);
+	return k_uptime_get() - at < ms;
 }
 
 void OnEvent(motion_event event, uint8_t arg, void *)
 {
 	switch (event) {
 	case MOTION_EV_MOTION:
+		sStatMotion = sStatMotion + 1;
 		sHandlers.motion();
 		break;
 	case MOTION_EV_TAP:
@@ -69,7 +112,11 @@ void OnEvent(motion_event event, uint8_t arg, void *)
 		/* A button edge anywhere in the sequence spoils all of it. */
 		if (!sSequenceTainted && arg != 0 &&
 		    !ButtonActivityWithin(CONFIG_NTW_TAP_MULTI_WINDOW_MS + kButtonGuardMs)) {
+			sStatTaps[arg] = sStatTaps[arg] + 1;
+			LOG_INF("Tap x%u", arg);
 			sHandlers.taps(arg);
+		} else {
+			sStatTaps[3] = sStatTaps[3] + 1;
 		}
 		sSequenceTainted = false;
 		break;
@@ -95,6 +142,9 @@ void ThreadMain(void *, void *, void *)
 		}
 
 		motion_detect_input(&sDetector, mg, k_uptime_get(), OnEvent, nullptr);
+#ifdef CONFIG_NTW_MOTION_TRACE
+		Trace(sDetector.activity);
+#endif
 	}
 }
 
@@ -125,7 +175,10 @@ bool IsAvailable()
 
 void NoteButtonActivity()
 {
-	atomic_set(&sButtonActivityAt, static_cast<atomic_val_t>(k_uptime_get_32()));
+	const k_spinlock_key_t key = k_spin_lock(&sButtonLock);
+
+	sButtonActivityAt = k_uptime_get();
+	k_spin_unlock(&sButtonLock, key);
 }
 
 } /* namespace Ntw::Motion */
