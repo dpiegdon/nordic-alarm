@@ -4416,31 +4416,31 @@
     },
     {
       "id": 4,
-      "name": "MA-onofflight-led1",
+      "name": "MA-onoffpluginunit-led1",
       "deviceTypeRef": {
-        "code": 256,
+        "code": 266,
         "profileId": 259,
-        "label": "MA-onofflight",
-        "name": "MA-onofflight",
+        "label": "MA-onoffpluginunit",
+        "name": "MA-onoffpluginunit",
         "deviceTypeOrder": 0
       },
       "deviceTypes": [
         {
-          "code": 256,
+          "code": 266,
           "profileId": 259,
-          "label": "MA-onofflight",
-          "name": "MA-onofflight",
+          "label": "MA-onoffpluginunit",
+          "name": "MA-onoffpluginunit",
           "deviceTypeOrder": 0
         }
       ],
       "deviceVersions": [
-        3
+        4
       ],
       "deviceIdentifiers": [
-        256
+        266
       ],
-      "deviceTypeName": "MA-onofflight",
-      "deviceTypeCode": 256,
+      "deviceTypeName": "MA-onoffpluginunit",
+      "deviceTypeCode": 266,
       "deviceTypeProfileId": 259,
       "clusters": [
         {
@@ -4868,6 +4868,64 @@
               "reportableChange": 0
             }
           ]
+        },
+        {
+          "name": "Fixed Label",
+          "code": 64,
+          "mfgCode": null,
+          "define": "FIXED_LABEL_CLUSTER",
+          "side": "server",
+          "enabled": 1,
+          "attributes": [
+            {
+              "name": "LabelList",
+              "code": 0,
+              "mfgCode": null,
+              "side": "server",
+              "type": "array",
+              "included": 1,
+              "storageOption": "External",
+              "singleton": 0,
+              "bounded": 0,
+              "defaultValue": null,
+              "reportable": 1,
+              "minInterval": 1,
+              "maxInterval": 65534,
+              "reportableChange": 0
+            },
+            {
+              "name": "FeatureMap",
+              "code": 65532,
+              "mfgCode": null,
+              "side": "server",
+              "type": "bitmap32",
+              "included": 1,
+              "storageOption": "External",
+              "singleton": 0,
+              "bounded": 0,
+              "defaultValue": null,
+              "reportable": 1,
+              "minInterval": 1,
+              "maxInterval": 65534,
+              "reportableChange": 0
+            },
+            {
+              "name": "ClusterRevision",
+              "code": 65533,
+              "mfgCode": null,
+              "side": "server",
+              "type": "int16u",
+              "included": 1,
+              "storageOption": "External",
+              "singleton": 0,
+              "bounded": 0,
+              "defaultValue": null,
+              "reportable": 1,
+              "minInterval": 1,
+              "maxInterval": 65534,
+              "reportableChange": 0
+            }
+          ]
         }
       ]
     },
@@ -5235,6 +5293,64 @@
               "included": 1
             }
           ]
+        },
+        {
+          "name": "Fixed Label",
+          "code": 64,
+          "mfgCode": null,
+          "define": "FIXED_LABEL_CLUSTER",
+          "side": "server",
+          "enabled": 1,
+          "attributes": [
+            {
+              "name": "LabelList",
+              "code": 0,
+              "mfgCode": null,
+              "side": "server",
+              "type": "array",
+              "included": 1,
+              "storageOption": "External",
+              "singleton": 0,
+              "bounded": 0,
+              "defaultValue": null,
+              "reportable": 1,
+              "minInterval": 1,
+              "maxInterval": 65534,
+              "reportableChange": 0
+            },
+            {
+              "name": "FeatureMap",
+              "code": 65532,
+              "mfgCode": null,
+              "side": "server",
+              "type": "bitmap32",
+              "included": 1,
+              "storageOption": "External",
+              "singleton": 0,
+              "bounded": 0,
+              "defaultValue": null,
+              "reportable": 1,
+              "minInterval": 1,
+              "maxInterval": 65534,
+              "reportableChange": 0
+            },
+            {
+              "name": "ClusterRevision",
+              "code": 65533,
+              "mfgCode": null,
+              "side": "server",
+              "type": "int16u",
+              "included": 1,
+              "storageOption": "External",
+              "singleton": 0,
+              "bounded": 0,
+              "defaultValue": null,
+              "reportable": 1,
+              "minInterval": 1,
+              "maxInterval": 65534,
+              "reportableChange": 0
+            }
+          ]
         }
       ]
     }
@@ -5265,7 +5381,7 @@
       "parentEndpointIdentifier": null
     },
     {
-      "endpointTypeName": "MA-onofflight-led1",
+      "endpointTypeName": "MA-onoffpluginunit-led1",
       "endpointTypeIndex": 3,
       "profileId": 259,
       "endpointId": 3,

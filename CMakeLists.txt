@@ -55,6 +55,7 @@ target_sources(app PRIVATE
   src/humidity_correct.c
   src/identity.cpp
   src/identity_derive.c
+  src/labels.cpp
   src/leds.cpp
   src/sensor.cpp
   src/tz_fallback.c

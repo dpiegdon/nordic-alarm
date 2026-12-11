@@ -1775,6 +1775,24 @@ cluster GroupKeyManagement = 63 {
   fabric command access(invoke: administer) KeySetReadAllIndices(): KeySetReadAllIndicesResponse = 4;
 }
 
+/** The Fixed Label Cluster provides a feature for the device to tag an endpoint with zero or more read only
+labels. */
+cluster FixedLabel = 64 {
+  revision 1; // NOTE: Default/not specifically set
+
+  shared struct LabelStruct {
+    char_string<16> label = 0;
+    char_string<16> value = 1;
+  }
+
+  readonly attribute LabelStruct labelList[] = 0;
+  readonly attribute command_id generatedCommandList[] = 65528;
+  readonly attribute command_id acceptedCommandList[] = 65529;
+  readonly attribute attrib_id attributeList[] = 65531;
+  readonly attribute bitmap32 featureMap = 65532;
+  readonly attribute int16u clusterRevision = 65533;
+}
+
 /** Attributes and commands for configuring the measurement of temperature, and reporting temperature measurements. */
 cluster TemperatureMeasurement = 1026 {
   revision 4;
@@ -2160,7 +2178,7 @@ endpoint 2 {
   }
 }
 endpoint 3 {
-  device type ma_onofflight = 256, version 3;
+  device type ma_onoffpluginunit = 266, version 4;
 
 
   server cluster Identify {
@@ -2200,6 +2218,12 @@ endpoint 3 {
     callback attribute featureMap;
     callback attribute clusterRevision;
   }
+
+  server cluster FixedLabel {
+    callback attribute labelList;
+    callback attribute featureMap;
+    callback attribute clusterRevision;
+  }
 }
 endpoint 4 {
   device type ma_genericswitch = 15, version 3;
@@ -2232,5 +2256,11 @@ endpoint 4 {
     callback attribute attributeList;
     ram      attribute featureMap default = 0x1E;
     ram      attribute clusterRevision default = 2;
+  }
+
+  server cluster FixedLabel {
+    callback attribute labelList;
+    callback attribute featureMap;
+    callback attribute clusterRevision;
   }
 }

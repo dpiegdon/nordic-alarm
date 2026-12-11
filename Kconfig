@@ -132,7 +132,7 @@ config NTW_DISPLAY_SLEEP_S
 	default 30
 	depends on NTW_DISPLAY
 	help
-	  Only applies while "display sleep" is switched on for the device
+	  Does not apply while "display always on" is switched on for the device
 	  (an On/Off endpoint, off by default). Motion, a tap or a button
 	  press switch the display back on.
 
@@ -161,11 +161,11 @@ config CHIP_DEVICE_PRODUCT_NAME
 	default "NTW v1 sensor" if BOARD_NTW_NRF52840_SENSOR
 	default "NTW v1"
 
-# Test vendor ID 0xFFF1; product IDs 0x8000..0x801F are reserved for
-# development use.
+# Test vendor ID 0xFFF1 with product ID 0x8000, for both variants: that is
+# the combination for which Home Assistant evaluates the endpoint labels
+# (src/labels.cpp).
 config CHIP_DEVICE_PRODUCT_ID
-	default 32786 if BOARD_NTW_NRF52840_SENSOR
-	default 32785
+	default 32768
 
 # Mains powered: act as a Thread router so the board extends the mesh.
 if OPENTHREAD

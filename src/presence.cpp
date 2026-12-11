@@ -37,7 +37,7 @@ constexpr int64_t kNever = INT64_MIN / 2;
 k_spinlock sLock;
 int64_t sMotionAt = kNever;
 int64_t sActivityAt = kNever;
-atomic_t sDisplaySleep;
+atomic_t sDisplayAlwaysOn;
 bool sOccupied;
 
 OccupancySensing::Instance sOccupancy{ BitMask<OccupancySensing::Feature>(OccupancySensing::Feature::kOther) };
@@ -119,7 +119,7 @@ void PostServerInit()
 		/* Nothing to report from: do not offer the endpoints at all. */
 		emberAfEndpointEnableDisable(Ntw::kEndpointMotion, false);
 		emberAfEndpointEnableDisable(Ntw::kEndpointTap, false);
-		emberAfEndpointEnableDisable(Ntw::kEndpointDisplaySleep, false);
+		emberAfEndpointEnableDisable(Ntw::kEndpointDisplayOn, false);
 		return;
 	}
 
@@ -129,9 +129,9 @@ void PostServerInit()
 
 	bool enabled = false;
 
-	if (OnOff::Attributes::OnOff::Get(Ntw::kEndpointDisplaySleep, &enabled) ==
+	if (OnOff::Attributes::OnOff::Get(Ntw::kEndpointDisplayOn, &enabled) ==
 	    Protocols::InteractionModel::Status::Success) {
-		SetDisplaySleep(enabled);
+		SetDisplayAlwaysOn(enabled);
 	}
 }
 
@@ -155,19 +155,19 @@ void NoteButtonActivity()
 	Ntw::Motion::NoteButtonActivity();
 }
 
-void SetDisplaySleep(bool enabled)
+void SetDisplayAlwaysOn(bool enabled)
 {
-	if (enabled) {
+	if (!enabled) {
 		/* Count the idle time from now, not from the last activity. */
 		Touch(sActivityAt);
 	}
-	atomic_set(&sDisplaySleep, enabled ? 1 : 0);
+	atomic_set(&sDisplayAlwaysOn, enabled ? 1 : 0);
 }
 
 bool DisplayShouldSleep()
 {
 #ifdef CONFIG_NTW_DISPLAY
-	return Ntw::Motion::IsAvailable() && atomic_get(&sDisplaySleep) != 0 &&
+	return Ntw::Motion::IsAvailable() && atomic_get(&sDisplayAlwaysOn) == 0 &&
 	       Since(sActivityAt) >= CONFIG_NTW_DISPLAY_SLEEP_S * 1000;
 #else
 	return false;

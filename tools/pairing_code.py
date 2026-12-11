@@ -26,7 +26,7 @@ import sys
 
 DOMAIN = b"matter-ntw identity v1\0"
 VENDOR_ID = 0xFFF1
-PRODUCT_IDS = {"full": 0x8011, "sensor": 0x8012}
+PRODUCT_IDS = {"full": 0x8000, "sensor": 0x8000}
 DISCOVERY_BLE = 1 << 1
 PASSCODE_MAX = 99999998
 

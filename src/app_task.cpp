@@ -15,6 +15,7 @@
 #include "clock.h"
 #include "hw.h"
 #include "identity.h"
+#include "labels.h"
 #include "leds.h"
 #ifdef CONFIG_NTW_MOTION
 #include "presence.h"
@@ -379,7 +380,10 @@ CHIP_ERROR Init()
 	}
 #endif
 
+	static Ntw::LabelProvider sLabelProvider;
 	Nrf::Matter::InitData initData;
+
+	initData.mDeviceInfoProvider = &sLabelProvider;
 	initData.mPreServerInitClbk = PreServerInit;
 	initData.mPostServerInitClbk = PostServerInit;
 	ReturnErrorOnFailure(Nrf::Matter::PrepareServer(initData));

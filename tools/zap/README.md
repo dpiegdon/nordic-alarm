@@ -11,9 +11,10 @@ with `west zap-gui`; change the script or its fragments and regenerate.
 | `src/zap_<variant>/ntw.matter`, `src/zap_<variant>/zap-generated/` | output of `west zap-generate`, checked in like in Nordic's samples |
 
 Endpoint layout (contiguous IDs): 0 root, 1 temperature, 2 humidity,
-3.. one On/Off Light per LED, then one Generic Switch per button; with
+3.. one On/Off Plug-in Unit per LED (a plain switch, so that controllers do
+not treat the signal LEDs as room lighting), then one Generic Switch per button; with
 `"motion": True` followed by an Occupancy Sensor, a Generic Switch for taps
-and an On/Off Plug-in Unit for the "display sleep" setting.
+and an On/Off Plug-in Unit for the "display always on" setting.
 
 ## Regenerate
 

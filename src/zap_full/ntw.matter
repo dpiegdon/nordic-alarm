@@ -1775,6 +1775,24 @@ cluster GroupKeyManagement = 63 {
   fabric command access(invoke: administer) KeySetReadAllIndices(): KeySetReadAllIndicesResponse = 4;
 }
 
+/** The Fixed Label Cluster provides a feature for the device to tag an endpoint with zero or more read only
+labels. */
+cluster FixedLabel = 64 {
+  revision 1; // NOTE: Default/not specifically set
+
+  shared struct LabelStruct {
+    char_string<16> label = 0;
+    char_string<16> value = 1;
+  }
+
+  readonly attribute LabelStruct labelList[] = 0;
+  readonly attribute command_id generatedCommandList[] = 65528;
+  readonly attribute command_id acceptedCommandList[] = 65529;
+  readonly attribute attrib_id attributeList[] = 65531;
+  readonly attribute bitmap32 featureMap = 65532;
+  readonly attribute int16u clusterRevision = 65533;
+}
+
 /** Attributes and commands for configuring the measurement of temperature, and reporting temperature measurements. */
 cluster TemperatureMeasurement = 1026 {
   revision 4;
@@ -2223,7 +2241,7 @@ endpoint 2 {
   }
 }
 endpoint 3 {
-  device type ma_onofflight = 256, version 3;
+  device type ma_onoffpluginunit = 266, version 4;
 
 
   server cluster Identify {
@@ -2260,12 +2278,18 @@ endpoint 3 {
     callback attribute generatedCommandList;
     callback attribute acceptedCommandList;
     callback attribute attributeList;
+    callback attribute featureMap;
+    callback attribute clusterRevision;
+  }
+
+  server cluster FixedLabel {
+    callback attribute labelList;
     callback attribute featureMap;
     callback attribute clusterRevision;
   }
 }
 endpoint 4 {
-  device type ma_onofflight = 256, version 3;
+  device type ma_onoffpluginunit = 266, version 4;
 
 
   server cluster Identify {
@@ -2302,12 +2326,18 @@ endpoint 4 {
     callback attribute generatedCommandList;
     callback attribute acceptedCommandList;
     callback attribute attributeList;
+    callback attribute featureMap;
+    callback attribute clusterRevision;
+  }
+
+  server cluster FixedLabel {
+    callback attribute labelList;
     callback attribute featureMap;
     callback attribute clusterRevision;
   }
 }
 endpoint 5 {
-  device type ma_onofflight = 256, version 3;
+  device type ma_onoffpluginunit = 266, version 4;
 
 
   server cluster Identify {
@@ -2344,12 +2374,18 @@ endpoint 5 {
     callback attribute generatedCommandList;
     callback attribute acceptedCommandList;
     callback attribute attributeList;
+    callback attribute featureMap;
+    callback attribute clusterRevision;
+  }
+
+  server cluster FixedLabel {
+    callback attribute labelList;
     callback attribute featureMap;
     callback attribute clusterRevision;
   }
 }
 endpoint 6 {
-  device type ma_onofflight = 256, version 3;
+  device type ma_onoffpluginunit = 266, version 4;
 
 
   server cluster Identify {
@@ -2386,12 +2422,18 @@ endpoint 6 {
     callback attribute generatedCommandList;
     callback attribute acceptedCommandList;
     callback attribute attributeList;
+    callback attribute featureMap;
+    callback attribute clusterRevision;
+  }
+
+  server cluster FixedLabel {
+    callback attribute labelList;
     callback attribute featureMap;
     callback attribute clusterRevision;
   }
 }
 endpoint 7 {
-  device type ma_onofflight = 256, version 3;
+  device type ma_onoffpluginunit = 266, version 4;
 
 
   server cluster Identify {
@@ -2428,12 +2470,18 @@ endpoint 7 {
     callback attribute generatedCommandList;
     callback attribute acceptedCommandList;
     callback attribute attributeList;
+    callback attribute featureMap;
+    callback attribute clusterRevision;
+  }
+
+  server cluster FixedLabel {
+    callback attribute labelList;
     callback attribute featureMap;
     callback attribute clusterRevision;
   }
 }
 endpoint 8 {
-  device type ma_onofflight = 256, version 3;
+  device type ma_onoffpluginunit = 266, version 4;
 
 
   server cluster Identify {
@@ -2470,6 +2518,12 @@ endpoint 8 {
     callback attribute generatedCommandList;
     callback attribute acceptedCommandList;
     callback attribute attributeList;
+    callback attribute featureMap;
+    callback attribute clusterRevision;
+  }
+
+  server cluster FixedLabel {
+    callback attribute labelList;
     callback attribute featureMap;
     callback attribute clusterRevision;
   }
@@ -2506,6 +2560,12 @@ endpoint 9 {
     ram      attribute featureMap default = 0x1E;
     ram      attribute clusterRevision default = 2;
   }
+
+  server cluster FixedLabel {
+    callback attribute labelList;
+    callback attribute featureMap;
+    callback attribute clusterRevision;
+  }
 }
 endpoint 10 {
   device type ma_genericswitch = 15, version 3;
@@ -2538,6 +2598,12 @@ endpoint 10 {
     callback attribute attributeList;
     ram      attribute featureMap default = 0x1E;
     ram      attribute clusterRevision default = 2;
+  }
+
+  server cluster FixedLabel {
+    callback attribute labelList;
+    callback attribute featureMap;
+    callback attribute clusterRevision;
   }
 }
 endpoint 11 {
@@ -2572,6 +2638,12 @@ endpoint 11 {
     ram      attribute featureMap default = 0x1E;
     ram      attribute clusterRevision default = 2;
   }
+
+  server cluster FixedLabel {
+    callback attribute labelList;
+    callback attribute featureMap;
+    callback attribute clusterRevision;
+  }
 }
 endpoint 12 {
   device type ma_genericswitch = 15, version 3;
@@ -2604,6 +2676,12 @@ endpoint 12 {
     callback attribute attributeList;
     ram      attribute featureMap default = 0x1E;
     ram      attribute clusterRevision default = 2;
+  }
+
+  server cluster FixedLabel {
+    callback attribute labelList;
+    callback attribute featureMap;
+    callback attribute clusterRevision;
   }
 }
 endpoint 13 {
@@ -2638,6 +2716,12 @@ endpoint 13 {
     ram      attribute featureMap default = 0x1E;
     ram      attribute clusterRevision default = 2;
   }
+
+  server cluster FixedLabel {
+    callback attribute labelList;
+    callback attribute featureMap;
+    callback attribute clusterRevision;
+  }
 }
 endpoint 14 {
   device type ma_genericswitch = 15, version 3;
@@ -2671,6 +2755,12 @@ endpoint 14 {
     ram      attribute featureMap default = 0x1E;
     ram      attribute clusterRevision default = 2;
   }
+
+  server cluster FixedLabel {
+    callback attribute labelList;
+    callback attribute featureMap;
+    callback attribute clusterRevision;
+  }
 }
 endpoint 15 {
   device type ma_occupancysensor = 263, version 4;
@@ -2684,6 +2774,12 @@ endpoint 15 {
     callback attribute generatedCommandList;
     callback attribute acceptedCommandList;
     callback attribute attributeList;
+    callback attribute featureMap;
+    callback attribute clusterRevision;
+  }
+
+  server cluster FixedLabel {
+    callback attribute labelList;
     callback attribute featureMap;
     callback attribute clusterRevision;
   }
@@ -2725,13 +2821,19 @@ endpoint 16 {
     ram      attribute featureMap default = 0x02;
     ram      attribute clusterRevision default = 2;
   }
+
+  server cluster FixedLabel {
+    callback attribute labelList;
+    callback attribute featureMap;
+    callback attribute clusterRevision;
+  }
 }
 endpoint 17 {
   device type ma_onoffpluginunit = 266, version 4;
 
 
   server cluster OnOff {
-    persist  attribute onOff default = 0x01;
+    persist  attribute onOff default = 0x00;
     callback attribute generatedCommandList;
     callback attribute acceptedCommandList;
     callback attribute attributeList;
@@ -2751,6 +2853,12 @@ endpoint 17 {
     callback attribute generatedCommandList;
     callback attribute acceptedCommandList;
     callback attribute attributeList;
+    callback attribute featureMap;
+    callback attribute clusterRevision;
+  }
+
+  server cluster FixedLabel {
+    callback attribute labelList;
     callback attribute featureMap;
     callback attribute clusterRevision;
   }

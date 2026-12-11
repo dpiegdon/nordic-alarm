@@ -31,8 +31,8 @@ void MatterPostAttributeChangeCallback(const app::ConcreteAttributePath &path, u
 	}
 #ifdef CONFIG_NTW_MOTION
 	if (path.mClusterId == OnOff::Id && path.mAttributeId == OnOff::Attributes::OnOff::Id &&
-	    path.mEndpointId == Ntw::kEndpointDisplaySleep && size >= 1) {
-		Ntw::Presence::SetDisplaySleep(*value != 0);
+	    path.mEndpointId == Ntw::kEndpointDisplayOn && size >= 1) {
+		Ntw::Presence::SetDisplayAlwaysOn(*value != 0);
 	}
 #endif
 }

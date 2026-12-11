@@ -8,10 +8,10 @@ Schematics and layout are in `hardware/`.
 In Home Assistant the board shows up as one device with
 
  * a temperature and a humidity sensor,
- * one switchable light per LED (status LEDs),
+ * one switch per LED ("Signal LED 1..6", status LEDs),
  * one event entity per button (triggers for automations),
  * with the MPU9250 motion sensor fitted: a motion sensor, a tap sensor
-   (tap on the case) and a switch "display sleep".
+   (tap on the case) and a switch "display always on".
 
 The display shows the time (large), temperature and humidity (small), the
 device name and the network state. While the device is unpaired it shows the
@@ -166,7 +166,7 @@ Using it in Home Assistant
 | 9..14 | 4 | buttons 1..6 (sensor variant: the one button) |
 | 15 | – | motion (occupancy sensor) |
 | 16 | – | taps (event entity) |
-| 17 | – | setting: display sleep (switch) |
+| 17 | – | setting: display always on (switch) |
 
 Buttons and their LEDs are numbered. The names printed on the PCB are not
 used towards Home Assistant:
@@ -177,8 +177,11 @@ used towards Home Assistant:
 | 2 | UP   | | 5 | OK (also the system button) |
 | 3 | DOWN | | 6 | CANCEL |
 
-Home Assistant lists the entities in this order but does not take names
-from the device.
+Each endpoint carries a label that Home Assistant puts behind the entity
+name: "Switch (Signal LED 1)" .. "(Signal LED 6)", "Button (1)" .. "Button (6)",
+"Button (Tap)", "Occupancy (Motion)", "Switch (Display always on)". Home
+Assistant only does this for the test vendor ID with product ID 0x8000,
+which is why both variants use that product ID.
 
 Each button is an *event* entity with the event types `multi_press_1`
 (single press), `multi_press_2`, `multi_press_3`, `long_press` and
@@ -186,7 +189,7 @@ Each button is an *event* entity with the event types `multi_press_1`
 `event.ntw_button_3`, with condition `attributes.event_type == multi_press_1`.
 A single press is reported once the double-press window (350 ms) has passed.
 
-The LEDs are plain on/off lights and stay off after a power cycle until
+The LEDs are plain on/off switches and stay off after a power cycle until
 switched again. The OK LED is also used for pairing/reset indication, which
 takes priority while active. Buttons do not drive their LEDs locally. That
 is left to automations.
@@ -203,11 +206,12 @@ chip do not show them.
    at most one every 0.5 s. There is no double tap. A tap also counts as
    motion. Jolts from pressing a button are not taps, and neither is
    picking the board up.
- * **Display sleep** (switch, on by default, remembered across restarts):
-   the display goes dark 30 s after the last tap or key press and comes
-   back with the next one. This also protects the OLED from burn-in.
-   Switch it off to keep the display on permanently. The pairing screen
-   sleeps as well: tap the board or press a key to see the code.
+ * **Display always on** (switch, off by default, remembered across
+   restarts): while off, the display goes dark 30 s after the last tap or
+   key press and comes back with the next one, which also protects the
+   OLED from burn-in. Switch it on to keep the display lit permanently.
+   The pairing screen sleeps as well: tap the board or press a key to see
+   the code.
 
 Thresholds and times are build options (`CONFIG_NTW_MOTION_THRESHOLD_MG`,
 `CONFIG_NTW_MOTION_HOLD_S`, `CONFIG_NTW_TAP_THRESHOLD_MG`,
