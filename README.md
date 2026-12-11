@@ -204,8 +204,8 @@ chip do not show them.
  * **Display sleep** (switch, on by default, remembered across restarts):
    the display goes dark 30 s after the last tap or key press and comes
    back with the next one. This also protects the OLED from burn-in.
-   Switch it off to keep the clock on permanently. The pairing screen
-   never sleeps.
+   Switch it off to keep the display on permanently. The pairing screen
+   sleeps as well: tap the board or press a key to see the code.
 
 Thresholds and times are build options (`CONFIG_NTW_MOTION_THRESHOLD_MG`,
 `CONFIG_NTW_MOTION_HOLD_S`, `CONFIG_NTW_TAP_THRESHOLD_MG`,

@@ -262,8 +262,8 @@ void UpdateResetStage()
 void UpdateDisplay(const Snapshot &snapshot)
 {
 #ifdef CONFIG_NTW_MOTION
-	/* Only the clock may go dark, never pairing or reset screens. */
-	if (snapshot.paired && sResetStage == ResetStage::None && Ntw::Presence::DisplayShouldSleep()) {
+	/* Clock and pairing screen go dark, the reset screens never. */
+	if (sResetStage == ResetStage::None && Ntw::Presence::DisplayShouldSleep()) {
 		Ntw::Display::SetPower(false);
 		return;
 	}
