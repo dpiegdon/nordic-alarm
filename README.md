@@ -28,11 +28,9 @@ Two build variants:
 Status
 ------
 
-Running on four boards. Checked on hardware: start-up, display, pairing over
-Bluetooth, joining a Thread network, commissioning into Home Assistant,
-switching LEDs from Home Assistant, the Si7020, motion and tap detection,
-display sleep. One board serves as the border router's Thread radio (see
-below). Still open: see "Not yet verified on hardware".
+Running on four boards: three as sensors in Home Assistant, one as the
+border router's Thread radio (see below). What is still unchecked is listed
+under "Not yet verified on hardware".
 
 The Matter server must accept development certificates, or commissioning
 fails at the attestation step (matterjs-server: its test-net DCL option).
@@ -280,17 +278,14 @@ repository (branch `alarm`).
 Not yet verified on hardware
 ----------------------------
 
- * Button events, the motion/tap/display-sleep entities and the firmware
-   version as seen in Home Assistant; the clock (needs time sync).
- * The motion sensor's entities in Home Assistant and the display sleep
-   (detection itself was tuned and checked on one board).
- * LED polarity (taken as active high) and the mapping of five of the six
-   buttons (button 1 is confirmed), from the netlist.
- * Whether the QR code scans from the real panel.
- * The power-on factory reset.
+Checked with firmware 0.3.0: pairing by QR code, all buttons and LEDs and
+their numbering, entity names, motion, tap, display sleep, time, signal
+strength and the power-on factory reset. Still open:
+
  * The temperature offset. Without one the sensor read about 3.7 degC above
    a room thermometer some metres away.
  * RAM/stack head-room under load. The build uses 69 % of RAM statically.
+ * The sensor variant: it builds, but has never run on a board.
 
 
 Thread radio for a border router (optional)
