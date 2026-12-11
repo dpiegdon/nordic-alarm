@@ -1,0 +1,56 @@
+/*
+ * Board description shared by the application modules: which LEDs and
+ * buttons exist (taken from the devicetree of the selected board variant)
+ * and which Matter endpoint each of them is.
+ *
+ * Endpoint layout (must match the .zap file of the variant):
+ *   0                root node
+ *   1                temperature sensor
+ *   2                humidity sensor
+ *   3 ...            one On/Off Light per LED, in devicetree order
+ *   3 + LEDs ...     one Generic Switch per button, in devicetree order
+ */
+
+#pragma once
+
+#include <zephyr/devicetree.h>
+
+#include <cstddef>
+#include <cstdint>
+
+#define NTW_LEDS_NODE DT_PATH(leds)
+#define NTW_BUTTONS_NODE DT_PATH(buttons)
+
+namespace Ntw
+{
+
+constexpr size_t kLedCount = DT_CHILD_NUM_STATUS_OKAY(NTW_LEDS_NODE);
+constexpr size_t kButtonCount = DT_CHILD_NUM_STATUS_OKAY(NTW_BUTTONS_NODE);
+
+/* The OK button and its LED double as the device's own controls:
+ * long hold = pairing / factory reset, LED = status when there is no display. */
+constexpr size_t kSystemLed = DT_NODE_CHILD_IDX(DT_ALIAS(sys_led));
+constexpr size_t kSystemButton = DT_NODE_CHILD_IDX(DT_ALIAS(sys_button));
+
+constexpr uint16_t kEndpointTemperature = 1;
+constexpr uint16_t kEndpointHumidity = 2;
+constexpr uint16_t kEndpointFirstLed = 3;
+constexpr uint16_t kEndpointFirstButton = kEndpointFirstLed + kLedCount;
+constexpr uint16_t kEndpointCount = kEndpointFirstButton + kButtonCount;
+
+constexpr uint16_t LedEndpoint(size_t led)
+{
+	return static_cast<uint16_t>(kEndpointFirstLed + led);
+}
+
+constexpr uint16_t ButtonEndpoint(size_t button)
+{
+	return static_cast<uint16_t>(kEndpointFirstButton + button);
+}
+
+constexpr bool IsLedEndpoint(uint16_t endpoint)
+{
+	return endpoint >= kEndpointFirstLed && endpoint < kEndpointFirstButton;
+}
+
+} /* namespace Ntw */

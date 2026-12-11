@@ -1,0 +1,38 @@
+/*
+ * NTW v1, sensor-only population: Si7020 plus the OK button with its LED
+ * (SW5). No display, no other buttons.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/dts-v1/;
+#include "ntw_common.dtsi"
+
+/delete-node/ &oled;
+/delete-node/ &led_up;
+/delete-node/ &led_down;
+/delete-node/ &led_left;
+/delete-node/ &led_right;
+/delete-node/ &led_cancel;
+/delete-node/ &button_up;
+/delete-node/ &button_down;
+/delete-node/ &button_left;
+/delete-node/ &button_right;
+/delete-node/ &button_cancel;
+
+/ {
+	model = "NTW v1 (sensor only)";
+	compatible = "dpiegdon,ntw-sensor", "dpiegdon,ntw";
+
+	chosen {
+		/delete-property/ zephyr,display;
+	};
+
+	aliases {
+		led0 = &led_ok;
+		sw0 = &button_ok;
+		sys-led = &led_ok;
+		sys-button = &button_ok;
+		watchdog0 = &wdt0;
+	};
+};

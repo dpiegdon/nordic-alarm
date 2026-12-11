@@ -1,0 +1,126 @@
+#
+# NTW v1 Matter-over-Thread firmware
+#
+
+mainmenu "NTW Matter firmware"
+
+menu "NTW application"
+
+DT_CHOSEN_NTW_DISPLAY := zephyr,display
+
+config NTW_DISPLAY
+	bool "OLED user interface (clock, climate, pairing code)"
+	default y
+	depends on $(dt_chosen_enabled,$(DT_CHOSEN_NTW_DISPLAY))
+	select DISPLAY
+	help
+	  Show time, temperature and humidity on the SSD1306 display. Selected
+	  automatically for board variants that have a display.
+
+if NTW_DISPLAY
+
+config NTW_DISPLAY_CONTRAST
+	int "Display contrast (brightness)"
+	range 0 255
+	default 96
+	help
+	  OLED segment current. Lower values dim the display and slow down
+	  burn-in of a clock that is on around the clock.
+
+config NTW_DISPLAY_SHOW_NAME
+	bool "Show the device name on the clock screen"
+	default y
+	help
+	  Show the Matter node label (Basic Information cluster, NodeLabel
+	  attribute) in small letters above the time. Nothing is shown while
+	  the label is empty.
+
+endif # NTW_DISPLAY
+
+config NTW_SENSOR_INTERVAL_S
+	int "Seconds between temperature/humidity measurements"
+	range 1 3600
+	default 10
+
+config NTW_TEMPERATURE_OFFSET_CENTI
+	int "Temperature correction in 0.01 degC"
+	range -2000 2000
+	default 0
+	help
+	  Added to every temperature reading. The sensor sits on the same PCB
+	  as the linear regulator, so it reads a little warm; measure the
+	  difference to a reference thermometer and put the (negative) value
+	  here.
+
+config NTW_HUMIDITY_OFFSET_CENTI
+	int "Relative humidity correction in 0.01 %RH"
+	range -2000 2000
+	default 0
+
+config NTW_BUTTON_LONG_PRESS_MS
+	int "Hold time that turns a button press into a long press"
+	range 300 5000
+	default 800
+
+config NTW_BUTTON_MULTI_PRESS_WINDOW_MS
+	int "Time after a release in which another press counts as multi-press"
+	range 100 2000
+	default 350
+	help
+	  A single click is reported to the controller only after this time,
+	  because the firmware has to wait for a possible second click.
+
+config NTW_FACTORY_RESET_S
+	int "Seconds the OK button must be held at power-up to erase the pairing"
+	range 5 60
+	default 5
+	help
+	  The button has to be down when the board is powered up and stay
+	  down for this long. It cannot trigger a reset later on.
+
+config NTW_TZ_FALLBACK_OFFSET_MIN
+	int "Fallback UTC offset in minutes"
+	range -720 840
+	default 60
+	help
+	  Used only while the Matter controller has not written a time zone
+	  into the device (Time Synchronization cluster).
+
+config NTW_TZ_FALLBACK_EU_DST
+	bool "Apply EU daylight saving time to the fallback time zone"
+	default y
+
+endmenu
+
+# The data model depends on what is populated on the board.
+config NCS_SAMPLE_MATTER_ZAP_FILE_PATH
+	default "${APPLICATION_CONFIG_DIR}/src/zap_sensor/ntw.zap" if BOARD_NTW_NRF52840_SENSOR
+	default "${APPLICATION_CONFIG_DIR}/src/zap_full/ntw.zap"
+
+config CHIP_DEVICE_PRODUCT_NAME
+	default "NTW v1 sensor" if BOARD_NTW_NRF52840_SENSOR
+	default "NTW v1"
+
+# Test vendor ID 0xFFF1; product IDs 0x8000..0x801F are reserved for
+# development use.
+config CHIP_DEVICE_PRODUCT_ID
+	default 32786 if BOARD_NTW_NRF52840_SENSOR
+	default 32785
+
+# Mains powered: act as a Thread router so the board extends the mesh.
+if OPENTHREAD
+
+choice OPENTHREAD_NORDIC_LIBRARY_CONFIGURATION
+	default OPENTHREAD_NORDIC_LIBRARY_FTD
+endchoice
+
+choice OPENTHREAD_DEVICE_TYPE
+	default OPENTHREAD_FTD
+endchoice
+
+endif # OPENTHREAD
+
+source "$(ZEPHYR_CONNECTEDHOMEIP_MODULE_DIR)/config/nrfconnect/chip-module/Kconfig.features"
+source "$(ZEPHYR_CONNECTEDHOMEIP_MODULE_DIR)/config/nrfconnect/chip-module/Kconfig.defaults"
+source "$(ZEPHYR_NRF_MODULE_DIR)/samples/matter/common/src/Kconfig"
+source "Kconfig.zephyr"

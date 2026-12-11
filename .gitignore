@@ -11,3 +11,7 @@ _build
 hardware/*.bak
 hardware/*-bak
 
+
+# host tests
+__pycache__/
+tests/host/buttons/test_buttons

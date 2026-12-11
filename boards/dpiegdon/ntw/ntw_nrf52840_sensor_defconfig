@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: Apache-2.0
+
+CONFIG_ARM_MPU=y
+CONFIG_GPIO=y
+
+# Link against the image partition of the devicetree, so that an oversized
+# image fails at build time instead of overwriting the settings area.
+CONFIG_USE_DT_CODE_PARTITION=y
+
+# Log / shell console on the UART header (J3), 115200 8N1
+CONFIG_SERIAL=y
+CONFIG_CONSOLE=y
+CONFIG_UART_CONSOLE=y

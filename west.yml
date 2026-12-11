@@ -1,0 +1,19 @@
+# West manifest: pins the nRF Connect SDK version this firmware is built against.
+#
+#   mkdir smart && cd smart
+#   git clone <this repo> matter-ntw
+#   west init -l matter-ntw
+#   west update --narrow -o=--depth=1
+manifest:
+  version: "0.13"
+  remotes:
+    - name: ncs
+      url-base: https://github.com/nrfconnect
+  projects:
+    - name: nrf
+      repo-path: sdk-nrf
+      remote: ncs
+      revision: v3.4.3
+      import: true
+  self:
+    path: matter-ntw

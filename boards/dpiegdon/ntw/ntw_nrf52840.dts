@@ -1,0 +1,31 @@
+/*
+ * NTW v1, fully populated: OLED, Si7020, six illuminated buttons.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/dts-v1/;
+#include "ntw_common.dtsi"
+
+/ {
+	model = "NTW v1";
+	compatible = "dpiegdon,ntw";
+
+	aliases {
+		led0 = &led_up;
+		led1 = &led_down;
+		led2 = &led_left;
+		led3 = &led_right;
+		led4 = &led_ok;
+		led5 = &led_cancel;
+		sw0 = &button_up;
+		sw1 = &button_down;
+		sw2 = &button_left;
+		sw3 = &button_right;
+		sw4 = &button_ok;
+		sw5 = &button_cancel;
+		sys-led = &led_ok;
+		sys-button = &button_ok;
+		watchdog0 = &wdt0;
+	};
+};

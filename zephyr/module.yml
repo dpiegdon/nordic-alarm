@@ -1,0 +1,5 @@
+# Makes this repository a Zephyr module, so that the board definition in
+# boards/ is found by every image of a sysbuild build.
+build:
+  settings:
+    board_root: .

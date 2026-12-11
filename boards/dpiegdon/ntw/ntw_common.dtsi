@@ -1,0 +1,228 @@
+/*
+ * NTW v1: E73-2G4M08S1C (nRF52840) module with an SSD1306 OLED,
+ * an Si7020 humidity/temperature sensor and six illuminated push buttons.
+ * Pin assignment follows hardware/hardware.kicad_sch.
+ *
+ * Everything the PCB can carry is described here; the board variants
+ * (ntw_nrf52840*.dts) remove what is not populated.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+#include <nordic/nrf52840_qiaa.dtsi>
+#include "ntw-pinctrl.dtsi"
+#include <zephyr/dt-bindings/input/input-event-codes.h>
+
+/ {
+	chosen {
+		zephyr,console = &uart0;
+		zephyr,shell-uart = &uart0;
+		zephyr,uart-mcumgr = &uart0;
+		zephyr,sram = &sram0;
+		zephyr,flash = &flash0;
+		zephyr,code-partition = &slot0_partition;
+		zephyr,ieee802154 = &ieee802154;
+		zephyr,display = &oled;
+	};
+
+	/*
+	 * LED inside each MCML4 button: GPIO -> series resistor -> anode,
+	 * cathode to GND, i.e. active high.
+	 * Node order (up, down, left, right, ok, cancel) is the order of the
+	 * Matter endpoints; keep leds and buttons in sync.
+	 */
+	leds: leds {
+		compatible = "gpio-leds";
+
+		led_up: led_up {
+			gpios = <&gpio0 31 GPIO_ACTIVE_HIGH>;
+			label = "Up (SW1, white)";
+		};
+
+		led_down: led_down {
+			gpios = <&gpio0 26 GPIO_ACTIVE_HIGH>;
+			label = "Down (SW4, white)";
+		};
+
+		led_left: led_left {
+			gpios = <&gpio0 2 GPIO_ACTIVE_HIGH>;
+			label = "Left (SW3, white)";
+		};
+
+		led_right: led_right {
+			gpios = <&gpio0 8 GPIO_ACTIVE_HIGH>;
+			label = "Right (SW2, white)";
+		};
+
+		led_ok: led_ok {
+			gpios = <&gpio0 15 GPIO_ACTIVE_HIGH>;
+			label = "OK (SW5, red)";
+		};
+
+		led_cancel: led_cancel {
+			gpios = <&gpio0 20 GPIO_ACTIVE_HIGH>;
+			label = "Cancel (SW6, blue)";
+		};
+	};
+
+	/* Switch to GND, 10 nF across it, no external pull-up. */
+	buttons: buttons {
+		compatible = "gpio-keys";
+
+		button_up: button_up {
+			gpios = <&gpio0 30 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+			label = "Up (SW1)";
+			zephyr,code = <INPUT_KEY_UP>;
+		};
+
+		button_down: button_down {
+			gpios = <&gpio0 6 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+			label = "Down (SW4)";
+			zephyr,code = <INPUT_KEY_DOWN>;
+		};
+
+		button_left: button_left {
+			gpios = <&gpio0 29 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+			label = "Left (SW3)";
+			zephyr,code = <INPUT_KEY_LEFT>;
+		};
+
+		button_right: button_right {
+			gpios = <&gpio0 4 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+			label = "Right (SW2)";
+			zephyr,code = <INPUT_KEY_RIGHT>;
+		};
+
+		button_ok: button_ok {
+			gpios = <&gpio0 17 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+			label = "OK (SW5)";
+			zephyr,code = <INPUT_KEY_ENTER>;
+		};
+
+		button_cancel: button_cancel {
+			gpios = <&gpio0 22 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+			label = "Cancel (SW6)";
+			zephyr,code = <INPUT_KEY_ESC>;
+		};
+	};
+
+	/*
+	 * Not used by the firmware (yet), listed for reference:
+	 *   IR receiver (J5 via Q1, inverted)  P0.24
+	 *   EXT1..EXT4 (J8)                    P1.02, P1.04, P1.06, P0.13
+	 *   MPU9250 (J7) CS / INT              P1.11 / P1.10  (bus: spi1, disabled)
+	 */
+
+};
+
+/*
+ * VDD and VDDH are both fed from the 3.3 V LDO (U1), so the chip runs in
+ * normal voltage mode and REG0/REGOUT0 are irrelevant. REG1 is left in LDO
+ * mode: the board is mains powered, so there is nothing to gain from DC/DC.
+ */
+
+&gpiote {
+	status = "okay";
+};
+
+&gpio0 {
+	status = "okay";
+};
+
+&gpio1 {
+	status = "okay";
+};
+
+&uicr {
+	/* P0.09/P0.10 carry the UART, P0.18 is wired to the reset line of J2. */
+	nfct-pins-as-gpios;
+	gpio-as-nreset;
+};
+
+&uart0 {
+	compatible = "nordic,nrf-uarte";
+	status = "okay";
+	current-speed = <115200>;
+	pinctrl-0 = <&uart0_default>;
+	pinctrl-1 = <&uart0_sleep>;
+	pinctrl-names = "default", "sleep";
+};
+
+&i2c0 {
+	compatible = "nordic,nrf-twim";
+	status = "okay";
+	clock-frequency = <I2C_BITRATE_FAST>;
+	pinctrl-0 = <&i2c0_default>;
+	pinctrl-1 = <&i2c0_sleep>;
+	pinctrl-names = "default", "sleep";
+	zephyr,concat-buf-size = <1032>;
+
+	/*
+	 * 0.96" 128x64 OLED module on J6. Same orientation as the legacy
+	 * firmware (no segment remap, normal COM scan). If the picture is
+	 * upside down, add both "segment-remap;" and "com-invdir;".
+	 */
+	oled: ssd1306@3c {
+		compatible = "solomon,ssd1306";
+		reg = <0x3c>;
+		width = <128>;
+		height = <64>;
+		segment-offset = <0>;
+		page-offset = <0>;
+		display-offset = <0>;
+		multiplex-ratio = <63>;
+		prechargep = <0x22>;
+	};
+
+	/* U2, Si7020-A20 */
+	si7020: si7020@40 {
+		compatible = "silabs,si7006";
+		reg = <0x40>;
+	};
+};
+
+&spi1 {
+	compatible = "nordic,nrf-spim";
+	/* status = "okay"; -- enable when an MPU9250 is fitted on J7 */
+	pinctrl-0 = <&spi1_default>;
+	pinctrl-1 = <&spi1_sleep>;
+	pinctrl-names = "default", "sleep";
+	cs-gpios = <&gpio1 11 GPIO_ACTIVE_LOW>;
+};
+
+&ieee802154 {
+	status = "okay";
+};
+
+zephyr_udc0: &usbd {
+	compatible = "nordic,nrf-usbd";
+	/* D+/D- are routed to J4 (VBUS via JP1); unused by the firmware. */
+	status = "disabled";
+};
+
+/*
+ * Flash layout. There is no external flash, hence no second image slot and
+ * no bootloader: the firmware is programmed over SWD (J2) and uses the whole
+ * internal flash except for the settings area at the end.
+ */
+&flash0 {
+	partitions {
+		compatible = "fixed-partitions";
+		#address-cells = <1>;
+		#size-cells = <1>;
+		ranges;
+
+		slot0_partition: partition@0 {
+			compatible = "zephyr,mapped-partition";
+			label = "image-0";
+			reg = <0x00000000 DT_SIZE_K(992)>;
+		};
+
+		/* Settings: Matter fabrics, Thread credentials, ... */
+		storage_partition: partition@f8000 {
+			compatible = "zephyr,mapped-partition";
+			label = "storage";
+			reg = <0x000f8000 DT_SIZE_K(32)>;
+		};
+	};
+};
