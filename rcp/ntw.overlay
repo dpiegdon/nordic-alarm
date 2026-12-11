@@ -1,0 +1,14 @@
+/* Thread radio co-processor: Spinel on the USB port (J4). */
+/ {
+	chosen {
+		zephyr,ot-uart = &cdc_acm_uart0;
+	};
+};
+
+&usbd {
+	status = "okay";
+
+	cdc_acm_uart0: cdc_acm_uart0 {
+		compatible = "zephyr,cdc-acm-uart";
+	};
+};

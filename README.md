@@ -276,3 +276,25 @@ Not yet verified on hardware
  * The temperature offset. Without one the sensor read about 3.7 degC above
    a room thermometer some metres away.
  * RAM/stack head-room under load. The build uses 69 % of RAM statically.
+
+
+Thread radio for a border router (optional)
+-------------------------------------------
+
+A board can also serve as the Thread radio (radio co-processor, RCP) of an
+OpenThread border router, connected with its USB port. This is Nordic's
+co-processor sample with the two files in `rcp/`:
+
+    west build -b ntw/nrf52840 --sysbuild -d build/rcp \
+        deps/nrf/samples/openthread/coprocessor -- \
+        -DBOARD_ROOT=$PWD \
+        -DEXTRA_CONF_FILE=$PWD/rcp/ntw.conf \
+        -DEXTRA_DTC_OVERLAY_FILE=$PWD/rcp/ntw.overlay
+
+Flash `build/rcp/coprocessor/zephyr/zephyr.hex` with J-Link (`loadfile`).
+The board then shows up as a USB serial device "NTW Thread Co-Processor"
+(`/dev/ttyACM*`); give that to the border router as
+`spinel+hdlc+uart:///dev/ttyACM0`. Display, LEDs and buttons are unused.
+
+Checked so far: it builds, starts and enumerates on USB. Not yet tried with
+a border router.
