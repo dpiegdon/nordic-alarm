@@ -219,6 +219,15 @@ Thresholds and times are build options (`CONFIG_NTW_MOTION_THRESHOLD_MG`,
 `CONFIG_NTW_MOTION_LED_FEEDBACK=y` builds a test firmware that shows what
 was recognised on the LEDs.
 
+### Signal strength
+
+The board measures every 30 s (`CONFIG_NTW_RSSI_INTERVAL_S`) how well it
+hears the Thread network: its parent's signal as an end device, the
+strongest neighbour's as a router. Matter has no attribute for this that
+controllers show, so the value is published as the RSSI of the Wi-Fi
+diagnostics cluster. In Home Assistant it is the diagnostic sensor "Signal
+strength", which is disabled by default.
+
 ### Firmware version
 
 The version is set in the file `VERSION` and reported to Home Assistant

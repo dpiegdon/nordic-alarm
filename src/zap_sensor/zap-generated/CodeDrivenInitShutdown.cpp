@@ -43,6 +43,9 @@ void MatterClusterServerInitCallback(EndpointId endpoint, ClusterId clusterId) {
   case app::Clusters::GeneralDiagnostics::Id:
     MatterGeneralDiagnosticsClusterInitCallback(endpoint);
     break;
+  case app::Clusters::WiFiNetworkDiagnostics::Id:
+    MatterWiFiNetworkDiagnosticsClusterInitCallback(endpoint);
+    break;
   case app::Clusters::AdministratorCommissioning::Id:
     MatterAdministratorCommissioningClusterInitCallback(endpoint);
     break;
@@ -78,6 +81,9 @@ void MatterClusterServerShutdownCallback(EndpointId endpoint,
     break;
   case app::Clusters::GeneralDiagnostics::Id:
     MatterGeneralDiagnosticsClusterShutdownCallback(endpoint);
+    break;
+  case app::Clusters::WiFiNetworkDiagnostics::Id:
+    MatterWiFiNetworkDiagnosticsClusterShutdownCallback(endpoint);
     break;
   case app::Clusters::AdministratorCommissioning::Id:
     MatterAdministratorCommissioningClusterShutdownCallback(endpoint);

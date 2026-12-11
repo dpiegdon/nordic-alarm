@@ -81,6 +81,9 @@ void emberAfClusterInitCallback(EndpointId endpoint, ClusterId clusterId) {
   case app::Clusters::TimeSynchronization::Id:
     emberAfTimeSynchronizationClusterInitCallback(endpoint);
     break;
+  case app::Clusters::WiFiNetworkDiagnostics::Id:
+    emberAfWiFiNetworkDiagnosticsClusterInitCallback(endpoint);
+    break;
   default:
     // Unrecognized cluster ID
     break;
@@ -174,6 +177,11 @@ emberAfThreadNetworkDiagnosticsClusterInitCallback(EndpointId endpoint) {
 }
 void __attribute__((weak))
 emberAfTimeSynchronizationClusterInitCallback(EndpointId endpoint) {
+  // To prevent warning
+  (void)endpoint;
+}
+void __attribute__((weak))
+emberAfWiFiNetworkDiagnosticsClusterInitCallback(EndpointId endpoint) {
   // To prevent warning
   (void)endpoint;
 }

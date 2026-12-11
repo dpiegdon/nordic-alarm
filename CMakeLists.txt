@@ -57,6 +57,7 @@ target_sources(app PRIVATE
   src/identity_derive.c
   src/labels.cpp
   src/leds.cpp
+  src/rssi.cpp
   src/sensor.cpp
   src/tz_fallback.c
   src/zcl_callbacks.cpp

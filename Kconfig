@@ -42,6 +42,11 @@ config NTW_SENSOR_INTERVAL_S
 	range 1 3600
 	default 10
 
+config NTW_RSSI_INTERVAL_S
+	int "Seconds between measurements of the Thread signal strength"
+	range 5 3600
+	default 30
+
 config NTW_TEMPERATURE_OFFSET_CENTI
 	int "Temperature correction in 0.01 degC"
 	range -2000 2000

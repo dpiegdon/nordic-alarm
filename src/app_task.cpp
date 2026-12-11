@@ -17,6 +17,7 @@
 #include "identity.h"
 #include "labels.h"
 #include "leds.h"
+#include "rssi.h"
 #ifdef CONFIG_NTW_MOTION
 #include "presence.h"
 #endif
@@ -151,6 +152,7 @@ void CopySpan(char *destination, size_t capacity, const MutableCharSpan &source)
 CHIP_ERROR PreServerInit()
 {
 	ReturnErrorOnFailure(Ntw::Identity::Init());
+	Ntw::Rssi::PreServerInit();
 
 	SetCommissionableDataProvider(&Ntw::Identity::CommissionableData());
 
@@ -189,6 +191,7 @@ CHIP_ERROR PostServerInit()
 #ifdef CONFIG_NTW_MOTION
 	Ntw::Presence::PostServerInit();
 #endif
+	Ntw::Rssi::PostServerInit();
 
 	/* Bluetooth name while pairing, so several unpaired boards can be
 	 * told apart in a scanner. */

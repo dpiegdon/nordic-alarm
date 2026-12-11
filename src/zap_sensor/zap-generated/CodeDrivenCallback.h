@@ -49,6 +49,12 @@ void MatterGeneralDiagnosticsClusterInitCallback(chip::EndpointId endpointId);
 void MatterGeneralDiagnosticsClusterShutdownCallback(
     chip::EndpointId endpointId);
 
+void MatterWiFiNetworkDiagnosticsClusterInitCallback(
+    chip::EndpointId endpointId);
+
+void MatterWiFiNetworkDiagnosticsClusterShutdownCallback(
+    chip::EndpointId endpointId);
+
 void MatterAdministratorCommissioningClusterInitCallback(
     chip::EndpointId endpointId);
 

@@ -28,6 +28,7 @@ void MatterGeneralCommissioningPluginServerInitCallback();
 void MatterNetworkCommissioningPluginServerInitCallback();
 void MatterGeneralDiagnosticsPluginServerInitCallback();
 void MatterThreadNetworkDiagnosticsPluginServerInitCallback();
+void MatterWiFiNetworkDiagnosticsPluginServerInitCallback();
 void MatterTimeSynchronizationPluginServerInitCallback();
 void MatterSwitchPluginServerInitCallback();
 void MatterAdministratorCommissioningPluginServerInitCallback();
@@ -47,6 +48,7 @@ void MatterRelativeHumidityMeasurementPluginServerInitCallback();
   MatterNetworkCommissioningPluginServerInitCallback();                        \
   MatterGeneralDiagnosticsPluginServerInitCallback();                          \
   MatterThreadNetworkDiagnosticsPluginServerInitCallback();                    \
+  MatterWiFiNetworkDiagnosticsPluginServerInitCallback();                      \
   MatterTimeSynchronizationPluginServerInitCallback();                         \
   MatterSwitchPluginServerInitCallback();                                      \
   MatterAdministratorCommissioningPluginServerInitCallback();                  \
