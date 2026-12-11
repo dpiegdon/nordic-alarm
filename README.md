@@ -202,8 +202,8 @@ Host tests:
 The buttons have 10 nF hardware debouncing. The firmware adds a 10 ms
 software debounce on top.
 
-The files in the repository root from the earlier FreeRTOS firmware
-(`alarm.cpp`, `Makefile`, the submodules, ...) are not used by this firmware.
+The earlier FreeRTOS firmware for this board is in the history of this
+repository (branch `alarm`).
 
 
 Not yet verified on hardware

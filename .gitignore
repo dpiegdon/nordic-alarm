@@ -1,16 +1,6 @@
-_build
 .*.swp
-*.asm
-*.bin
-*.elf
-*.hex
-*.lst
-*.map
-*.o
-*.su
 hardware/*.bak
 hardware/*-bak
-
 
 # host tests
 __pycache__/
