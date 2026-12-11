@@ -30,6 +30,7 @@ struct motion_config {
 	uint8_t motion_samples;       /* consecutive samples above the threshold */
 	uint16_t tap_threshold_mg;
 	uint16_t tap_max_ms;          /* longest disturbance that still is a tap */
+	uint16_t tap_min_gap_ms;      /* shortest distance between two taps */
 	uint16_t tap_quiet_ms;        /* calm time required before and after it */
 	uint16_t multi_tap_window_ms; /* max. distance between taps of a sequence */
 	uint8_t multi_tap_max;
@@ -57,6 +58,9 @@ struct motion_detect {
 	int64_t last_loud_ms;   /* latest sample above tap_threshold / 2 */
 	int64_t loud_start_ms;  /* start of the current run of loud samples */
 	int64_t spike_start_ms;
+	int64_t strike_ms;      /* latest tap within the disturbance */
+	uint8_t strikes;        /* taps within the disturbance */
+	uint16_t previous_activity;
 
 	uint8_t tap_count;
 	int64_t last_tap_ms;

@@ -100,6 +100,8 @@ void motion_detect_input(struct motion_detect *md, const int16_t mg[3], int64_t 
 			md->motion_run++;
 		}
 		if (md->motion_run == c->motion_samples) {
+			/* again for as long as it goes on */
+			md->motion_run = 0;
 			cb(MOTION_EV_MOTION, 0, user);
 		}
 	} else {
@@ -121,17 +123,27 @@ void motion_detect_input(struct motion_detect *md, const int16_t mg[3], int64_t 
 		if (activity >= c->tap_threshold_mg) {
 			md->tap_state = MOTION_TAP_SPIKE;
 			md->spike_start_ms = md->loud_start_ms;
+			md->strike_ms = now_ms;
+			md->strikes = 1;
 		}
 		break;
 
 	case MOTION_TAP_SPIKE:
 		if (!loud && calm_ms >= c->tap_quiet_ms) {
-			/* Over. Short enough for a tap? */
-			if (md->last_loud_ms - md->spike_start_ms <= c->tap_max_ms) {
+			/* Over. */
+			for (uint8_t i = 0; i < md->strikes; i++) {
 				tap_detected(md, cb, user);
 			}
 			md->tap_state = MOTION_TAP_IDLE;
-		} else if (loud && now_ms - md->spike_start_ms > c->tap_max_ms) {
+		} else if (now_ms - md->strike_ms >= c->tap_min_gap_ms &&
+			   (int32_t)activity - md->previous_activity >= c->tap_threshold_mg) {
+			/* A fast second tap, struck while the board has not
+			 * come to rest from the first: a new sharp rise. */
+			md->strike_ms = now_ms;
+			if (md->strikes < UINT8_MAX) {
+				md->strikes++;
+			}
+		} else if (loud && now_ms - md->strike_ms > c->tap_max_ms) {
 			/* Being carried, shaken or turned over: not a tap. */
 			md->tap_state = MOTION_TAP_REJECTED;
 		}
@@ -143,6 +155,7 @@ void motion_detect_input(struct motion_detect *md, const int16_t mg[3], int64_t 
 		}
 		break;
 	}
+	md->previous_activity = activity;
 
 	if (loud) {
 		md->last_loud_ms = now_ms;

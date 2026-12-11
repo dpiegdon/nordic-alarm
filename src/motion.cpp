@@ -4,6 +4,8 @@
 
 #include "motion.h"
 
+#include "hw.h"
+#include "leds.h"
 #include "motion/motion_detect.h"
 #include "mpu9250.h"
 
@@ -19,19 +21,28 @@ namespace
 {
 
 constexpr int32_t kSamplePeriodMs = 5;
-/* Pressing a button shakes the board. A tap is reported up to 280 ms after
+/* Pressing a button shakes the board. A tap is reported up to 240 ms after
  * it began, so "a button edge up to this long ago" covers jolts shortly
  * before and after the edge. */
 constexpr int64_t kButtonGuardMs = 700;
+
+/* A tap is reported this long after it ended, so that a button edge that
+ * follows its jolt can still veto it. */
+constexpr uint16_t kTapConfirmMs = 150;
+
+/* Shortest time between two reports of the same kind. */
+constexpr int64_t kCooldownMs = CONFIG_NTW_MOTION_COOLDOWN_MS;
+constexpr int64_t kNever = INT64_MIN / 2;
 
 const motion_config kConfig = {
 	.motion_threshold_mg = CONFIG_NTW_MOTION_THRESHOLD_MG,
 	.motion_samples = 3,
 	.tap_threshold_mg = CONFIG_NTW_TAP_THRESHOLD_MG,
 	.tap_max_ms = 200,
-	.tap_quiet_ms = 80,
-	.multi_tap_window_ms = CONFIG_NTW_TAP_MULTI_WINDOW_MS,
-	.multi_tap_max = 2,
+	.tap_min_gap_ms = 100,
+	.tap_quiet_ms = 40,
+	.multi_tap_window_ms = kTapConfirmMs,
+	.multi_tap_max = UINT8_MAX,
 };
 
 K_THREAD_STACK_DEFINE(sStack, 1536);
@@ -48,7 +59,9 @@ bool sSequenceTainted;
 [[gnu::used]] volatile int16_t sLastSample[3];
 [[gnu::used]] volatile uint32_t sReadErrors;
 [[gnu::used]] volatile uint32_t sStatMotion;
-[[gnu::used]] volatile uint32_t sStatTaps[4]; /* by count; [3]: dropped (button, too many) */
+[[gnu::used]] volatile uint32_t sStatTaps[4]; /* [1]: taps, [3]: discarded (button) */
+int64_t sMotionReportedAt = kNever;
+int64_t sTapReportedAt = kNever;
 
 #ifdef CONFIG_NTW_MOTION_TRACE
 /* Recorder for tuning: keeps the activity signal around the first few
@@ -87,6 +100,24 @@ void Trace(uint16_t activity)
 }
 #endif
 
+/* Test aid: show on the LEDs what was recognised. */
+void Feedback(size_t led)
+{
+#ifdef CONFIG_NTW_MOTION_LED_FEEDBACK
+	Ntw::Leds::Pulse(led, 500);
+#else
+	ARG_UNUSED(led);
+#endif
+}
+
+#ifdef CONFIG_NTW_MOTION_LED_FEEDBACK
+constexpr size_t kFeedbackMotion = DT_NODE_CHILD_IDX(DT_NODELABEL(led_up));
+constexpr size_t kFeedbackTap = DT_NODE_CHILD_IDX(DT_NODELABEL(led_left));
+constexpr size_t kFeedbackDropped = DT_NODE_CHILD_IDX(DT_NODELABEL(led_cancel));
+#else
+constexpr size_t kFeedbackMotion = 0, kFeedbackTap = 0, kFeedbackDropped = 0;
+#endif
+
 bool ButtonActivityWithin(int64_t ms)
 {
 	const k_spinlock_key_t key = k_spin_lock(&sButtonLock);
@@ -100,7 +131,12 @@ void OnEvent(motion_event event, uint8_t arg, void *)
 {
 	switch (event) {
 	case MOTION_EV_MOTION:
+		if (k_uptime_get() - sMotionReportedAt < kCooldownMs) {
+			break;
+		}
+		sMotionReportedAt = k_uptime_get();
 		sStatMotion = sStatMotion + 1;
+		Feedback(kFeedbackMotion);
 		sHandlers.motion();
 		break;
 	case MOTION_EV_TAP:
@@ -109,14 +145,18 @@ void OnEvent(motion_event event, uint8_t arg, void *)
 		}
 		break;
 	case MOTION_EV_TAP_COMPLETE:
-		/* A button edge anywhere in the sequence spoils all of it. */
-		if (!sSequenceTainted && arg != 0 &&
-		    !ButtonActivityWithin(CONFIG_NTW_TAP_MULTI_WINDOW_MS + kButtonGuardMs)) {
-			sStatTaps[arg] = sStatTaps[arg] + 1;
-			LOG_INF("Tap x%u", arg);
-			sHandlers.taps(arg);
-		} else {
+		/* However many taps it was: one report. A button edge anywhere
+		 * near spoils it. */
+		if (sSequenceTainted || ButtonActivityWithin(kTapConfirmMs + kButtonGuardMs)) {
 			sStatTaps[3] = sStatTaps[3] + 1;
+			Feedback(kFeedbackDropped);
+		} else if (k_uptime_get() - sTapReportedAt >= kCooldownMs) {
+			sTapReportedAt = k_uptime_get();
+			sStatTaps[1] = sStatTaps[1] + 1;
+			Feedback(kFeedbackTap);
+			Feedback(kFeedbackMotion);
+			LOG_INF("Tap");
+			sHandlers.tap();
 		}
 		sSequenceTainted = false;
 		break;

@@ -11,7 +11,7 @@ In Home Assistant the board shows up as one device with
  * one switchable light per LED (status LEDs),
  * one event entity per button (triggers for automations),
  * with the MPU9250 motion sensor fitted: a motion sensor, a tap sensor
-   (single / double tap on the case) and a switch "display sleep".
+   (tap on the case) and a switch "display sleep".
 
 The display shows the time (large), temperature and humidity (small), the
 device name and the network state. While the device is unpaired it shows the
@@ -160,14 +160,23 @@ Using it in Home Assistant
 |-----------------|-------------------|------|
 | 1 | 1 | temperature |
 | 2 | 2 | humidity |
-| 3..8 | 3 | LEDs: Up, Down, Left, Right, OK, Cancel (sensor variant: OK) |
-| 9..14 | 4 | buttons in the same order |
+| 3..8 | 3 | LEDs 1..6 (sensor variant: the one LED) |
+| 9..14 | 4 | buttons 1..6 (sensor variant: the one button) |
 | 15 | – | motion (occupancy sensor) |
 | 16 | – | taps (event entity) |
 | 17 | – | setting: display sleep (switch) |
 
-Home Assistant numbers the entities instead of naming them. Rename them once
-by the order above.
+Buttons and their LEDs are numbered. The names printed on the PCB are not
+used towards Home Assistant:
+
+| Number | PCB marking | | Number | PCB marking |
+|--------|-------------|-|--------|-------------|
+| 1 | LEFT | | 4 | RIGHT |
+| 2 | UP   | | 5 | OK (also the system button) |
+| 3 | DOWN | | 6 | CANCEL |
+
+Home Assistant lists the entities in this order but does not take names
+from the device.
 
 Each button is an *event* entity with the event types `multi_press_1`
 (single press), `multi_press_2`, `multi_press_3`, `long_press` and
@@ -188,17 +197,24 @@ chip do not show them.
 
  * **Motion** (binary sensor): on when the board is moved, bumped or its
    surface vibrates, and for 30 s after the last motion.
- * **Taps** (event entity): `multi_press_1` for a single tap on the case,
-   `multi_press_2` for a double tap. A single tap is reported about half a
-   second late, because a second tap might follow. Jolts from pressing a
-   button are not taps, and neither is picking the board up.
+ * **Tap** (event entity): `initial_press` for a tap or knock on the case,
+   at most one every 0.5 s. There is no double tap. A tap also counts as
+   motion. Jolts from pressing a button are not taps, and neither is
+   picking the board up.
  * **Display sleep** (switch, off by default, remembered across restarts):
    when on, the display goes dark after 60 s without motion, taps or key
    presses and comes back with the next one. The pairing screen never sleeps.
 
 Thresholds and times are build options (`CONFIG_NTW_MOTION_THRESHOLD_MG`,
 `CONFIG_NTW_MOTION_HOLD_S`, `CONFIG_NTW_TAP_THRESHOLD_MG`,
-`CONFIG_NTW_TAP_MULTI_WINDOW_MS`, `CONFIG_NTW_DISPLAY_SLEEP_S`).
+`CONFIG_NTW_MOTION_COOLDOWN_MS`, `CONFIG_NTW_DISPLAY_SLEEP_S`).
+`CONFIG_NTW_MOTION_LED_FEEDBACK=y` builds a test firmware that shows what
+was recognised on the LEDs.
+
+### Firmware version
+
+The version is set in the file `VERSION` and reported to Home Assistant
+(device page, "Firmware"). The start-up log also names the git commit.
 
 ### Time
 
@@ -252,7 +268,7 @@ Not yet verified on hardware
  * The motion sensor's entities in Home Assistant and the display sleep
    (detection itself was tuned and checked on one board).
  * LED polarity (taken as active high) and the mapping of five of the six
-   buttons (Left is confirmed), from the netlist.
+   buttons (button 1 is confirmed), from the netlist.
  * Whether the QR code scans from the real panel.
  * The power-on factory reset.
  * The temperature offset. Without one the sensor read about 3.7 degC above

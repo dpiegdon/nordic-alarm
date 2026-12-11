@@ -11,7 +11,7 @@
  *   3 + LEDs ...     one Generic Switch per button, in devicetree order
  * and, on boards with the motion sensor, after the buttons:
  *   + 0              motion (Occupancy Sensor)
- *   + 1              taps (Generic Switch: single / double tap)
+ *   + 1              tap (Generic Switch, momentary)
  *   + 2              setting "display sleep" (On/Off Plug-in Unit)
  */
 

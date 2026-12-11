@@ -26,6 +26,8 @@ constexpr uint32_t kPairingHintPeriodTicks = 20; /* 100 ms flash every 2 s */
 k_spinlock sLock;
 bool sOn[Ntw::kLedCount];
 bool sIdentify[Ntw::kLedCount];
+bool sPulse[Ntw::kLedCount];
+k_timer sPulseTimer[Ntw::kLedCount];
 bool sDeviceIdentify;
 bool sPairingHint;
 Ntw::Leds::Alert sAlert = Ntw::Leds::Alert::None;
@@ -64,7 +66,7 @@ void Apply()
 		} else if (sPairingHint && i == Ntw::kSystemLed) {
 			lit = sTick % kPairingHintPeriodTicks == 0;
 		} else {
-			lit = sOn[i];
+			lit = sOn[i] || sPulse[i];
 		}
 		gpio_pin_set_dt(&sLeds[i], lit);
 	}
@@ -83,6 +85,15 @@ void Update()
 	}
 	sTimerRunning = needsTimer;
 	Apply();
+}
+
+void PulseTimerHandler(k_timer *timer)
+{
+	k_spinlock_key_t key = k_spin_lock(&sLock);
+
+	sPulse[timer - sPulseTimer] = false;
+	Apply();
+	k_spin_unlock(&sLock, key);
 }
 
 void TimerHandler(k_timer *)
@@ -107,7 +118,24 @@ bool Init()
 			return false;
 		}
 	}
+	for (k_timer &timer : sPulseTimer) {
+		k_timer_init(&timer, PulseTimerHandler, nullptr);
+	}
 	return true;
+}
+
+void Pulse(size_t led, uint32_t ms)
+{
+	if (led >= kLedCount) {
+		return;
+	}
+
+	k_spinlock_key_t key = k_spin_lock(&sLock);
+
+	sPulse[led] = true;
+	Apply();
+	k_spin_unlock(&sLock, key);
+	k_timer_start(&sPulseTimer[led], K_MSEC(ms), K_NO_WAIT);
 }
 
 void SetOn(size_t led, bool on)

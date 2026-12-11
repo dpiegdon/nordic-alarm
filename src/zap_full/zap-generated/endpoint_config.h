@@ -47,7 +47,7 @@
   }
 
 // This is an array of EmberAfAttributeMetadata structures.
-#define GENERATED_ATTRIBUTE_COUNT 356
+#define GENERATED_ATTRIBUTE_COUNT 355
 #define GENERATED_ATTRIBUTES                                                   \
   {                                                                            \
                                                                                \
@@ -1120,9 +1120,7 @@
        ZAP_ATTRIBUTE_MASK(READABLE)}, /* NumberOfPositions */                  \
       {ZAP_SIMPLE_DEFAULT(0), 0x00000001, 1, ZAP_TYPE(INT8U),                  \
        ZAP_ATTRIBUTE_MASK(READABLE)}, /* CurrentPosition */                    \
-      {ZAP_SIMPLE_DEFAULT(2), 0x00000002, 1, ZAP_TYPE(INT8U),                  \
-       ZAP_ATTRIBUTE_MASK(READABLE)}, /* MultiPressMax */                      \
-      {ZAP_SIMPLE_DEFAULT(0x16), 0x0000FFFC, 4, ZAP_TYPE(BITMAP32),            \
+      {ZAP_SIMPLE_DEFAULT(0x02), 0x0000FFFC, 4, ZAP_TYPE(BITMAP32),            \
        ZAP_ATTRIBUTE_MASK(READABLE)}, /* FeatureMap */                         \
       {ZAP_SIMPLE_DEFAULT(2), 0x0000FFFD, 2, ZAP_TYPE(INT16U),                 \
        ZAP_ATTRIBUTE_MASK(READABLE)}, /* ClusterRevision */                    \
@@ -1158,7 +1156,7 @@
   }
 
 // clang-format off
-#define GENERATED_EVENT_COUNT 47
+#define GENERATED_EVENT_COUNT 44
 #define GENERATED_EVENTS { \
   /* Endpoint: 0, Cluster: Basic Information (server) */ \
   /* EventList (index=0) */ \
@@ -1222,9 +1220,6 @@
   /* Endpoint: 16, Cluster: Switch (server) */ \
   /* EventList (index=43) */ \
   0x00000001, /* InitialPress */ \
-  0x00000003, /* ShortRelease */ \
-  0x00000005, /* MultiPressOngoing */ \
-  0x00000006, /* MultiPressComplete */ \
 }
 
 // clang-format on
@@ -2052,19 +2047,19 @@
       /* Endpoint: 16, Cluster: Switch (server) */ \
       .clusterId = 0x0000003B, \
       .attributes = ZAP_ATTRIBUTE_INDEX(342), \
-      .attributeCount = 5, \
-      .clusterSize = 9, \
+      .attributeCount = 4, \
+      .clusterSize = 8, \
       .mask = ZAP_CLUSTER_MASK(SERVER), \
       .functions = NULL, \
       .acceptedCommandList = nullptr, \
       .generatedCommandList = nullptr, \
       .eventList = ZAP_GENERATED_EVENTS_INDEX( 43 ), \
-      .eventCount = 4, \
+      .eventCount = 1, \
     },\
   { \
       /* Endpoint: 17, Cluster: On/Off (server) */ \
       .clusterId = 0x00000006, \
-      .attributes = ZAP_ATTRIBUTE_INDEX(347), \
+      .attributes = ZAP_ATTRIBUTE_INDEX(346), \
       .attributeCount = 3, \
       .clusterSize = 7, \
       .mask = ZAP_CLUSTER_MASK(SERVER) | ZAP_CLUSTER_MASK(INIT_FUNCTION) | ZAP_CLUSTER_MASK(SHUTDOWN_FUNCTION), \
@@ -2077,7 +2072,7 @@
   { \
       /* Endpoint: 17, Cluster: Descriptor (server) */ \
       .clusterId = 0x0000001D, \
-      .attributes = ZAP_ATTRIBUTE_INDEX(350), \
+      .attributes = ZAP_ATTRIBUTE_INDEX(349), \
       .attributeCount = 6, \
       .clusterSize = 0, \
       .mask = ZAP_CLUSTER_MASK(SERVER), \
@@ -2104,7 +2099,7 @@
       {ZAP_CLUSTER_INDEX(36), 2, 9},  {ZAP_CLUSTER_INDEX(38), 2, 9},           \
       {ZAP_CLUSTER_INDEX(40), 2, 9},  {ZAP_CLUSTER_INDEX(42), 2, 9},           \
       {ZAP_CLUSTER_INDEX(44), 2, 9},  {ZAP_CLUSTER_INDEX(46), 2, 3},           \
-      {ZAP_CLUSTER_INDEX(48), 2, 9},  {ZAP_CLUSTER_INDEX(50), 2, 7},           \
+      {ZAP_CLUSTER_INDEX(48), 2, 8},  {ZAP_CLUSTER_INDEX(50), 2, 7},           \
   }
 
 // Largest attribute size is needed for various buffers
@@ -2117,7 +2112,7 @@ static_assert(ATTRIBUTE_LARGEST <= CHIP_CONFIG_MAX_ATTRIBUTE_STORE_ELEMENT_SIZE,
 #define ATTRIBUTE_SINGLETONS_SIZE (0)
 
 // Total size of attribute storage
-#define ATTRIBUTE_MAX_SIZE (155)
+#define ATTRIBUTE_MAX_SIZE (154)
 
 // Number of fixed endpoints
 #define FIXED_ENDPOINT_COUNT (18)

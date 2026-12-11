@@ -19,7 +19,8 @@ static const struct motion_config config = {
 	.motion_samples = 3,
 	.tap_threshold_mg = 350,
 	.tap_max_ms = 200,
-	.tap_quiet_ms = 80,
+	.tap_min_gap_ms = 100,
+	.tap_quiet_ms = 40,
 	.multi_tap_window_ms = 450,
 	.multi_tap_max = 2,
 };
@@ -131,6 +132,17 @@ static const int16_t soft_tap_b[] = { 171, 169, 166, 164, 161, 158, 359, 354, 34
 				      179, 225, 249, 234, 196, 97,  46,  28,  45,  59,  50,  43,  52 };
 static const int16_t hard_tap[] = { 1706, 928, 1552, 128, 126, 125, 123, 121, 119, 117, 115, 40 };
 
+/* Fast double taps: the second one lands while the finger still holds the
+ * board down (a), or shortly after the first has rung out (b). */
+static const int16_t fast_double_a[] = { 1069, 1260, 1172, 248, 124, 240, 100, 70,  282, 418, 224, 608, 272, 111,
+					 314,  174,  386,  385, 236, 235, 235, 234, 234, 234, 233, 233, 231, 231,
+					 231,  230,  230,  338, 337, 206, 41,  275, 165, 1319, 552, 331, 83,  332,
+					 203,  27,   150,  92,  24,  93,  49,  46,  26,  12 };
+static const int16_t fast_double_b[] = { 1940, 1937, 618, 35,  34,  34,  33, 33,  33,  32,  32,  32, 31,
+					 31,   31,   30,  30,  30,  29,  6,  8,   13,  14,  5,   996, 540,
+					 902,  558,  89,  66,  23,  153, 82, 417, 147, 161, 300, 52, 102 };
+static const int16_t ringing_tap[] = { 3298, 203, 476, 190, 138, 89, 154, 194, 366, 45, 621, 223, 125, 134, 43, 19 };
+
 static void replay(struct sim *s, const int16_t *signal, size_t length)
 {
 	for (size_t i = 0; i < length; i++) {
@@ -160,8 +172,21 @@ static void test_recorded(void)
 
 	sim_init(&s);
 	rest(&s, 1000);
+	REPLAY(&s, fast_double_a);
+	rest(&s, 2000);
+	REPLAY(&s, fast_double_b);
+	rest(&s, 2000);
+	REPLAY(&s, ringing_tap);
+	rest(&s, 2000);
+	CHECK(s.log.completes == 3, "recorded fast taps: %d sequences", s.log.completes);
+	CHECK(s.log.complete_count[0] == 2, "fast double a: %d", s.log.complete_count[0]);
+	CHECK(s.log.complete_count[1] == 2, "fast double b: %d", s.log.complete_count[1]);
+	CHECK(s.log.complete_count[2] == 1, "ringing single: %d", s.log.complete_count[2]);
+
+	sim_init(&s);
+	rest(&s, 1000);
 	REPLAY(&s, soft_tap_a);
-	rest(&s, 120);
+	rest(&s, 60);
 	REPLAY(&s, soft_tap_b);
 	rest(&s, 2000);
 	CHECK(s.log.completes == 1 && s.log.complete_count[0] == 2, "recorded double tap: %d sequences, count %d",
@@ -324,8 +349,8 @@ int main(void)
 	test_tilt();
 	test_small_vibration();
 	test_taps(1, 0, 1, 1);
-	/* Taps closer together than about 0.2 s merge into one. */
-	for (int gap = 200; gap <= 450; gap += 25) {
+	/* Start to start. Taps closer together than about 0.1 s merge into one. */
+	for (int gap = 125; gap <= 450; gap += 25) {
 		test_taps(2, gap, 1, 2);
 	}
 	for (int gap = 520; gap <= 1500; gap += 70) {

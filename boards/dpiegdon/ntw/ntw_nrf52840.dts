@@ -12,15 +12,15 @@
 	compatible = "dpiegdon,ntw";
 
 	aliases {
-		led0 = &led_up;
-		led1 = &led_down;
-		led2 = &led_left;
+		led0 = &led_left;
+		led1 = &led_up;
+		led2 = &led_down;
 		led3 = &led_right;
 		led4 = &led_ok;
 		led5 = &led_cancel;
-		sw0 = &button_up;
-		sw1 = &button_down;
-		sw2 = &button_left;
+		sw0 = &button_left;
+		sw1 = &button_up;
+		sw2 = &button_down;
 		sw3 = &button_right;
 		sw4 = &button_ok;
 		sw5 = &button_cancel;

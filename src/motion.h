@@ -13,8 +13,7 @@ namespace Ntw::Motion
 struct Handlers {
 	/* Both called on the motion thread. */
 	void (*motion)();
-	/* A finished tap sequence: 1 = single tap, 2 = double tap. */
-	void (*taps)(uint8_t count);
+	void (*tap)();
 };
 
 /** False if the board has no motion sensor; nothing is started then. */

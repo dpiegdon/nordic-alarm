@@ -2717,16 +2717,12 @@ endpoint 16 {
 
   server cluster Switch {
     emits event InitialPress;
-    emits event ShortRelease;
-    emits event MultiPressOngoing;
-    emits event MultiPressComplete;
     ram      attribute numberOfPositions default = 2;
     ram      attribute currentPosition default = 0;
-    ram      attribute multiPressMax default = 2;
     callback attribute generatedCommandList;
     callback attribute acceptedCommandList;
     callback attribute attributeList;
-    ram      attribute featureMap default = 0x16;
+    ram      attribute featureMap default = 0x02;
     ram      attribute clusterRevision default = 2;
   }
 }

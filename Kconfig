@@ -110,10 +110,18 @@ config NTW_TAP_THRESHOLD_MG
 	range 50 4000
 	default 350
 
-config NTW_TAP_MULTI_WINDOW_MS
-	int "Longest pause between the taps of a double tap, in ms"
-	range 150 1500
-	default 450
+config NTW_MOTION_COOLDOWN_MS
+	int "Shortest time between two motion reports and between two taps, in ms"
+	range 0 10000
+	default 500
+
+config NTW_MOTION_LED_FEEDBACK
+	bool "Show recognised motion and taps on the LEDs (for testing)"
+	depends on !BOARD_NTW_NRF52840_SENSOR
+	help
+	  Lights an LED for half a second, named by the PCB marking of its
+	  button: UP = motion, LEFT = tap, CANCEL = tap discarded because
+	  a button was pressed at the same time.
 
 config NTW_MOTION_TRACE
 	bool "Record the motion signal around jolts (for tuning, with a debugger)"

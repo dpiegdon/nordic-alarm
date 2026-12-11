@@ -28,40 +28,42 @@
 	/*
 	 * LED inside each MCML4 button: GPIO -> series resistor -> anode,
 	 * cathode to GND, i.e. active high.
-	 * Node order (up, down, left, right, ok, cancel) is the order of the
-	 * Matter endpoints; keep leds and buttons in sync.
+	 * The buttons are numbered 1..6 in the order of the nodes below, which
+	 * is also the order of the Matter endpoints; keep leds and buttons in
+	 * sync. The names printed on the PCB (LEFT, UP, DOWN, RIGHT, OK,
+	 * CANCEL) only identify the parts.
 	 */
 	leds: leds {
 		compatible = "gpio-leds";
 
+		led_left: led_left {
+			gpios = <&gpio0 2 GPIO_ACTIVE_HIGH>;
+			label = "LED 1 (SW3, white, in button LEFT)";
+		};
+
 		led_up: led_up {
 			gpios = <&gpio0 31 GPIO_ACTIVE_HIGH>;
-			label = "Up (SW1, white)";
+			label = "LED 2 (SW1, white, in button UP)";
 		};
 
 		led_down: led_down {
 			gpios = <&gpio0 26 GPIO_ACTIVE_HIGH>;
-			label = "Down (SW4, white)";
-		};
-
-		led_left: led_left {
-			gpios = <&gpio0 2 GPIO_ACTIVE_HIGH>;
-			label = "Left (SW3, white)";
+			label = "LED 3 (SW4, white, in button DOWN)";
 		};
 
 		led_right: led_right {
 			gpios = <&gpio0 8 GPIO_ACTIVE_HIGH>;
-			label = "Right (SW2, white)";
+			label = "LED 4 (SW2, white, in button RIGHT)";
 		};
 
 		led_ok: led_ok {
 			gpios = <&gpio0 15 GPIO_ACTIVE_HIGH>;
-			label = "OK (SW5, red)";
+			label = "LED 5 (SW5, red, in button OK)";
 		};
 
 		led_cancel: led_cancel {
 			gpios = <&gpio0 20 GPIO_ACTIVE_HIGH>;
-			label = "Cancel (SW6, blue)";
+			label = "LED 6 (SW6, blue, in button CANCEL)";
 		};
 	};
 
@@ -69,39 +71,39 @@
 	buttons: buttons {
 		compatible = "gpio-keys";
 
+		button_left: button_left {
+			gpios = <&gpio0 29 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+			label = "Button 1 (SW3, marked LEFT)";
+			zephyr,code = <INPUT_KEY_LEFT>;
+		};
+
 		button_up: button_up {
 			gpios = <&gpio0 30 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
-			label = "Up (SW1)";
+			label = "Button 2 (SW1, marked UP)";
 			zephyr,code = <INPUT_KEY_UP>;
 		};
 
 		button_down: button_down {
 			gpios = <&gpio0 6 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
-			label = "Down (SW4)";
+			label = "Button 3 (SW4, marked DOWN)";
 			zephyr,code = <INPUT_KEY_DOWN>;
-		};
-
-		button_left: button_left {
-			gpios = <&gpio0 29 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
-			label = "Left (SW3)";
-			zephyr,code = <INPUT_KEY_LEFT>;
 		};
 
 		button_right: button_right {
 			gpios = <&gpio0 4 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
-			label = "Right (SW2)";
+			label = "Button 4 (SW2, marked RIGHT)";
 			zephyr,code = <INPUT_KEY_RIGHT>;
 		};
 
 		button_ok: button_ok {
 			gpios = <&gpio0 17 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
-			label = "OK (SW5)";
+			label = "Button 5 (SW5, marked OK)";
 			zephyr,code = <INPUT_KEY_ENTER>;
 		};
 
 		button_cancel: button_cancel {
 			gpios = <&gpio0 22 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
-			label = "Cancel (SW6)";
+			label = "Button 6 (SW6, marked CANCEL)";
 			zephyr,code = <INPUT_KEY_ESC>;
 		};
 	};

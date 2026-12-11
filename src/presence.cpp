@@ -71,21 +71,10 @@ void OccupancyWork(intptr_t occupied)
 	OccupancySensing::Attributes::Occupancy::Set(Ntw::kEndpointMotion, value);
 }
 
-/* Matter thread. A tap sequence is reported like a key that was pressed
- * 'count' times, all at once when the sequence is complete. */
-void TapWork(intptr_t arg)
+/* Matter thread. A tap is a key that was pressed; there is no release. */
+void TapWork(intptr_t)
 {
-	const uint8_t count = static_cast<uint8_t>(arg);
-	SwitchServer &server = SwitchServer::Instance();
-
-	for (uint8_t i = 1; i <= count; i++) {
-		server.OnInitialPress(Ntw::kEndpointTap, kTapPosition);
-		if (i > 1) {
-			server.OnMultiPressOngoing(Ntw::kEndpointTap, kTapPosition, i);
-		}
-		server.OnShortRelease(Ntw::kEndpointTap, kTapPosition);
-	}
-	server.OnMultiPressComplete(Ntw::kEndpointTap, kTapPosition, count);
+	SwitchServer::Instance().OnInitialPress(Ntw::kEndpointTap, kTapPosition);
 }
 
 /* Motion thread. */
@@ -96,10 +85,12 @@ void OnMotion()
 }
 
 /* Motion thread. */
-void OnTaps(uint8_t count)
+void OnTap()
 {
+	/* A tap is motion as well, whatever the motion detector made of it. */
+	Touch(sMotionAt);
 	Touch(sActivityAt);
-	if (DeviceLayer::PlatformMgr().ScheduleWork(TapWork, count) != CHIP_NO_ERROR) {
+	if (DeviceLayer::PlatformMgr().ScheduleWork(TapWork, 0) != CHIP_NO_ERROR) {
 		LOG_ERR("Dropped tap event");
 	}
 }
@@ -119,7 +110,7 @@ namespace Ntw::Presence
 void Init()
 {
 	Touch(sActivityAt);
-	(void)Ntw::Motion::Init({ .motion = OnMotion, .taps = OnTaps });
+	(void)Ntw::Motion::Init({ .motion = OnMotion, .tap = OnTap });
 }
 
 void PostServerInit()

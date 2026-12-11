@@ -42,6 +42,7 @@
 #include <platform/nrfconnect/DeviceInstanceInfoProviderImpl.h>
 #include <setup_payload/OnboardingCodesUtil.h>
 
+#include <app_version.h>
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 
@@ -181,6 +182,7 @@ CHIP_ERROR PostServerInit()
 
 	/* For boards without a display: the same codes on the serial console
 	 * (tools/pairing_code.py computes them from the chip ID as well). */
+	LOG_INF("Firmware %s (%s)", APP_VERSION_STRING, STRINGIFY(APP_BUILD_VERSION));
 	LOG_INF("Pairing: %s  manual code %s  QR %s", Ntw::Identity::ShortId(), sManualCode, sQrCode);
 
 #ifdef CONFIG_NTW_MOTION

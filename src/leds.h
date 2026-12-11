@@ -14,6 +14,7 @@
 #pragma once
 
 #include <cstddef>
+#include <cstdint>
 
 namespace Ntw::Leds
 {
@@ -33,6 +34,9 @@ void SetOn(size_t led, bool on);
 
 /** Matter identify of one LED endpoint. */
 void SetIdentify(size_t led, bool active);
+
+/** Lights the LED for a moment, on top of its normal state. */
+void Pulse(size_t led, uint32_t ms);
 
 /** Matter identify of the device as such: blinks the system LED. */
 void SetDeviceIdentify(bool active);
