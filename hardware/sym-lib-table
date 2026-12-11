@@ -1,2 +1,4 @@
 (sym_lib_table
+	(version 7)
+	(lib (name "hardware-cache") (type "Legacy") (uri "/home/dpiegdon/programming/microcontroller/nordic/nordic-template/hardware/hardware-cache.lib") (options "") (descr "Legacy project cache library"))
 )
