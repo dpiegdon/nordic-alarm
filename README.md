@@ -70,6 +70,9 @@ flash for a second image), so firmware goes in over SWD:
     west flash -d build/full -r blackmagicprobe
     west flash -d build/full -r pyocd
 
+With a J-Link, `tools/flash.sh [full|sensor] [-ip <address>]` flashes the
+build and prints the board's name and pairing codes in one go.
+
 Flashing with a chip erase also erases the pairing. A normal `west flash`
 keeps the settings area (last 32 kB of flash).
 
