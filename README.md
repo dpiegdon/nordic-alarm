@@ -28,12 +28,14 @@ Two build variants:
 Status
 ------
 
-Running on four boards: start-up, display, pairing codes, Bluetooth
-advertising, the Si7020 and one button were checked on hardware. Not yet
-tested: joining a Thread network and everything behind it (entities in Home
-Assistant, LEDs, button events, clock). Motion and tap detection were tuned
-on one board with real taps. See "Not yet verified on hardware".
-The hardware-independent parts have host tests.
+Running on four boards. Checked on hardware: start-up, display, pairing over
+Bluetooth, joining a Thread network, commissioning into Home Assistant,
+switching LEDs from Home Assistant, the Si7020, motion and tap detection,
+display sleep. One board serves as the border router's Thread radio (see
+below). Still open: see "Not yet verified on hardware".
+
+The Matter server must accept development certificates, or commissioning
+fails at the attestation step (matterjs-server: its test-net DCL option).
 
 
 Building
@@ -265,8 +267,8 @@ repository (branch `alarm`).
 Not yet verified on hardware
 ----------------------------
 
- * Thread join and commissioning end to end, and with them the entities in
-   Home Assistant, LED control, button events and the clock.
+ * Button events, the motion/tap/display-sleep entities and the firmware
+   version as seen in Home Assistant; the clock (needs time sync).
  * The motion sensor's entities in Home Assistant and the display sleep
    (detection itself was tuned and checked on one board).
  * LED polarity (taken as active high) and the mapping of five of the six
@@ -296,5 +298,4 @@ The board then shows up as a USB serial device "NTW Thread Co-Processor"
 (`/dev/ttyACM*`); give that to the border router as
 `spinel+hdlc+uart:///dev/ttyACM0`. Display, LEDs and buttons are unused.
 
-Checked so far: it builds, starts and enumerates on USB. Not yet tried with
-a border router.
+Works with the `openthread/border-router` container.
