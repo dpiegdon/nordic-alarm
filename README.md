@@ -23,15 +23,14 @@ Two build variants:
 
 | Board target           | Hardware assumed                                  | Matter endpoints |
 |------------------------|---------------------------------------------------|------------------|
-| `ntw/nrf52840`         | everything; the MPU9250 is detected at start      | 18 (15 without MPU9250) |
+| `ntw/nrf52840`         | everything; the MPU9250 is detected at start      | 19 (17 without MPU9250) |
 | `ntw/nrf52840/sensor`  | Si7020, OK button, OK LED. No display             | 5  |
 
 
 Status
 ------
 
-Running on four boards: three as sensors in Home Assistant, one as the
-border router's Thread radio (see below). What is still unchecked is listed
+Running on four boards as sensors in Home Assistant. What is still unchecked is listed
 under "Not yet verified on hardware".
 
 The Matter server must accept development certificates, or commissioning
@@ -292,7 +291,10 @@ Not yet verified on hardware
 
 Checked with firmware 0.3.0: pairing by QR code, all buttons and LEDs and
 their numbering, entity names, motion, tap, display sleep, time, signal
-strength and the power-on factory reset. Still open:
+strength and the power-on factory reset. Checked with 0.4.1: display mode
+and brightness, a firmware update keeping the pairing (Home Assistant
+picked up the changed entities by itself), and naming with
+`tools/set_name.py`. Still open:
 
  * The temperature offset. Without one the sensor read about 3.7 degC above
    a room thermometer some metres away.
