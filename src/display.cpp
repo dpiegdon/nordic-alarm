@@ -26,8 +26,9 @@ bool sPowered = true;
 int sBrightness = 1;
 
 /* The contrast setting alone dims an SSD1306 only a little; the low level
- * also shortens the pre-charge and lowers the deselect voltage, which the
- * driver offers no call for. Medium and full keep the driver's values. */
+ * also lowers the deselect voltage, which the driver offers no call for.
+ * (A shorter pre-charge on top of that left the panel dark.) Medium and
+ * full keep the driver's values. */
 const i2c_dt_spec sBus = I2C_DT_SPEC_GET(DT_CHOSEN(zephyr_display));
 
 constexpr uint8_t kControlCommands = 0x00;
@@ -43,9 +44,9 @@ struct BrightnessLevel {
 };
 
 const BrightnessLevel kLevels[] = {
-	{ 0x01, 0x11, 0x00 },
+	{ 0x20, DT_PROP(DT_CHOSEN(zephyr_display), prechargep), 0x00 },
 	{ CONFIG_NTW_DISPLAY_CONTRAST, DT_PROP(DT_CHOSEN(zephyr_display), prechargep), kVcomDeselectDefault },
-	{ 0xff, DT_PROP(DT_CHOSEN(zephyr_display), prechargep), kVcomDeselectDefault },
+	{ 0xa0, DT_PROP(DT_CHOSEN(zephyr_display), prechargep), kVcomDeselectDefault },
 };
 
 bool ApplyBrightness(int level)

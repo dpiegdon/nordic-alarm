@@ -89,7 +89,7 @@ keeps the settings area (last 32 kB of flash).
 | `CONFIG_NTW_TEMPERATURE_OFFSET_CENTI` | 0 | added to the temperature, 1/100 °C. The LDO next to the sensor warms it, expect to need a negative value |
 | `CONFIG_NTW_HUMIDITY_OFFSET_CENTI` | 0 | extra humidity correction, 1/100 %. Normally 0: humidity is converted to the corrected temperature automatically |
 | `CONFIG_NTW_SENSOR_INTERVAL_S` | 10 | sampling interval |
-| `CONFIG_NTW_DISPLAY_CONTRAST` | 96 | 0..255 |
+| `CONFIG_NTW_DISPLAY_CONTRAST` | 56 | 0..255, brightness setting "medium" |
 | `CONFIG_NTW_DISPLAY_SHOW_NAME` | y | show the device name on the clock screen |
 | `CONFIG_NTW_BUTTON_LONG_PRESS_MS` | 800 | hold time for a long press |
 | `CONFIG_NTW_BUTTON_MULTI_PRESS_WINDOW_MS` | 350 | max. pause inside a double/triple press |

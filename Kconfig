@@ -20,12 +20,12 @@ config NTW_DISPLAY
 if NTW_DISPLAY
 
 config NTW_DISPLAY_CONTRAST
-	int "Display contrast (brightness)"
+	int "Display contrast at medium brightness"
 	range 0 255
-	default 96
+	default 56
 	help
-	  OLED segment current. Lower values dim the display and slow down
-	  burn-in of a clock that is on around the clock.
+	  OLED segment current for the brightness setting "medium" (the
+	  default). "Low" and "full" are fixed, see src/display.cpp.
 
 config NTW_DISPLAY_SHOW_NAME
 	bool "Show the device name on the clock screen"
