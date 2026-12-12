@@ -52,7 +52,6 @@ target_sources(app PRIVATE
   src/buttons/btn_fsm.c
   src/buttons/debounce.c
   src/clock.cpp
-  src/humidity_correct.c
   src/identity.cpp
   src/identity_derive.c
   src/labels.cpp

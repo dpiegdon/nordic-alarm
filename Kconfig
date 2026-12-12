@@ -47,24 +47,12 @@ config NTW_RSSI_INTERVAL_S
 	range 5 3600
 	default 30
 
-config NTW_TEMPERATURE_OFFSET_CENTI
-	int "Temperature correction in 0.01 degC"
-	range -2000 2000
-	default 0
-	help
-	  Added to every temperature reading. The sensor sits on the same PCB
-	  as the linear regulator, so it reads a little warm; measure the
-	  difference to a reference thermometer and put the (negative) value
-	  here. The humidity reading is converted to the corrected
-	  temperature automatically.
-
 config NTW_HUMIDITY_OFFSET_CENTI
 	int "Relative humidity correction in 0.01 %RH"
 	range -2000 2000
 	default 0
 	help
-	  Added after the automatic conversion to the corrected temperature;
-	  normally left at 0.
+	  Added to every humidity reading; normally left at 0.
 
 config NTW_BUTTON_LONG_PRESS_MS
 	int "Hold time that turns a button press into a long press"

@@ -4,8 +4,6 @@
 
 #include "sensor.h"
 
-#include "humidity_correct.h"
-
 #include "hw.h"
 
 #include <app-common/zap-generated/attributes/Accessors.h>
@@ -99,16 +97,10 @@ void Sample()
 	if (device_is_ready(sDevice) && sensor_sample_fetch(sDevice) == 0 &&
 	    sensor_channel_get(sDevice, SENSOR_CHAN_AMBIENT_TEMP, &temperature) == 0 &&
 	    sensor_channel_get(sDevice, SENSOR_CHAN_HUMIDITY, &humidity) == 0) {
-		const int32_t sensorTemperatureCenti = ToCenti(temperature);
 		const int32_t temperatureCenti =
-			std::clamp(sensorTemperatureCenti + CONFIG_NTW_TEMPERATURE_OFFSET_CENTI, kTemperatureMinCenti,
-				   kTemperatureMaxCenti);
-		/* A warm sensor reads too dry: convert the humidity to the
-		 * corrected temperature before applying its own offset. */
+			std::clamp(ToCenti(temperature), kTemperatureMinCenti, kTemperatureMaxCenti);
 		const int32_t humidityCenti =
-			std::clamp(ntw_humidity_correct(ToCenti(humidity), sensorTemperatureCenti, temperatureCenti) +
-					   CONFIG_NTW_HUMIDITY_OFFSET_CENTI,
-				   0, kHumidityMaxCenti);
+			std::clamp(ToCenti(humidity) + CONFIG_NTW_HUMIDITY_OFFSET_CENTI, 0, kHumidityMaxCenti);
 
 		packed = BIT(31) | (static_cast<uint32_t>(humidityCenti) << 16) |
 			 (static_cast<uint32_t>(temperatureCenti) & 0xffff);

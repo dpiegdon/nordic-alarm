@@ -85,8 +85,7 @@ keeps the settings area (last 32 kB of flash).
 
 | Option | Default | Meaning |
 |--------|---------|---------|
-| `CONFIG_NTW_TEMPERATURE_OFFSET_CENTI` | 0 | added to the temperature, 1/100 °C. The LDO next to the sensor warms it, expect to need a negative value |
-| `CONFIG_NTW_HUMIDITY_OFFSET_CENTI` | 0 | extra humidity correction, 1/100 %. Normally 0: humidity is converted to the corrected temperature automatically |
+| `CONFIG_NTW_HUMIDITY_OFFSET_CENTI` | 0 | added to the humidity, 1/100 %. Normally 0 |
 | `CONFIG_NTW_SENSOR_INTERVAL_S` | 10 | sampling interval |
 | `CONFIG_NTW_DISPLAY_CONTRAST` | 56 | 0..255, brightness setting "medium" |
 | `CONFIG_NTW_DISPLAY_SHOW_NAME` | y | show the device name on the clock screen |
@@ -276,7 +275,6 @@ Host tests:
     make -C tests/host/ui test          # `make images` renders the screens to PNG
     python3 tests/host/tz/test_tz.py
     python3 tests/host/identity/test_identity.py
-    python3 tests/host/humidity/test_humidity.py
     make -C tests/host/motion test
 
 The buttons have 10 nF hardware debouncing. The firmware adds a 10 ms
