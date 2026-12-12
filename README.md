@@ -296,8 +296,6 @@ and brightness, a firmware update keeping the pairing (Home Assistant
 picked up the changed entities by itself), and naming with
 `tools/set_name.py`. Still open:
 
- * The temperature offset. Without one the sensor read about 3.7 degC above
-   a room thermometer some metres away.
  * RAM/stack head-room under load. The build uses 69 % of RAM statically.
  * The sensor variant: it builds, but has never run on a board.
 
