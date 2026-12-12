@@ -47,13 +47,6 @@ config NTW_RSSI_INTERVAL_S
 	range 5 3600
 	default 30
 
-config NTW_HUMIDITY_OFFSET_CENTI
-	int "Relative humidity correction in 0.01 %RH"
-	range -2000 2000
-	default 0
-	help
-	  Added to every humidity reading; normally left at 0.
-
 config NTW_BUTTON_LONG_PRESS_MS
 	int "Hold time that turns a button press into a long press"
 	range 300 5000

@@ -99,8 +99,7 @@ void Sample()
 	    sensor_channel_get(sDevice, SENSOR_CHAN_HUMIDITY, &humidity) == 0) {
 		const int32_t temperatureCenti =
 			std::clamp(ToCenti(temperature), kTemperatureMinCenti, kTemperatureMaxCenti);
-		const int32_t humidityCenti =
-			std::clamp(ToCenti(humidity) + CONFIG_NTW_HUMIDITY_OFFSET_CENTI, 0, kHumidityMaxCenti);
+		const int32_t humidityCenti = std::clamp(ToCenti(humidity), 0, kHumidityMaxCenti);
 
 		packed = BIT(31) | (static_cast<uint32_t>(humidityCenti) << 16) |
 			 (static_cast<uint32_t>(temperatureCenti) & 0xffff);

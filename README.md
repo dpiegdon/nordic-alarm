@@ -85,7 +85,6 @@ keeps the settings area (last 32 kB of flash).
 
 | Option | Default | Meaning |
 |--------|---------|---------|
-| `CONFIG_NTW_HUMIDITY_OFFSET_CENTI` | 0 | added to the humidity, 1/100 %. Normally 0 |
 | `CONFIG_NTW_SENSOR_INTERVAL_S` | 10 | sampling interval |
 | `CONFIG_NTW_DISPLAY_CONTRAST` | 56 | 0..255, brightness setting "medium" |
 | `CONFIG_NTW_DISPLAY_SHOW_NAME` | y | show the device name on the clock screen |
