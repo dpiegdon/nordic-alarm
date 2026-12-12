@@ -12,7 +12,8 @@
  * and, on boards with the motion sensor, after the buttons:
  *   + 0              motion (Occupancy Sensor)
  *   + 1              tap (Generic Switch, momentary)
- *   + 2              setting "display always on" (On/Off Plug-in Unit)
+ *   + 2              display mode: off / on / sleep (Mode Select)
+ *   + 3              display brightness (Mode Select)
  */
 
 #pragma once
@@ -44,8 +45,9 @@ constexpr uint16_t kEndpointAfterButtons = kEndpointFirstButton + kButtonCount;
 #ifdef CONFIG_NTW_MOTION
 constexpr uint16_t kEndpointMotion = kEndpointAfterButtons;
 constexpr uint16_t kEndpointTap = kEndpointAfterButtons + 1;
-constexpr uint16_t kEndpointDisplayOn = kEndpointAfterButtons + 2;
-constexpr uint16_t kEndpointCount = kEndpointAfterButtons + 3;
+constexpr uint16_t kEndpointDisplayMode = kEndpointAfterButtons + 2;
+constexpr uint16_t kEndpointDisplayBrightness = kEndpointAfterButtons + 3;
+constexpr uint16_t kEndpointCount = kEndpointAfterButtons + 4;
 #else
 constexpr uint16_t kEndpointCount = kEndpointAfterButtons;
 #endif

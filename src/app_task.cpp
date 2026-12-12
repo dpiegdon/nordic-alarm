@@ -25,6 +25,9 @@
 
 #ifdef CONFIG_NTW_DISPLAY
 #include "display.h"
+#ifdef CONFIG_NTW_MOTION
+#include "display_modes.h"
+#endif
 #endif
 
 #include "app/matter_init.h"
@@ -153,6 +156,9 @@ CHIP_ERROR PreServerInit()
 {
 	ReturnErrorOnFailure(Ntw::Identity::Init());
 	Ntw::Rssi::PreServerInit();
+#ifdef CONFIG_NTW_MOTION
+	Ntw::DisplayModes::PreServerInit();
+#endif
 
 	SetCommissionableDataProvider(&Ntw::Identity::CommissionableData());
 
@@ -272,6 +278,7 @@ void UpdateDisplay(const Snapshot &snapshot)
 		return;
 	}
 	Ntw::Display::SetPower(true);
+	Ntw::Display::SetBrightness(static_cast<int>(Ntw::DisplayModes::CurrentBrightness()));
 #endif
 
 	if (sResetStage == ResetStage::Resetting) {

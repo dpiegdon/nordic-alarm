@@ -4,6 +4,7 @@
 
 #include "presence.h"
 
+#include "display_modes.h"
 #include "hw.h"
 #include "motion.h"
 
@@ -37,7 +38,6 @@ constexpr int64_t kNever = INT64_MIN / 2;
 k_spinlock sLock;
 int64_t sMotionAt = kNever;
 int64_t sActivityAt = kNever;
-atomic_t sDisplayAlwaysOn;
 bool sOccupied;
 
 OccupancySensing::Instance sOccupancy{ BitMask<OccupancySensing::Feature>(OccupancySensing::Feature::kOther) };
@@ -119,19 +119,13 @@ void PostServerInit()
 		/* Nothing to report from: do not offer the endpoints at all. */
 		emberAfEndpointEnableDisable(Ntw::kEndpointMotion, false);
 		emberAfEndpointEnableDisable(Ntw::kEndpointTap, false);
-		emberAfEndpointEnableDisable(Ntw::kEndpointDisplayOn, false);
+		Ntw::DisplayModes::PostServerInit(false);
 		return;
 	}
+	Ntw::DisplayModes::PostServerInit(true);
 
 	if (sOccupancy.Init() != CHIP_NO_ERROR) {
 		LOG_ERR("Cannot initialise the occupancy cluster");
-	}
-
-	bool enabled = false;
-
-	if (OnOff::Attributes::OnOff::Get(Ntw::kEndpointDisplayOn, &enabled) ==
-	    Protocols::InteractionModel::Status::Success) {
-		SetDisplayAlwaysOn(enabled);
 	}
 }
 
@@ -155,20 +149,23 @@ void NoteButtonActivity()
 	Ntw::Motion::NoteButtonActivity();
 }
 
-void SetDisplayAlwaysOn(bool enabled)
+void NoteSettingChanged()
 {
-	if (!enabled) {
-		/* Count the idle time from now, not from the last activity. */
-		Touch(sActivityAt);
-	}
-	atomic_set(&sDisplayAlwaysOn, enabled ? 1 : 0);
+	Touch(sActivityAt);
 }
 
 bool DisplayShouldSleep()
 {
 #ifdef CONFIG_NTW_DISPLAY
-	return Ntw::Motion::IsAvailable() && atomic_get(&sDisplayAlwaysOn) == 0 &&
-	       Since(sActivityAt) >= CONFIG_NTW_DISPLAY_SLEEP_S * 1000;
+	switch (Ntw::DisplayModes::CurrentMode()) {
+	case Ntw::DisplayModes::Mode::Off:
+		return true;
+	case Ntw::DisplayModes::Mode::On:
+		return false;
+	default:
+		/* Without the motion sensor only a button wakes the display. */
+		return Since(sActivityAt) >= CONFIG_NTW_DISPLAY_SLEEP_S * 1000;
+	}
 #else
 	return false;
 #endif

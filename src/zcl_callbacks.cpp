@@ -5,7 +5,7 @@
 #include "hw.h"
 #include "leds.h"
 #ifdef CONFIG_NTW_MOTION
-#include "presence.h"
+#include "display_modes.h"
 #endif
 
 #include <app-common/zap-generated/ids/Attributes.h>
@@ -30,9 +30,9 @@ void MatterPostAttributeChangeCallback(const app::ConcreteAttributePath &path, u
 		Ntw::Leds::SetOn(path.mEndpointId - Ntw::kEndpointFirstLed, *value != 0);
 	}
 #ifdef CONFIG_NTW_MOTION
-	if (path.mClusterId == OnOff::Id && path.mAttributeId == OnOff::Attributes::OnOff::Id &&
-	    path.mEndpointId == Ntw::kEndpointDisplayOn && size >= 1) {
-		Ntw::Presence::SetDisplayAlwaysOn(*value != 0);
+	if (path.mClusterId == ModeSelect::Id && path.mAttributeId == ModeSelect::Attributes::CurrentMode::Id &&
+	    size >= 1) {
+		Ntw::DisplayModes::OnModeChanged(path.mEndpointId, *value);
 	}
 #endif
 }

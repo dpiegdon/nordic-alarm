@@ -85,6 +85,7 @@ if(CONFIG_NTW_MOTION)
     src/motion/motion_detect.c
     src/mpu9250.cpp
     src/presence.cpp
+    src/display_modes.cpp
   )
 endif()
 

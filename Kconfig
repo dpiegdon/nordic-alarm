@@ -137,8 +137,8 @@ config NTW_DISPLAY_SLEEP_S
 	default 30
 	depends on NTW_DISPLAY
 	help
-	  Does not apply while "display always on" is switched on for the device
-	  (an On/Off endpoint, off by default). Motion, a tap or a button
+	  Applies in the display mode "sleep" (a Mode Select endpoint, the
+	  default on boards with a working motion sensor). A tap or a button
 	  press switch the display back on.
 
 endif # NTW_MOTION

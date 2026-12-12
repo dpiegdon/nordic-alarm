@@ -48,12 +48,16 @@ bool Measure(int8_t &rssi)
 	const otDeviceRole role = otThreadGetDeviceRole(instance);
 
 	if (role == OT_DEVICE_ROLE_CHILD) {
-		valid = otThreadGetParentAverageRssi(instance, &rssi) == OT_ERROR_NONE;
+		valid = otThreadGetParentAverageRssi(instance, &rssi) == OT_ERROR_NONE && rssi != OT_RADIO_RSSI_INVALID;
 	} else if (role == OT_DEVICE_ROLE_ROUTER || role == OT_DEVICE_ROLE_LEADER) {
 		otNeighborInfoIterator iterator = OT_NEIGHBOR_INFO_ITERATOR_INIT;
 		otNeighborInfo neighbor;
 
 		while (otThreadGetNextNeighborInfo(instance, &iterator, &neighbor) == OT_ERROR_NONE) {
+			/* 127: nothing heard from this neighbour yet. */
+			if (neighbor.mAverageRssi == OT_RADIO_RSSI_INVALID) {
+				continue;
+			}
 			if (!valid || neighbor.mAverageRssi > rssi) {
 				rssi = neighbor.mAverageRssi;
 				valid = true;

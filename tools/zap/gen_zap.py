@@ -77,9 +77,10 @@ def build(variant):
               ("ep_humidity.json", 1, None),
               ("ep_led.json", leds, "led"), ("ep_button.json", buttons, "button")]
     if cfg.get("motion"):
-        # motion sensor, tap sensor, "display sleep" setting (src/hw.h)
+        # motion sensor, tap sensor, display mode and brightness (src/hw.h)
         layout += [("ep_occupancy.json", 1, "motion"), ("ep_tap.json", 1, "tap"),
-                   ("ep_setting.json", 1, "displaysleep")]
+                   ("ep_display_mode.json", 1, "displaymode"),
+                   ("ep_display_brightness.json", 1, "displaybrightness")]
 
     doc = load_fragment("file_header.json")
     sdk = matter_sdk_relative_to(cfg["zap"])

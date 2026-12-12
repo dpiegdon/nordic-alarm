@@ -18,6 +18,8 @@ void ShowClock(const ui_clock_view &view);
 void ShowPairing(const ui_pairing_view &view);
 /** Switches the panel off or on; the content is kept. */
 void SetPower(bool on);
+/** 0 = low, 1 = medium (the default after Init), 2 = full. */
+void SetBrightness(int level);
 
 void ShowMessage(const char *title, const char *line1, const char *line2, int progressPercent = -1);
 

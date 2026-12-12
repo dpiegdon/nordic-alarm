@@ -10,8 +10,10 @@ In Home Assistant the board shows up as one device with
  * a temperature and a humidity sensor,
  * one switch per LED ("Signal LED 1..6", status LEDs),
  * one event entity per button (triggers for automations),
- * with the MPU9250 motion sensor fitted: a motion sensor, a tap sensor
-   (tap on the case) and a switch "display always on".
+ * two drop-down settings for the display: mode (off / on / sleep after
+   30 s) and brightness (low / medium / full),
+ * with the MPU9250 motion sensor fitted: a motion sensor and a tap sensor
+   (tap on the case).
 
 The display shows the time (large), temperature and humidity (small), the
 device name and the network state. While the device is unpaired it shows the
@@ -164,7 +166,8 @@ Using it in Home Assistant
 | 9..14 | 4 | buttons 1..6 (sensor variant: the one button) |
 | 15 | – | motion (occupancy sensor) |
 | 16 | – | taps (event entity) |
-| 17 | – | setting: display always on (switch) |
+| 17 | – | setting: display mode (drop-down) |
+| 18 | – | setting: display brightness (drop-down) |
 
 Buttons and their LEDs are numbered. The names printed on the PCB are not
 used towards Home Assistant:
@@ -177,7 +180,8 @@ used towards Home Assistant:
 
 Each endpoint carries a label that Home Assistant puts behind the entity
 name: "Switch (Signal LED 1)" .. "(Signal LED 6)", "Button (1)" .. "Button (6)",
-"Button (Tap)", "Occupancy (Motion)", "Switch (Display always on)". Home
+"Button (Tap)", "Occupancy (Motion)". The two display settings are named
+"Display" and "Display brightness". Home
 Assistant only does this for the test vendor ID with product ID 0x8000,
 which is why both variants use that product ID.
 
@@ -194,7 +198,7 @@ is left to automations.
 
 ### Motion sensor
 
-Boards with the MPU9250 on J7 offer three more entities. Use the ones you
+Boards with the MPU9250 on J7 offer two more entities. Use the ones you
 want per device and disable the others in Home Assistant. Boards without the
 chip do not show them.
 
@@ -204,12 +208,20 @@ chip do not show them.
    at most one every 0.5 s. There is no double tap. A tap also counts as
    motion. Jolts from pressing a button are not taps, and neither is
    picking the board up.
- * **Display always on** (switch, off by default, remembered across
-   restarts): while off, the display goes dark 30 s after the last tap or
-   key press and comes back with the next one, which also protects the
-   OLED from burn-in. Switch it on to keep the display lit permanently.
-   The pairing screen sleeps as well: tap the board or press a key to see
-   the code.
+
+### Display settings
+
+Two drop-down lists (Mode Select endpoints), both remembered across
+restarts and reset by a factory reset:
+
+ * **Display**: "Off", "On" or "Sleep after 30 s". In sleep mode the
+   display goes dark 30 s after the last tap or key press and comes back
+   with the next one, which also protects the OLED from burn-in. Until a
+   mode is chosen, boards with a working motion sensor sleep and the
+   others stay on (without the sensor only a key press wakes the display).
+   The pairing screen follows the same rule: tap the board or press a key
+   to see the code. The factory reset screens are always shown.
+ * **Display brightness**: "Low", "Medium" (default) or "Full".
 
 Thresholds and times are build options (`CONFIG_NTW_MOTION_THRESHOLD_MG`,
 `CONFIG_NTW_MOTION_HOLD_S`, `CONFIG_NTW_TAP_THRESHOLD_MG`,

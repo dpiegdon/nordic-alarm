@@ -42,8 +42,11 @@ bool NameOf(EndpointId endpoint, char *name, size_t size)
 	case Ntw::kEndpointTap:
 		text = "Tap";
 		break;
-	case Ntw::kEndpointDisplayOn:
-		text = "Display always on";
+	case Ntw::kEndpointDisplayMode:
+		text = "Display";
+		break;
+	case Ntw::kEndpointDisplayBrightness:
+		text = "Display brightness";
 		break;
 	default:
 		break;
