@@ -56,6 +56,11 @@ The images are `build/full/matter-ntw/zephyr/zephyr.hex` and
 `build/sensor/matter-ntw/zephyr/zephyr.hex` (about 770 kB of the 992 kB
 available).
 
+After changing `VERSION`, build from scratch (`west build -p always ...`).
+An incremental build does not rebuild the Matter library, and the firmware
+would keep reporting the old version to the controller. `tools/flash.sh`
+refuses to flash such a build.
+
 | Directory | Content | Created by |
 |-----------|---------|------------|
 | `deps/`   | SDK sources, compiler (`deps/toolchain`), gn (`deps/tools`) | `bootstrap.sh` |

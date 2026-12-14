@@ -25,6 +25,19 @@ jlink_opts=(${NTW_JLINK_OPTS:-} "$@")
 
 hex="$ROOT/build/$variant/matter-ntw/zephyr/zephyr.hex"
 [ -f "$hex" ] || { echo "no build found: $hex" >&2; exit 1; }
+
+# The Matter library is not rebuilt when only VERSION changes, and it holds
+# the version the device reports. Refuse a build that reports another one.
+version="$(awk -F' *= *' '
+	$1 == "VERSION_MAJOR" { major = $2 } $1 == "VERSION_MINOR" { minor = $2 }
+	$1 == "PATCHLEVEL" { patch = $2 } $1 == "VERSION_TWEAK" { tweak = $2 }
+	END { printf "%d.%d.%d+%d", major, minor, patch, tweak }' "$ROOT/VERSION")"
+bin="${hex%.hex}.bin"
+if [ -f "$bin" ] && ! grep -a -q -F "$version" "$bin"; then
+	echo "build/$variant does not report version $version: rebuild it with 'west build -p always ...'" >&2
+	exit 1
+fi
+
 command -v JLinkExe >/dev/null || { echo "JLinkExe not in PATH (source env.sh?)" >&2; exit 1; }
 
 script="$(mktemp)"
