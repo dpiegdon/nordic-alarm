@@ -2412,6 +2412,20 @@ endpoint 3 {
     callback attribute featureMap;
     callback attribute clusterRevision;
   }
+
+  server cluster ModeSelect {
+    ram      attribute description default = "Signal LED 1 mode";
+    ram      attribute standardNamespace default = 0;
+    callback attribute supportedModes;
+    persist  attribute currentMode default = 0;
+    callback attribute generatedCommandList;
+    callback attribute acceptedCommandList;
+    callback attribute attributeList;
+    ram      attribute featureMap default = 0;
+    ram      attribute clusterRevision default = 2;
+
+    handle command ChangeToMode;
+  }
 }
 endpoint 4 {
   device type ma_onoffpluginunit = 266, version 4;
@@ -2459,6 +2473,20 @@ endpoint 4 {
     callback attribute labelList;
     callback attribute featureMap;
     callback attribute clusterRevision;
+  }
+
+  server cluster ModeSelect {
+    ram      attribute description default = "Signal LED 2 mode";
+    ram      attribute standardNamespace default = 0;
+    callback attribute supportedModes;
+    persist  attribute currentMode default = 0;
+    callback attribute generatedCommandList;
+    callback attribute acceptedCommandList;
+    callback attribute attributeList;
+    ram      attribute featureMap default = 0;
+    ram      attribute clusterRevision default = 2;
+
+    handle command ChangeToMode;
   }
 }
 endpoint 5 {
@@ -2508,6 +2536,20 @@ endpoint 5 {
     callback attribute featureMap;
     callback attribute clusterRevision;
   }
+
+  server cluster ModeSelect {
+    ram      attribute description default = "Signal LED 3 mode";
+    ram      attribute standardNamespace default = 0;
+    callback attribute supportedModes;
+    persist  attribute currentMode default = 0;
+    callback attribute generatedCommandList;
+    callback attribute acceptedCommandList;
+    callback attribute attributeList;
+    ram      attribute featureMap default = 0;
+    ram      attribute clusterRevision default = 2;
+
+    handle command ChangeToMode;
+  }
 }
 endpoint 6 {
   device type ma_onoffpluginunit = 266, version 4;
@@ -2555,6 +2597,20 @@ endpoint 6 {
     callback attribute labelList;
     callback attribute featureMap;
     callback attribute clusterRevision;
+  }
+
+  server cluster ModeSelect {
+    ram      attribute description default = "Signal LED 4 mode";
+    ram      attribute standardNamespace default = 0;
+    callback attribute supportedModes;
+    persist  attribute currentMode default = 0;
+    callback attribute generatedCommandList;
+    callback attribute acceptedCommandList;
+    callback attribute attributeList;
+    ram      attribute featureMap default = 0;
+    ram      attribute clusterRevision default = 2;
+
+    handle command ChangeToMode;
   }
 }
 endpoint 7 {
@@ -2604,6 +2660,20 @@ endpoint 7 {
     callback attribute featureMap;
     callback attribute clusterRevision;
   }
+
+  server cluster ModeSelect {
+    ram      attribute description default = "Signal LED 5 mode";
+    ram      attribute standardNamespace default = 0;
+    callback attribute supportedModes;
+    persist  attribute currentMode default = 0;
+    callback attribute generatedCommandList;
+    callback attribute acceptedCommandList;
+    callback attribute attributeList;
+    ram      attribute featureMap default = 0;
+    ram      attribute clusterRevision default = 2;
+
+    handle command ChangeToMode;
+  }
 }
 endpoint 8 {
   device type ma_onoffpluginunit = 266, version 4;
@@ -2651,6 +2721,20 @@ endpoint 8 {
     callback attribute labelList;
     callback attribute featureMap;
     callback attribute clusterRevision;
+  }
+
+  server cluster ModeSelect {
+    ram      attribute description default = "Signal LED 6 mode";
+    ram      attribute standardNamespace default = 0;
+    callback attribute supportedModes;
+    persist  attribute currentMode default = 0;
+    callback attribute generatedCommandList;
+    callback attribute acceptedCommandList;
+    callback attribute attributeList;
+    ram      attribute featureMap default = 0;
+    ram      attribute clusterRevision default = 2;
+
+    handle command ChangeToMode;
   }
 }
 endpoint 9 {
@@ -3023,5 +3107,76 @@ endpoint 18 {
     ram      attribute clusterRevision default = 2;
 
     handle command ChangeToMode;
+  }
+}
+endpoint 19 {
+  device type ma_modeselect = 39, version 1;
+
+
+  server cluster Descriptor {
+    callback attribute deviceTypeList;
+    callback attribute serverList;
+    callback attribute clientList;
+    callback attribute partsList;
+    callback attribute generatedCommandList;
+    callback attribute acceptedCommandList;
+    callback attribute attributeList;
+    callback attribute featureMap;
+    callback attribute clusterRevision;
+  }
+
+  server cluster FixedLabel {
+    callback attribute labelList;
+    callback attribute featureMap;
+    callback attribute clusterRevision;
+  }
+
+  server cluster ModeSelect {
+    ram      attribute description default = "Signal LED brightness";
+    ram      attribute standardNamespace default = 0;
+    callback attribute supportedModes;
+    persist  attribute currentMode default = 2;
+    callback attribute generatedCommandList;
+    callback attribute acceptedCommandList;
+    callback attribute attributeList;
+    ram      attribute featureMap default = 0;
+    ram      attribute clusterRevision default = 2;
+
+    handle command ChangeToMode;
+  }
+}
+endpoint 20 {
+  device type ma_onoffpluginunit = 266, version 4;
+
+
+  server cluster OnOff {
+    persist  attribute onOff default = 0x01;
+    callback attribute generatedCommandList;
+    callback attribute acceptedCommandList;
+    callback attribute attributeList;
+    ram      attribute featureMap default = 0;
+    ram      attribute clusterRevision default = 6;
+
+    handle command Off;
+    handle command On;
+    handle command Toggle;
+  }
+
+  server cluster Descriptor {
+    callback attribute deviceTypeList;
+    callback attribute serverList;
+    callback attribute clientList;
+    callback attribute partsList;
+    callback attribute generatedCommandList;
+    callback attribute acceptedCommandList;
+    callback attribute attributeList;
+    callback attribute featureMap;
+    callback attribute clusterRevision;
+  }
+
+  server cluster FixedLabel {
+    callback attribute labelList;
+    callback attribute featureMap;
+    callback attribute clusterRevision;
   }
 }

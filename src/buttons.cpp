@@ -7,6 +7,7 @@
 #include "buttons/btn_fsm.h"
 #include "buttons/debounce.h"
 #include "hw.h"
+#include "leds.h"
 
 #include <app-common/zap-generated/attributes/Accessors.h>
 #include <app/clusters/switch-server/switch-server.h>
@@ -15,6 +16,7 @@
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
+#include <zephyr/sys/atomic.h>
 #include <zephyr/sys/util.h>
 
 #include <algorithm>
@@ -45,6 +47,9 @@ struct Button {
 
 Button sState[Ntw::kButtonCount];
 Ntw::Buttons::ActivityHook sHook;
+
+constexpr uint32_t kPressFeedbackMs = 120;
+atomic_t sPressFeedback = 1;
 
 void WorkHandler(k_work *work);
 K_WORK_DELAYABLE_DEFINE(sWork, WorkHandler);
@@ -117,6 +122,10 @@ void OnDebouncedEdge(void *ctx, bool pressed, int64_t at_ms)
 	if (sHook != nullptr) {
 		sHook();
 	}
+	if (pressed && atomic_get(&sPressFeedback) != 0) {
+		/* LED n sits in button n; Pulse() ignores buttons without one. */
+		Ntw::Leds::Pulse(button, kPressFeedbackMs);
+	}
 	PostToMatter(button, kKindPosition, pressed ? BTN_FSM_PRESSED_POSITION : 0);
 	btn_fsm_input(&state->fsm, pressed, at_ms, OnGesture, state);
 }
@@ -151,6 +160,11 @@ void GpioHandler(const device *, gpio_callback *, uint32_t)
 
 namespace Ntw::Buttons
 {
+
+void SetPressFeedback(bool enabled)
+{
+	atomic_set(&sPressFeedback, enabled ? 1 : 0);
+}
 
 bool Init(ActivityHook hook)
 {

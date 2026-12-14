@@ -2,8 +2,10 @@
  * Callbacks from the Matter data model into the application.
  */
 
+#include "buttons.h"
 #include "hw.h"
 #include "leds.h"
+#include "mode_options.h"
 #ifdef CONFIG_NTW_MOTION
 #include "display_modes.h"
 #endif
@@ -29,10 +31,24 @@ void MatterPostAttributeChangeCallback(const app::ConcreteAttributePath &path, u
 	    Ntw::IsLedEndpoint(path.mEndpointId) && size >= 1) {
 		Ntw::Leds::SetOn(path.mEndpointId - Ntw::kEndpointFirstLed, *value != 0);
 	}
-#ifdef CONFIG_NTW_MOTION
+	if (path.mClusterId == OnOff::Id && path.mAttributeId == OnOff::Attributes::OnOff::Id &&
+	    path.mEndpointId == Ntw::kEndpointPressFeedback && size >= 1) {
+		Ntw::Buttons::SetPressFeedback(*value != 0);
+	}
 	if (path.mClusterId == ModeSelect::Id && path.mAttributeId == ModeSelect::Attributes::CurrentMode::Id &&
 	    size >= 1) {
-		Ntw::DisplayModes::OnModeChanged(path.mEndpointId, *value);
-	}
+		if (path.mEndpointId == Ntw::kEndpointLedBrightness) {
+			Ntw::Leds::SetBrightness(*value);
+		} else if (Ntw::IsLedEndpoint(path.mEndpointId)) {
+			if (Ntw::ModeOptions::IsValid(path.mEndpointId, *value)) {
+				Ntw::Leds::SetMode(path.mEndpointId - Ntw::kEndpointFirstLed,
+						   static_cast<Ntw::Leds::Mode>(*value));
+			}
+		}
+#ifdef CONFIG_NTW_MOTION
+		else {
+			Ntw::DisplayModes::OnModeChanged(path.mEndpointId, *value);
+		}
 #endif
+	}
 }

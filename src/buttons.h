@@ -18,6 +18,9 @@ using ActivityHook = void (*)();
 
 bool Init(ActivityHook hook = nullptr);
 
+/** Any thread: flash a button's own LED briefly when it is pressed. */
+void SetPressFeedback(bool enabled);
+
 /** Momentary state of the pin, not debounced. Valid after Init(). */
 bool IsPressed(size_t button);
 

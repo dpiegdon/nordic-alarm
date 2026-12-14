@@ -81,6 +81,9 @@ def build(variant):
         layout += [("ep_occupancy.json", 1, "motion"), ("ep_tap.json", 1, "tap"),
                    ("ep_display_mode.json", 1, "displaymode"),
                    ("ep_display_brightness.json", 1, "displaybrightness")]
+    # settings of the LEDs, last so that they do not move the other endpoints
+    layout += [("ep_led_brightness.json", 1, "ledbrightness"),
+               ("ep_press_feedback.json", 1, "pressfeedback")]
 
     doc = load_fragment("file_header.json")
     sdk = matter_sdk_relative_to(cfg["zap"])
@@ -95,7 +98,9 @@ def build(variant):
         for n in range(count):
             type_index = len(endpoint_types)
             name = frag["name"] if suffix is None else f"{frag['name']}-{suffix}{n + 1}"
-            endpoint_types.append({"id": type_index + 1, **frag, "name": name})
+            # "@N@" in a fragment is the number of the endpoint within its kind
+            numbered = json.loads(json.dumps(frag).replace("@N@", str(n + 1)))
+            endpoint_types.append({"id": type_index + 1, **numbered, "name": name})
             endpoints.append({
                 "endpointTypeName": name,
                 "endpointTypeIndex": type_index,

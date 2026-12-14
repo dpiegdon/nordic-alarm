@@ -39,6 +39,41 @@
 		};
 	};
 
+	/* LEDs in the buttons, see the "leds" node. */
+	pwm0_default: pwm0_default {
+		group1 {
+			psels = <NRF_PSEL(PWM_OUT0, 0, 15)>,
+				<NRF_PSEL(PWM_OUT1, 0, 2)>,
+				<NRF_PSEL(PWM_OUT2, 0, 31)>,
+				<NRF_PSEL(PWM_OUT3, 0, 26)>;
+		};
+	};
+
+	pwm0_sleep: pwm0_sleep {
+		group1 {
+			psels = <NRF_PSEL(PWM_OUT0, 0, 15)>,
+				<NRF_PSEL(PWM_OUT1, 0, 2)>,
+				<NRF_PSEL(PWM_OUT2, 0, 31)>,
+				<NRF_PSEL(PWM_OUT3, 0, 26)>;
+			low-power-enable;
+		};
+	};
+
+	pwm1_default: pwm1_default {
+		group1 {
+			psels = <NRF_PSEL(PWM_OUT0, 0, 8)>,
+				<NRF_PSEL(PWM_OUT1, 0, 20)>;
+		};
+	};
+
+	pwm1_sleep: pwm1_sleep {
+		group1 {
+			psels = <NRF_PSEL(PWM_OUT0, 0, 8)>,
+				<NRF_PSEL(PWM_OUT1, 0, 20)>;
+			low-power-enable;
+		};
+	};
+
 	/* MPU9250 on J7. */
 	spi1_default: spi1_default {
 		group1 {

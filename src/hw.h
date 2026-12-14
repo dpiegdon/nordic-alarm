@@ -14,6 +14,9 @@
  *   + 1              tap (Generic Switch, momentary)
  *   + 2              display mode: off / on / sleep (Mode Select)
  *   + 3              display brightness (Mode Select)
+ * and last, on all boards:
+ *   + 0              brightness of the LEDs (Mode Select)
+ *   + 1              setting "button press feedback" (On/Off Plug-in Unit)
  */
 
 #pragma once
@@ -47,10 +50,13 @@ constexpr uint16_t kEndpointMotion = kEndpointAfterButtons;
 constexpr uint16_t kEndpointTap = kEndpointAfterButtons + 1;
 constexpr uint16_t kEndpointDisplayMode = kEndpointAfterButtons + 2;
 constexpr uint16_t kEndpointDisplayBrightness = kEndpointAfterButtons + 3;
-constexpr uint16_t kEndpointCount = kEndpointAfterButtons + 4;
+constexpr uint16_t kEndpointAfterMotion = kEndpointAfterButtons + 4;
 #else
-constexpr uint16_t kEndpointCount = kEndpointAfterButtons;
+constexpr uint16_t kEndpointAfterMotion = kEndpointAfterButtons;
 #endif
+constexpr uint16_t kEndpointLedBrightness = kEndpointAfterMotion;
+constexpr uint16_t kEndpointPressFeedback = kEndpointAfterMotion + 1;
+constexpr uint16_t kEndpointCount = kEndpointAfterMotion + 2;
 
 constexpr uint16_t LedEndpoint(size_t led)
 {

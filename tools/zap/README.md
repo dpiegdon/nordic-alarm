@@ -12,7 +12,8 @@ with `west zap-gui`; change the script or its fragments and regenerate.
 
 Endpoint layout (contiguous IDs): 0 root, 1 temperature, 2 humidity,
 3.. one On/Off Plug-in Unit per LED (a plain switch, so that controllers do
-not treat the signal LEDs as room lighting), then one Generic Switch per button; with
+not treat the signal LEDs as room lighting; plus a Mode Select cluster for the
+LED's pattern), then one Generic Switch per button; with
 `"motion": True` followed by an Occupancy Sensor, a Generic Switch for taps
 and two Mode Select endpoints for the display mode and brightness.
 

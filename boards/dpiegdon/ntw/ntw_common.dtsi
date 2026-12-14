@@ -12,6 +12,7 @@
 #include <nordic/nrf52840_qiaa.dtsi>
 #include "ntw-pinctrl.dtsi"
 #include <zephyr/dt-bindings/input/input-event-codes.h>
+#include <zephyr/dt-bindings/pwm/pwm.h>
 
 / {
 	chosen {
@@ -33,36 +34,38 @@
 	 * sync. The names printed on the PCB (LEFT, UP, DOWN, RIGHT, OK,
 	 * CANCEL) only identify the parts.
 	 */
+	/* Driven by PWM so that they can fade. The OK LED is on pwm0, which
+	 * is all the sensor variant needs. */
 	leds: leds {
-		compatible = "gpio-leds";
+		compatible = "pwm-leds";
 
 		led_left: led_left {
-			gpios = <&gpio0 2 GPIO_ACTIVE_HIGH>;
+			pwms = <&pwm0 1 PWM_MSEC(2) PWM_POLARITY_NORMAL>; /* P0.02 */
 			label = "LED 1 (SW3, white, in button LEFT)";
 		};
 
 		led_up: led_up {
-			gpios = <&gpio0 31 GPIO_ACTIVE_HIGH>;
+			pwms = <&pwm0 2 PWM_MSEC(2) PWM_POLARITY_NORMAL>; /* P0.31 */
 			label = "LED 2 (SW1, white, in button UP)";
 		};
 
 		led_down: led_down {
-			gpios = <&gpio0 26 GPIO_ACTIVE_HIGH>;
+			pwms = <&pwm0 3 PWM_MSEC(2) PWM_POLARITY_NORMAL>; /* P0.26 */
 			label = "LED 3 (SW4, white, in button DOWN)";
 		};
 
 		led_right: led_right {
-			gpios = <&gpio0 8 GPIO_ACTIVE_HIGH>;
+			pwms = <&pwm1 0 PWM_MSEC(2) PWM_POLARITY_NORMAL>; /* P0.08 */
 			label = "LED 4 (SW2, white, in button RIGHT)";
 		};
 
 		led_ok: led_ok {
-			gpios = <&gpio0 15 GPIO_ACTIVE_HIGH>;
+			pwms = <&pwm0 0 PWM_MSEC(2) PWM_POLARITY_NORMAL>; /* P0.15 */
 			label = "LED 5 (SW5, red, in button OK)";
 		};
 
 		led_cancel: led_cancel {
-			gpios = <&gpio0 20 GPIO_ACTIVE_HIGH>;
+			pwms = <&pwm1 1 PWM_MSEC(2) PWM_POLARITY_NORMAL>; /* P0.20 */
 			label = "LED 6 (SW6, blue, in button CANCEL)";
 		};
 	};
@@ -147,6 +150,22 @@
 	current-speed = <115200>;
 	pinctrl-0 = <&uart0_default>;
 	pinctrl-1 = <&uart0_sleep>;
+	pinctrl-names = "default", "sleep";
+};
+
+/* LEDs: OK, LEFT, UP, DOWN */
+&pwm0 {
+	status = "okay";
+	pinctrl-0 = <&pwm0_default>;
+	pinctrl-1 = <&pwm0_sleep>;
+	pinctrl-names = "default", "sleep";
+};
+
+/* LEDs: RIGHT, CANCEL */
+&pwm1 {
+	status = "okay";
+	pinctrl-0 = <&pwm1_default>;
+	pinctrl-1 = <&pwm1_sleep>;
 	pinctrl-names = "default", "sleep";
 };
 

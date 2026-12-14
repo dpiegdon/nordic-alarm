@@ -17,6 +17,7 @@
 #include "identity.h"
 #include "labels.h"
 #include "leds.h"
+#include "mode_options.h"
 #include "rssi.h"
 #ifdef CONFIG_NTW_MOTION
 #include "presence.h"
@@ -40,6 +41,7 @@
 #include <app/persistence/String.h>
 #include <app/server-cluster/ServerClusterInterfaceRegistry.h>
 #include <app/server/Server.h>
+#include <app-common/zap-generated/attributes/Accessors.h>
 #include <app-common/zap-generated/ids/Attributes.h>
 #include <app-common/zap-generated/ids/Clusters.h>
 #include <data-model-providers/codegen/CodegenDataModelProvider.h>
@@ -156,9 +158,7 @@ CHIP_ERROR PreServerInit()
 {
 	ReturnErrorOnFailure(Ntw::Identity::Init());
 	Ntw::Rssi::PreServerInit();
-#ifdef CONFIG_NTW_MOTION
-	Ntw::DisplayModes::PreServerInit();
-#endif
+	Ntw::ModeOptions::PreServerInit();
 
 	SetCommissionableDataProvider(&Ntw::Identity::CommissionableData());
 
@@ -198,6 +198,29 @@ CHIP_ERROR PostServerInit()
 	Ntw::Presence::PostServerInit();
 #endif
 	Ntw::Rssi::PostServerInit();
+
+	uint8_t ledBrightness = 0;
+	bool pressFeedback = true;
+
+	if (Clusters::ModeSelect::Attributes::CurrentMode::Get(Ntw::kEndpointLedBrightness, &ledBrightness) ==
+	    Protocols::InteractionModel::Status::Success) {
+		Ntw::Leds::SetBrightness(ledBrightness);
+	}
+	if (Clusters::OnOff::Attributes::OnOff::Get(Ntw::kEndpointPressFeedback, &pressFeedback) ==
+	    Protocols::InteractionModel::Status::Success) {
+		Ntw::Buttons::SetPressFeedback(pressFeedback);
+	}
+
+	/* The LEDs come up off, but remember their modes. */
+	for (size_t led = 0; led < Ntw::kLedCount; led++) {
+		uint8_t mode = 0;
+
+		if (Clusters::ModeSelect::Attributes::CurrentMode::Get(Ntw::LedEndpoint(led), &mode) ==
+			    Protocols::InteractionModel::Status::Success &&
+		    Ntw::ModeOptions::IsValid(Ntw::LedEndpoint(led), mode)) {
+			Ntw::Leds::SetMode(led, static_cast<Ntw::Leds::Mode>(mode));
+		}
+	}
 
 	/* Bluetooth name while pairing, so several unpaired boards can be
 	 * told apart in a scanner. */

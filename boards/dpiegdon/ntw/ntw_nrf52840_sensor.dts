@@ -20,6 +20,11 @@
 /delete-node/ &button_right;
 /delete-node/ &button_cancel;
 
+/* Only the OK LED is fitted, and that one is on pwm0. */
+&pwm1 {
+	status = "disabled";
+};
+
 / {
 	model = "NTW v1 (sensor only)";
 	compatible = "dpiegdon,ntw-sensor", "dpiegdon,ntw";

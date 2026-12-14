@@ -21,9 +21,6 @@ namespace Ntw::DisplayModes
 enum class Mode : uint8_t { Off = 0, On = 1, Sleep = 2 };
 enum class Brightness : uint8_t { Low = 0, Medium = 1, Full = 2 };
 
-/** Matter thread, before the server starts. */
-void PreServerInit();
-
 /** Matter thread, after the server has been initialised. */
 void PostServerInit(bool tapCanWake);
 

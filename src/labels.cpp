@@ -32,10 +32,16 @@ bool NameOf(EndpointId endpoint, char *name, size_t size)
 		snprintf(name, size, "%u", endpoint - Ntw::kEndpointFirstButton + 1u);
 		return true;
 	}
-#ifdef CONFIG_NTW_MOTION
 	const char *text = nullptr;
 
 	switch (endpoint) {
+	case Ntw::kEndpointLedBrightness:
+		text = "Signal LED brightness";
+		break;
+	case Ntw::kEndpointPressFeedback:
+		text = "Button press feedback";
+		break;
+#ifdef CONFIG_NTW_MOTION
 	case Ntw::kEndpointMotion:
 		text = "Motion";
 		break;
@@ -48,6 +54,7 @@ bool NameOf(EndpointId endpoint, char *name, size_t size)
 	case Ntw::kEndpointDisplayBrightness:
 		text = "Display brightness";
 		break;
+#endif
 	default:
 		break;
 	}
@@ -55,7 +62,6 @@ bool NameOf(EndpointId endpoint, char *name, size_t size)
 		Platform::CopyString(name, size, text);
 		return true;
 	}
-#endif
 	return false;
 }
 

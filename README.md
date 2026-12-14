@@ -8,7 +8,8 @@ Schematics and layout are in `hardware/`.
 In Home Assistant the board shows up as one device with
 
  * a temperature and a humidity sensor,
- * one switch per LED ("Signal LED 1..6", status LEDs),
+ * one switch per LED ("Signal LED 1..6", status LEDs) and a drop-down for
+   what it does while on: constant, blink, fade or heartbeat,
  * one event entity per button (triggers for automations),
  * two drop-down settings for the display: mode (off / on / sleep after
    30 s) and brightness (low / medium / full),
@@ -23,8 +24,8 @@ Two build variants:
 
 | Board target           | Hardware assumed                                  | Matter endpoints |
 |------------------------|---------------------------------------------------|------------------|
-| `ntw/nrf52840`         | everything; the MPU9250 is detected at start      | 19 (17 without MPU9250) |
-| `ntw/nrf52840/sensor`  | Si7020, OK button, OK LED. No display             | 5  |
+| `ntw/nrf52840`         | everything; the MPU9250 is detected at start      | 21 (19 without MPU9250) |
+| `ntw/nrf52840/sensor`  | Si7020, OK button, OK LED. No display             | 7  |
 
 
 Status
@@ -165,6 +166,8 @@ Using it in Home Assistant
 | 16 | – | taps (event entity) |
 | 17 | – | setting: display mode (drop-down) |
 | 18 | – | setting: display brightness (drop-down) |
+| 19 | 5 | setting: LED brightness (drop-down) |
+| 20 | 6 | setting: button press feedback (switch) |
 
 Buttons and their LEDs are numbered. The names printed on the PCB are not
 used towards Home Assistant:
@@ -189,7 +192,23 @@ Each button is an *event* entity with the event types `multi_press_1`
 A single press is reported once the double-press window (350 ms) has passed.
 
 The LEDs are plain on/off switches and stay off after a power cycle until
-switched again. The OK LED is also used for pairing/reset indication, which
+switched again. Each also has a drop-down "Signal LED n mode" that says
+what the LED does while it is switched on, remembered across restarts:
+
+| Mode | |
+|------|-|
+| Constant | steadily lit (the default) |
+| Blink | 1 Hz, half on, half off |
+| Fade | brightens and dims over 3 s, never quite dark |
+| Heartbeat | two quick beats every 1.2 s |
+
+One more drop-down, "Signal LED brightness" (low / medium / full, default
+full), dims all LEDs, for example at night. The switch "Button press
+feedback" (on by default) makes a button's own LED flash for a moment when
+the button is pressed: lit if the LED is off, dark if it is on.
+
+LEDs in the same mode move in step. The patterns are made on the board
+(hardware PWM), so an automation only switches the LED on and off. The OK LED is also used for pairing/reset indication, which
 takes priority while active. Buttons do not drive their LEDs locally. That
 is left to automations.
 
