@@ -107,7 +107,7 @@ int main(int argc, char **argv)
 	v.net = UI_NET_CONNECTING;
 	v.second = 2;
 	clock("clock_name_32", v);
-	v.name = "Bad\x01name \xc3\xa4\xff\xc2\xb0 end";
+	v.name = "K\xc3\xbc" "che \xc3\x84\xc3\x96\xc3\x9c\xc3\xa4\xc3\xb6\xc3\xbc\xc3\x9f \x01\xff\xc2\xb0 \xc3\xa9";
 	v.net = UI_NET_UNPAIRED;
 	clock("clock_name_nonascii", v);
 	for (int i = 0; i < 10; i++) {

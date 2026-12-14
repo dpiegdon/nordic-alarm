@@ -6,8 +6,9 @@
  *  - UI_FONT_SMALL:  proportional 5x7 (cap height 7, descent 2)
  *  - UI_FONT_MEDIUM: the small font upscaled 2x with Scale2x edge smoothing
  *                    (cap height 14, descent 4)
- * Strings are ASCII; UTF-8 "\xc2\xb0" (U+00B0) and Latin-1 0xb0 render as a
- * degree sign, other non-ASCII bytes as '?'.
+ * Strings are UTF-8. Beyond ASCII there are glyphs for the degree sign
+ * (also as Latin-1 0xb0) and the German umlauts and sharp s; any other
+ * character renders as one '?'.
  */
 #ifndef UI_FONT_H_
 #define UI_FONT_H_
@@ -21,8 +22,15 @@ extern "C" {
 #endif
 
 #define FONT_SMALL_ROWS        9
-#define FONT_SMALL_NUM_GLYPHS  96   /* 0x20..0x7e, then the extras */
+#define FONT_SMALL_NUM_GLYPHS  103  /* 0x20..0x7e, then the extras */
 #define FONT_GLYPH_DEGREE      95
+#define FONT_GLYPH_A_UMLAUT_LC 96
+#define FONT_GLYPH_O_UMLAUT_LC 97
+#define FONT_GLYPH_U_UMLAUT_LC 98
+#define FONT_GLYPH_A_UMLAUT_UC 99
+#define FONT_GLYPH_O_UMLAUT_UC 100
+#define FONT_GLYPH_U_UMLAUT_UC 101
+#define FONT_GLYPH_SHARP_S     102
 
 struct font_glyph {
 	uint8_t width;                  /* in pixels, <= 8 */
@@ -50,7 +58,7 @@ int text_width(enum ui_font f, const char *s);
 int text_draw_n(struct fb *fb, int x, int y, enum ui_font f, const char *s, int n);
 int text_draw(struct fb *fb, int x, int y, enum ui_font f, const char *s);
 /* Number of leading bytes of s (at most n, n < 0: whole string) that fit
- * into max_w pixels; never splits a multi-byte degree sign. */
+ * into max_w pixels; never splits a multi-byte character. */
 int text_fit_n(enum ui_font f, const char *s, int n, int max_w);
 int text_fit(enum ui_font f, const char *s, int max_w);
 

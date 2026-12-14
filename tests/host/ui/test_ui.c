@@ -206,6 +206,15 @@ static void test_text_basics(void)
 	CHECK(text_width(UI_FONT_SMALL, "\xc2\xb0") == text_width(UI_FONT_SMALL, "\xb0"),
 	      "utf8 vs latin1 degree");
 	CHECK(text_width(UI_FONT_SMALL, "\xc2") > 0, "lone lead byte renders '?'");
+	CHECK(text_width(UI_FONT_SMALL, "\xc3\xbc") == text_width(UI_FONT_SMALL, "u"), "u umlaut is one glyph");
+	CHECK(text_width(UI_FONT_SMALL, "K\xc3\xbc" "che") == text_width(UI_FONT_SMALL, "Kuche"), "umlaut in a word");
+	CHECK(text_width(UI_FONT_SMALL, "\xc3\x84\xc3\x96\xc3\x9c\xc3\xa4\xc3\xb6\xc3\x9f") ==
+		      text_width(UI_FONT_SMALL, "AOUaoB"),
+	      "all umlauts are single glyphs");
+	CHECK(text_width(UI_FONT_SMALL, "\xc3\xa9") == text_width(UI_FONT_SMALL, "?"), "unknown 2-byte char is one '?'");
+	CHECK(text_width(UI_FONT_SMALL, "\xe2\x82\xac") == text_width(UI_FONT_SMALL, "?"),
+	      "unknown 3-byte char is one '?'");
+	CHECK(text_fit(UI_FONT_SMALL, "\xc3\xbc\xc3\xbc", 5) == 2, "fit does not split an umlaut");
 	CHECK(text_fit(UI_FONT_SMALL, "00000", 11) == 2, "fit");
 	CHECK(text_fit(UI_FONT_SMALL, "00000", 4) == 0, "fit none");
 

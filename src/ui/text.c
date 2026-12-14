@@ -31,12 +31,44 @@ static int next_glyph(const char *s, int *i, int n)
 	if (c >= 0x20 && c < 0x7f) {
 		return c - 0x20;
 	}
-	if (c == 0xc2 && *i < n && (unsigned char)s[*i] == 0xb0) {
-		(*i)++;
-		return FONT_GLYPH_DEGREE;
-	}
 	if (c == 0xb0) {
-		return FONT_GLYPH_DEGREE;
+		return FONT_GLYPH_DEGREE; /* Latin-1 */
+	}
+	if (c >= 0xc0 && c < 0xf8) {
+		/* UTF-8 lead byte: take its continuation bytes along, so
+		 * that an unknown character is one '?' and not several. */
+		int more = c < 0xe0 ? 1 : c < 0xf0 ? 2 : 3;
+		int first = -1;
+
+		while (more-- > 0 && *i < n && ((unsigned char)s[*i] & 0xc0) == 0x80) {
+			if (first < 0) {
+				first = (unsigned char)s[*i];
+			}
+			(*i)++;
+		}
+		if (c == 0xc2 && first == 0xb0) {
+			return FONT_GLYPH_DEGREE;
+		}
+		if (c == 0xc3) {
+			switch (first) {
+			case 0xa4:
+				return FONT_GLYPH_A_UMLAUT_LC;
+			case 0xb6:
+				return FONT_GLYPH_O_UMLAUT_LC;
+			case 0xbc:
+				return FONT_GLYPH_U_UMLAUT_LC;
+			case 0x84:
+				return FONT_GLYPH_A_UMLAUT_UC;
+			case 0x96:
+				return FONT_GLYPH_O_UMLAUT_UC;
+			case 0x9c:
+				return FONT_GLYPH_U_UMLAUT_UC;
+			case 0x9f:
+				return FONT_GLYPH_SHARP_S;
+			default:
+				break;
+			}
+		}
 	}
 	return '?' - 0x20;
 }
