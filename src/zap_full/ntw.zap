@@ -13138,60 +13138,44 @@
     },
     {
       "id": 21,
-      "name": "MA-onoffpluginunit-pressfeedback1",
+      "name": "MA-modeselect-pressfeedback1",
       "deviceTypeRef": {
-        "code": 266,
+        "code": 39,
         "profileId": 259,
-        "label": "MA-onoffpluginunit",
-        "name": "MA-onoffpluginunit",
+        "label": "MA-modeselect",
+        "name": "MA-modeselect",
         "deviceTypeOrder": 0
       },
       "deviceTypes": [
         {
-          "code": 266,
+          "code": 39,
           "profileId": 259,
-          "label": "MA-onoffpluginunit",
-          "name": "MA-onoffpluginunit",
+          "label": "MA-modeselect",
+          "name": "MA-modeselect",
           "deviceTypeOrder": 0
         }
       ],
       "deviceVersions": [
-        4
+        1
       ],
       "deviceIdentifiers": [
-        266
+        39
       ],
-      "deviceTypeName": "MA-onoffpluginunit",
-      "deviceTypeCode": 266,
+      "deviceTypeName": "MA-modeselect",
+      "deviceTypeCode": 39,
       "deviceTypeProfileId": 259,
       "clusters": [
         {
-          "name": "On/Off",
-          "code": 6,
+          "name": "Mode Select",
+          "code": 80,
           "mfgCode": null,
-          "define": "ON_OFF_CLUSTER",
+          "define": "MODE_SELECT_CLUSTER",
           "side": "server",
           "enabled": 1,
           "commands": [
             {
-              "name": "Off",
+              "name": "ChangeToMode",
               "code": 0,
-              "mfgCode": null,
-              "source": "client",
-              "isIncoming": 1,
-              "isEnabled": 1
-            },
-            {
-              "name": "On",
-              "code": 1,
-              "mfgCode": null,
-              "source": "client",
-              "isIncoming": 1,
-              "isEnabled": 1
-            },
-            {
-              "name": "Toggle",
-              "code": 2,
               "mfgCode": null,
               "source": "client",
               "isIncoming": 1,
@@ -13200,19 +13184,67 @@
           ],
           "attributes": [
             {
-              "name": "OnOff",
+              "name": "Description",
               "code": 0,
               "mfgCode": null,
               "side": "server",
-              "type": "boolean",
+              "type": "char_string",
+              "included": 1,
+              "storageOption": "RAM",
+              "singleton": 0,
+              "bounded": 0,
+              "defaultValue": "Button press feedback",
+              "reportable": 1,
+              "minInterval": 1,
+              "maxInterval": 65534,
+              "reportableChange": 0
+            },
+            {
+              "name": "StandardNamespace",
+              "code": 1,
+              "mfgCode": null,
+              "side": "server",
+              "type": "enum16",
+              "included": 1,
+              "storageOption": "RAM",
+              "singleton": 0,
+              "bounded": 0,
+              "defaultValue": "0",
+              "reportable": 1,
+              "minInterval": 1,
+              "maxInterval": 65534,
+              "reportableChange": 0
+            },
+            {
+              "name": "SupportedModes",
+              "code": 2,
+              "mfgCode": null,
+              "side": "server",
+              "type": "array",
+              "included": 1,
+              "storageOption": "External",
+              "singleton": 0,
+              "bounded": 0,
+              "defaultValue": null,
+              "reportable": 1,
+              "minInterval": 1,
+              "maxInterval": 65534,
+              "reportableChange": 0
+            },
+            {
+              "name": "CurrentMode",
+              "code": 3,
+              "mfgCode": null,
+              "side": "server",
+              "type": "int8u",
               "included": 1,
               "storageOption": "NVM",
               "singleton": 0,
               "bounded": 0,
-              "defaultValue": "0x01",
+              "defaultValue": "1",
               "reportable": 1,
-              "minInterval": 0,
-              "maxInterval": 65344,
+              "minInterval": 1,
+              "maxInterval": 65534,
               "reportableChange": 0
             },
             {
@@ -13289,10 +13321,10 @@
               "storageOption": "RAM",
               "singleton": 0,
               "bounded": 0,
-              "defaultValue": "6",
+              "defaultValue": "2",
               "reportable": 1,
-              "minInterval": 0,
-              "maxInterval": 65344,
+              "minInterval": 1,
+              "maxInterval": 65534,
               "reportableChange": 0
             }
           ]
@@ -13674,7 +13706,7 @@
       "parentEndpointIdentifier": null
     },
     {
-      "endpointTypeName": "MA-onoffpluginunit-pressfeedback1",
+      "endpointTypeName": "MA-modeselect-pressfeedback1",
       "endpointTypeIndex": 20,
       "profileId": 259,
       "endpointId": 20,

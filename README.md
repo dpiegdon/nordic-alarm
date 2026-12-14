@@ -167,7 +167,7 @@ Using it in Home Assistant
 | 17 | – | setting: display mode (drop-down) |
 | 18 | – | setting: display brightness (drop-down) |
 | 19 | 5 | setting: LED brightness (drop-down) |
-| 20 | 6 | setting: button press feedback (switch) |
+| 20 | 6 | setting: button press feedback (drop-down) |
 
 Buttons and their LEDs are numbered. The names printed on the PCB are not
 used towards Home Assistant:
@@ -203,8 +203,9 @@ what the LED does while it is switched on, remembered across restarts:
 | Heartbeat | two quick beats every 1.2 s |
 
 One more drop-down, "Signal LED brightness" (low / medium / full, default
-full), dims all LEDs, for example at night. The switch "Button press
-feedback" (on by default) makes a button's own LED flash for a moment when
+full), dims all LEDs, for example at night. The setting "Button press
+feedback" (a drop-down with off / on, so that Home Assistant lists it under
+configuration; on by default) makes a button's own LED flash for a moment when
 the button is pressed: lit if the LED is off, dark if it is on.
 
 LEDs in the same mode move in step. The patterns are made on the board

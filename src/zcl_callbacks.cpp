@@ -31,13 +31,11 @@ void MatterPostAttributeChangeCallback(const app::ConcreteAttributePath &path, u
 	    Ntw::IsLedEndpoint(path.mEndpointId) && size >= 1) {
 		Ntw::Leds::SetOn(path.mEndpointId - Ntw::kEndpointFirstLed, *value != 0);
 	}
-	if (path.mClusterId == OnOff::Id && path.mAttributeId == OnOff::Attributes::OnOff::Id &&
-	    path.mEndpointId == Ntw::kEndpointPressFeedback && size >= 1) {
-		Ntw::Buttons::SetPressFeedback(*value != 0);
-	}
 	if (path.mClusterId == ModeSelect::Id && path.mAttributeId == ModeSelect::Attributes::CurrentMode::Id &&
 	    size >= 1) {
-		if (path.mEndpointId == Ntw::kEndpointLedBrightness) {
+		if (path.mEndpointId == Ntw::kEndpointPressFeedback) {
+			Ntw::Buttons::SetPressFeedback(*value != 0);
+		} else if (path.mEndpointId == Ntw::kEndpointLedBrightness) {
 			Ntw::Leds::SetBrightness(*value);
 		} else if (Ntw::IsLedEndpoint(path.mEndpointId)) {
 			if (Ntw::ModeOptions::IsValid(path.mEndpointId, *value)) {

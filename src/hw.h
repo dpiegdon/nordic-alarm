@@ -16,7 +16,7 @@
  *   + 3              display brightness (Mode Select)
  * and last, on all boards:
  *   + 0              brightness of the LEDs (Mode Select)
- *   + 1              setting "button press feedback" (On/Off Plug-in Unit)
+ *   + 1              setting "button press feedback" (Mode Select: off / on)
  */
 
 #pragma once

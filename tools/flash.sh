@@ -49,7 +49,7 @@ fi
 
 read -r id0 id1 < <(awk '/^10000060 = /{print $3, $4}' "$log")
 [ -n "${id0:-}" ] && [ -n "${id1:-}" ] || { cat "$log" >&2; echo "could not read the chip ID" >&2; exit 1; }
-grep -q 'Flash download: Bank 0' "$log" && echo "Flashed $variant firmware." \
+grep 'Flash download: Bank 0' "$log" | grep -qv 'Skipped' && echo "Flashed $variant firmware." \
 	|| echo "Flash contents were already up to date ($variant firmware)."
 
 echo

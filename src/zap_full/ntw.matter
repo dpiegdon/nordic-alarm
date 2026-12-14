@@ -3146,21 +3146,8 @@ endpoint 19 {
   }
 }
 endpoint 20 {
-  device type ma_onoffpluginunit = 266, version 4;
+  device type ma_modeselect = 39, version 1;
 
-
-  server cluster OnOff {
-    persist  attribute onOff default = 0x01;
-    callback attribute generatedCommandList;
-    callback attribute acceptedCommandList;
-    callback attribute attributeList;
-    ram      attribute featureMap default = 0;
-    ram      attribute clusterRevision default = 6;
-
-    handle command Off;
-    handle command On;
-    handle command Toggle;
-  }
 
   server cluster Descriptor {
     callback attribute deviceTypeList;
@@ -3178,5 +3165,19 @@ endpoint 20 {
     callback attribute labelList;
     callback attribute featureMap;
     callback attribute clusterRevision;
+  }
+
+  server cluster ModeSelect {
+    ram      attribute description default = "Button press feedback";
+    ram      attribute standardNamespace default = 0;
+    callback attribute supportedModes;
+    persist  attribute currentMode default = 1;
+    callback attribute generatedCommandList;
+    callback attribute acceptedCommandList;
+    callback attribute attributeList;
+    ram      attribute featureMap default = 0;
+    ram      attribute clusterRevision default = 2;
+
+    handle command ChangeToMode;
   }
 }

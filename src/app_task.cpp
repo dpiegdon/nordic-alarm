@@ -200,15 +200,15 @@ CHIP_ERROR PostServerInit()
 	Ntw::Rssi::PostServerInit();
 
 	uint8_t ledBrightness = 0;
-	bool pressFeedback = true;
+	uint8_t pressFeedback = 1;
 
 	if (Clusters::ModeSelect::Attributes::CurrentMode::Get(Ntw::kEndpointLedBrightness, &ledBrightness) ==
 	    Protocols::InteractionModel::Status::Success) {
 		Ntw::Leds::SetBrightness(ledBrightness);
 	}
-	if (Clusters::OnOff::Attributes::OnOff::Get(Ntw::kEndpointPressFeedback, &pressFeedback) ==
+	if (Clusters::ModeSelect::Attributes::CurrentMode::Get(Ntw::kEndpointPressFeedback, &pressFeedback) ==
 	    Protocols::InteractionModel::Status::Success) {
-		Ntw::Buttons::SetPressFeedback(pressFeedback);
+		Ntw::Buttons::SetPressFeedback(pressFeedback != 0);
 	}
 
 	/* The LEDs come up off, but remember their modes. */

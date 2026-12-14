@@ -223,6 +223,32 @@
       's',                                                                     \
       's',                                                                     \
                                                                                \
+      /* Endpoint: 20, Cluster: Mode Select (server), big-endian */            \
+                                                                               \
+      /* 157 - Description, */                                                 \
+      21,                                                                      \
+      'B',                                                                     \
+      'u',                                                                     \
+      't',                                                                     \
+      't',                                                                     \
+      'o',                                                                     \
+      'n',                                                                     \
+      ' ',                                                                     \
+      'p',                                                                     \
+      'r',                                                                     \
+      'e',                                                                     \
+      's',                                                                     \
+      's',                                                                     \
+      ' ',                                                                     \
+      'f',                                                                     \
+      'e',                                                                     \
+      'e',                                                                     \
+      'd',                                                                     \
+      'b',                                                                     \
+      'a',                                                                     \
+      'c',                                                                     \
+      'k',                                                                     \
+                                                                               \
   }
 
 #else // !CHIP_CONFIG_BIG_ENDIAN_TARGET
@@ -422,11 +448,37 @@
       's',                                                                     \
       's',                                                                     \
                                                                                \
+      /* Endpoint: 20, Cluster: Mode Select (server), little-endian */         \
+                                                                               \
+      /* 157 - Description, */                                                 \
+      21,                                                                      \
+      'B',                                                                     \
+      'u',                                                                     \
+      't',                                                                     \
+      't',                                                                     \
+      'o',                                                                     \
+      'n',                                                                     \
+      ' ',                                                                     \
+      'p',                                                                     \
+      'r',                                                                     \
+      'e',                                                                     \
+      's',                                                                     \
+      's',                                                                     \
+      ' ',                                                                     \
+      'f',                                                                     \
+      'e',                                                                     \
+      'e',                                                                     \
+      'd',                                                                     \
+      'b',                                                                     \
+      'a',                                                                     \
+      'c',                                                                     \
+      'k',                                                                     \
+                                                                               \
   }
 
 #endif // CHIP_CONFIG_BIG_ENDIAN_TARGET
 
-#define GENERATED_DEFAULTS_COUNT (9)
+#define GENERATED_DEFAULTS_COUNT (10)
 
 // This is an array of EmberAfAttributeMinMaxValue structures.
 #define GENERATED_MIN_MAX_DEFAULT_COUNT 0
@@ -435,7 +487,7 @@
   }
 
 // This is an array of EmberAfAttributeMetadata structures.
-#define GENERATED_ATTRIBUTE_COUNT 488
+#define GENERATED_ATTRIBUTE_COUNT 491
 #define GENERATED_ATTRIBUTES                                                   \
   {                                                                            \
                                                                                \
@@ -1935,15 +1987,6 @@
       {ZAP_SIMPLE_DEFAULT(2), 0x0000FFFD, 2, ZAP_TYPE(INT16U),                 \
        ZAP_ATTRIBUTE_MASK(READABLE)}, /* ClusterRevision */                    \
                                                                                \
-      /* Endpoint: 20, Cluster: On/Off (server) */                             \
-      {ZAP_SIMPLE_DEFAULT(0x01), 0x00000000, 1, ZAP_TYPE(BOOLEAN),             \
-       ZAP_ATTRIBUTE_MASK(TOKENIZE) |                                          \
-           ZAP_ATTRIBUTE_MASK(READABLE)}, /* OnOff */                          \
-      {ZAP_SIMPLE_DEFAULT(0), 0x0000FFFC, 4, ZAP_TYPE(BITMAP32),               \
-       ZAP_ATTRIBUTE_MASK(READABLE)}, /* FeatureMap */                         \
-      {ZAP_SIMPLE_DEFAULT(6), 0x0000FFFD, 2, ZAP_TYPE(INT16U),                 \
-       ZAP_ATTRIBUTE_MASK(READABLE)}, /* ClusterRevision */                    \
-                                                                               \
       /* Endpoint: 20, Cluster: Descriptor (server) */                         \
       {ZAP_EMPTY_DEFAULT(), 0x00000000, 0, ZAP_TYPE(ARRAY),                    \
        ZAP_ATTRIBUTE_MASK(EXTERNAL_STORAGE) |                                  \
@@ -1974,6 +2017,23 @@
       {ZAP_EMPTY_DEFAULT(), 0x0000FFFD, 2, ZAP_TYPE(INT16U),                   \
        ZAP_ATTRIBUTE_MASK(EXTERNAL_STORAGE) |                                  \
            ZAP_ATTRIBUTE_MASK(READABLE)}, /* ClusterRevision */                \
+                                                                               \
+      /* Endpoint: 20, Cluster: Mode Select (server) */                        \
+      {ZAP_LONG_DEFAULTS_INDEX(157), 0x00000000, 65, ZAP_TYPE(CHAR_STRING),    \
+       ZAP_ATTRIBUTE_MASK(READABLE)}, /* Description */                        \
+      {ZAP_SIMPLE_DEFAULT(0), 0x00000001, 2, ZAP_TYPE(ENUM16),                 \
+       ZAP_ATTRIBUTE_MASK(READABLE) |                                          \
+           ZAP_ATTRIBUTE_MASK(NULLABLE)}, /* StandardNamespace */              \
+      {ZAP_EMPTY_DEFAULT(), 0x00000002, 0, ZAP_TYPE(ARRAY),                    \
+       ZAP_ATTRIBUTE_MASK(EXTERNAL_STORAGE) |                                  \
+           ZAP_ATTRIBUTE_MASK(READABLE)}, /* SupportedModes */                 \
+      {ZAP_SIMPLE_DEFAULT(1), 0x00000003, 1, ZAP_TYPE(INT8U),                  \
+       ZAP_ATTRIBUTE_MASK(TOKENIZE) |                                          \
+           ZAP_ATTRIBUTE_MASK(READABLE)}, /* CurrentMode */                    \
+      {ZAP_SIMPLE_DEFAULT(0), 0x0000FFFC, 4, ZAP_TYPE(BITMAP32),               \
+       ZAP_ATTRIBUTE_MASK(READABLE)}, /* FeatureMap */                         \
+      {ZAP_SIMPLE_DEFAULT(2), 0x0000FFFD, 2, ZAP_TYPE(INT16U),                 \
+       ZAP_ATTRIBUTE_MASK(READABLE)}, /* ClusterRevision */                    \
   }
 
 // clang-format off
@@ -2255,11 +2315,9 @@
   /*   AcceptedCommandList (index=122) */ \
   0x00000000 /* ChangeToMode */, \
   chip::kInvalidCommandId /* end of list */, \
-  /* Endpoint: 20, Cluster: On/Off (server) */\
+  /* Endpoint: 20, Cluster: Mode Select (server) */\
   /*   AcceptedCommandList (index=124) */ \
-  0x00000000 /* Off */, \
-  0x00000001 /* On */, \
-  0x00000002 /* Toggle */, \
+  0x00000000 /* ChangeToMode */, \
   chip::kInvalidCommandId /* end of list */, \
 }
 
@@ -3310,22 +3368,9 @@
       .eventCount = 0, \
     },\
   { \
-      /* Endpoint: 20, Cluster: On/Off (server) */ \
-      .clusterId = 0x00000006, \
-      .attributes = ZAP_ATTRIBUTE_INDEX(476), \
-      .attributeCount = 3, \
-      .clusterSize = 7, \
-      .mask = ZAP_CLUSTER_MASK(SERVER) | ZAP_CLUSTER_MASK(INIT_FUNCTION) | ZAP_CLUSTER_MASK(SHUTDOWN_FUNCTION), \
-      .functions = chipFuncArrayOnOffServer, \
-      .acceptedCommandList = ZAP_GENERATED_COMMANDS_INDEX( 124 ), \
-      .generatedCommandList = nullptr, \
-      .eventList = nullptr, \
-      .eventCount = 0, \
-    },\
-  { \
       /* Endpoint: 20, Cluster: Descriptor (server) */ \
       .clusterId = 0x0000001D, \
-      .attributes = ZAP_ATTRIBUTE_INDEX(479), \
+      .attributes = ZAP_ATTRIBUTE_INDEX(476), \
       .attributeCount = 6, \
       .clusterSize = 0, \
       .mask = ZAP_CLUSTER_MASK(SERVER), \
@@ -3338,12 +3383,25 @@
   { \
       /* Endpoint: 20, Cluster: Fixed Label (server) */ \
       .clusterId = 0x00000040, \
-      .attributes = ZAP_ATTRIBUTE_INDEX(485), \
+      .attributes = ZAP_ATTRIBUTE_INDEX(482), \
       .attributeCount = 3, \
       .clusterSize = 0, \
       .mask = ZAP_CLUSTER_MASK(SERVER), \
       .functions = NULL, \
       .acceptedCommandList = nullptr, \
+      .generatedCommandList = nullptr, \
+      .eventList = nullptr, \
+      .eventCount = 0, \
+    },\
+  { \
+      /* Endpoint: 20, Cluster: Mode Select (server) */ \
+      .clusterId = 0x00000050, \
+      .attributes = ZAP_ATTRIBUTE_INDEX(485), \
+      .attributeCount = 6, \
+      .clusterSize = 74, \
+      .mask = ZAP_CLUSTER_MASK(SERVER) | ZAP_CLUSTER_MASK(INIT_FUNCTION) | ZAP_CLUSTER_MASK(PRE_ATTRIBUTE_CHANGED_FUNCTION), \
+      .functions = chipFuncArrayModeSelectServer, \
+      .acceptedCommandList = ZAP_GENERATED_COMMANDS_INDEX( 124 ), \
       .generatedCommandList = nullptr, \
       .eventList = nullptr, \
       .eventCount = 0, \
@@ -3367,7 +3425,7 @@
       {ZAP_CLUSTER_INDEX(62), 3, 9},  {ZAP_CLUSTER_INDEX(65), 3, 3},           \
       {ZAP_CLUSTER_INDEX(68), 3, 8},  {ZAP_CLUSTER_INDEX(71), 3, 74},          \
       {ZAP_CLUSTER_INDEX(74), 3, 74}, {ZAP_CLUSTER_INDEX(77), 3, 74},          \
-      {ZAP_CLUSTER_INDEX(80), 3, 7},                                           \
+      {ZAP_CLUSTER_INDEX(80), 3, 74},                                          \
   }
 
 // Largest attribute size is needed for various buffers
@@ -3380,7 +3438,7 @@ static_assert(ATTRIBUTE_LARGEST <= CHIP_CONFIG_MAX_ATTRIBUTE_STORE_ELEMENT_SIZE,
 #define ATTRIBUTE_SINGLETONS_SIZE (0)
 
 // Total size of attribute storage
-#define ATTRIBUTE_MAX_SIZE (824)
+#define ATTRIBUTE_MAX_SIZE (891)
 
 // Number of fixed endpoints
 #define FIXED_ENDPOINT_COUNT (21)
@@ -3405,7 +3463,7 @@ static_assert(ATTRIBUTE_LARGEST <= CHIP_CONFIG_MAX_ATTRIBUTE_STORE_ELEMENT_SIZE,
    {0x0000010A, 4}, {0x0000000F, 3}, {0x0000000F, 3}, {0x0000000F, 3},         \
    {0x0000000F, 3}, {0x0000000F, 3}, {0x0000000F, 3}, {0x00000107, 4},         \
    {0x0000000F, 3}, {0x00000027, 1}, {0x00000027, 1}, {0x00000027, 1},         \
-   {0x0000010A, 4}}
+   {0x00000027, 1}}
 
 // Array of device type offsets
 #define FIXED_DEVICE_TYPE_OFFSETS                                              \

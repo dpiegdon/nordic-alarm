@@ -45,6 +45,11 @@ const Option sLedBrightnessOptions[] = {
 	MakeOption("Full", 2),
 };
 
+const Option sPressFeedbackOptions[] = {
+	MakeOption("Off", 0),
+	MakeOption("On", 1),
+};
+
 #ifdef CONFIG_NTW_MOTION
 const Option sDisplayModeOptions[] = {
 	MakeOption("Off", Ntw::DisplayModes::Mode::Off),
@@ -69,6 +74,10 @@ public:
 		if (endpoint == Ntw::kEndpointLedBrightness) {
 			return ModeOptionsProvider(sLedBrightnessOptions,
 						   sLedBrightnessOptions + ARRAY_SIZE(sLedBrightnessOptions));
+		}
+		if (endpoint == Ntw::kEndpointPressFeedback) {
+			return ModeOptionsProvider(sPressFeedbackOptions,
+						   sPressFeedbackOptions + ARRAY_SIZE(sPressFeedbackOptions));
 		}
 #ifdef CONFIG_NTW_MOTION
 		if (endpoint == Ntw::kEndpointDisplayMode) {
