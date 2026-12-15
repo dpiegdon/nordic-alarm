@@ -33,7 +33,8 @@ hex="$ROOT/build/$variant/matter-ntw/zephyr/zephyr.hex"
 version="$("$ROOT/tools/version.sh")"
 case "$variant" in debug-*) version="$version-debug" ;; esac
 bin="${hex%.hex}.bin"
-if [ -f "$bin" ] && ! strings -a "$bin" | grep -q -x -F -- "$version"; then
+# (no grep -q: it would end the pipe early and fail it under pipefail)
+if [ -f "$bin" ] && ! strings -a "$bin" | grep -x -F -- "$version" > /dev/null; then
 	echo "build/$variant does not report version $version: rebuild it with 'west build -p always ...'" >&2
 	exit 1
 fi
