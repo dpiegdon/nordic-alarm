@@ -26,17 +26,18 @@ jlink_opts=(${NTW_JLINK_OPTS:-} "$@")
 hex="$ROOT/build/$variant/matter-ntw/zephyr/zephyr.hex"
 [ -f "$hex" ] || { echo "no build found: $hex" >&2; exit 1; }
 
-# The Matter library is not rebuilt when only VERSION changes, and it holds
-# the version the device reports. Refuse a build that reports another one.
-version="$(awk -F' *= *' '
-	$1 == "VERSION_MAJOR" { major = $2 } $1 == "VERSION_MINOR" { minor = $2 }
-	$1 == "PATCHLEVEL" { patch = $2 } $1 == "VERSION_TWEAK" { tweak = $2 }
-	END { printf "%d.%d.%d+%d", major, minor, patch, tweak }' "$ROOT/VERSION")"
+# The version a build reports (VERSION and the git commit, see version.sh) is
+# fixed when its directory is configured, and the Matter library that holds
+# it is not rebuilt afterwards. Refuse a build that reports something else
+# than the current source would.
+version="$("$ROOT/tools/version.sh")"
+case "$variant" in debug-*) version="$version-debug" ;; esac
 bin="${hex%.hex}.bin"
-if [ -f "$bin" ] && ! grep -a -q -F "$version" "$bin"; then
+if [ -f "$bin" ] && ! strings -a "$bin" | grep -q -x -F -- "$version"; then
 	echo "build/$variant does not report version $version: rebuild it with 'west build -p always ...'" >&2
 	exit 1
 fi
+echo "Version: $version"
 
 command -v JLinkExe >/dev/null || { echo "JLinkExe not in PATH (source env.sh?)" >&2; exit 1; }
 

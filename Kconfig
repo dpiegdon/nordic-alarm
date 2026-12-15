@@ -140,12 +140,16 @@ config NTW_DEBUG_BUILD
 	bool "Report the firmware version with the suffix -debug"
 	help
 	  Lets a controller tell the debug build (see debug/) from the
-	  release of the same version.
+	  normal build of the same source.
+
+# The version reported to the controller. Only a build of a tagged release
+# ends in "+0", any other names its git commit; see tools/version.sh.
+NTW_VERSION := $(shell,$(APPLICATION_SOURCE_DIR)/tools/version.sh)
 
 config CHIP_DEVICE_SOFTWARE_VERSION_STRING
 	string
-	default "$(APP_VERSION_EXTENDED_STRING)-debug"
-	depends on NTW_DEBUG_BUILD
+	default "$(NTW_VERSION)-debug" if NTW_DEBUG_BUILD
+	default "$(NTW_VERSION)"
 
 config NTW_TZ_FALLBACK_OFFSET_MIN
 	int "Fallback UTC offset in minutes"

@@ -56,10 +56,11 @@ The images are `build/full/matter-ntw/zephyr/zephyr.hex` and
 `build/sensor/matter-ntw/zephyr/zephyr.hex` (about 780 kB of the 992 kB
 available).
 
-After changing `VERSION`, build from scratch (`west build -p always ...`).
-An incremental build does not rebuild the Matter library, and the firmware
-would keep reporting the old version to the controller. `tools/flash.sh`
-refuses to flash such a build.
+Before flashing, build from scratch (`west build -p always ...`) whenever
+`VERSION` or the git commit has changed. The version a build reports is
+fixed when its directory is configured, and an incremental build does not
+rebuild the Matter library that holds it. `tools/flash.sh` refuses a build
+that reports another version than the current source would.
 
 ### Debug build
 
@@ -88,7 +89,7 @@ Do not leave it on a board in use: the shell asks for no password, and
 `ot dataset active` prints the Thread network key. The UART header is
 silent in this build, and what is logged before a terminal opens the port
 is lost. It reports its version with the suffix `-debug`, e.g.
-`0.5.2+0-debug`, and uses about 876 kB of flash. The USB IDs are pid.codes' test IDs.
+`0.5.2+1a2b3c4-debug`, and uses about 876 kB of flash. The USB IDs are pid.codes' test IDs.
 
 The release build has neither the shell nor USB.
 
@@ -294,8 +295,19 @@ strength", which is disabled by default.
 
 ### Firmware version
 
-The version is set in the file `VERSION` and reported to Home Assistant
-(device page, "Firmware"). The start-up log also names the git commit.
+The number is set in the file `VERSION`. What a board reports to Home
+Assistant (device page, "Firmware") also says which source it was built
+from; `tools/version.sh` prints it:
+
+| Reported | Built from |
+|----------|------------|
+| `0.5.2+0` | the commit tagged `v0.5.2`, nothing changed: a release |
+| `0.5.2+1a2b3c4` | any other commit |
+| `0.5.2+1a2b3c4-dirty` | that commit with uncommitted changes |
+| `...-debug` | the debug build of any of these |
+
+So a release is tagged first and built afterwards. The start-up log also
+names the git commit.
 
 ### Time
 
