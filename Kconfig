@@ -136,6 +136,17 @@ config NTW_USB
 	  number. USB classes enabled in addition (a serial port in the debug
 	  build, see debug/) become its functions. Off in the release build.
 
+config NTW_DEBUG_BUILD
+	bool "Report the firmware version with the suffix -debug"
+	help
+	  Lets a controller tell the debug build (see debug/) from the
+	  release of the same version.
+
+config CHIP_DEVICE_SOFTWARE_VERSION_STRING
+	string
+	default "$(APP_VERSION_EXTENDED_STRING)-debug"
+	depends on NTW_DEBUG_BUILD
+
 config NTW_TZ_FALLBACK_OFFSET_MIN
 	int "Fallback UTC offset in minutes"
 	range -720 840

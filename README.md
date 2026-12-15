@@ -87,8 +87,8 @@ afterwards it is the board's serial number.
 Do not leave it on a board in use: the shell asks for no password, and
 `ot dataset active` prints the Thread network key. The UART header is
 silent in this build, and what is logged before a terminal opens the port
-is lost. It reports the same version as the release build and uses about
-876 kB of flash. The USB IDs are pid.codes' test IDs.
+is lost. It reports its version with the suffix `-debug`, e.g.
+`0.5.2+0-debug`, and uses about 876 kB of flash. The USB IDs are pid.codes' test IDs.
 
 The release build has neither the shell nor USB.
 
