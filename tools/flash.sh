@@ -2,7 +2,7 @@
 #
 # Flash one board with a SEGGER J-Link and print its pairing codes.
 #
-#   tools/flash.sh [full|sensor] [J-Link options]
+#   tools/flash.sh [full|sensor|debug-full|...] [J-Link options]
 #
 #   tools/flash.sh                         # full variant, J-Link on USB
 #   tools/flash.sh sensor
@@ -18,7 +18,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 variant=full
 case "${1:-}" in
-full | sensor) variant=$1; shift ;;
+full | sensor | debug-*) variant=$1; shift ;;
 esac
 # shellcheck disable=SC2206
 jlink_opts=(${NTW_JLINK_OPTS:-} "$@")

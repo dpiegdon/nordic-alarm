@@ -23,6 +23,9 @@
 #include "presence.h"
 #endif
 #include "sensor.h"
+#ifdef CONFIG_NTW_USB
+#include "usb.h"
+#endif
 
 #ifdef CONFIG_NTW_DISPLAY
 #include "display.h"
@@ -193,6 +196,13 @@ CHIP_ERROR PostServerInit()
 	 * (tools/pairing_code.py computes them from the chip ID as well). */
 	LOG_INF("Firmware %s (%s)", APP_VERSION_STRING, STRINGIFY(APP_BUILD_VERSION));
 	LOG_INF("Pairing: %s  manual code %s  QR %s", Ntw::Identity::ShortId(), sManualCode, sQrCode);
+
+#ifdef CONFIG_NTW_USB
+	/* The pairing code only while it is of use, like on the display. */
+	Ntw::Usb::Init(Ntw::Identity::ShortId(), Server::GetInstance().GetFabricTable().FabricCount() == 0 ?
+							 sManualCode :
+							 Ntw::Identity::SerialNumber());
+#endif
 
 #ifdef CONFIG_NTW_MOTION
 	Ntw::Presence::PostServerInit();

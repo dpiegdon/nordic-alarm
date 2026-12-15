@@ -124,6 +124,18 @@ config NTW_DISPLAY_SLEEP_S
 
 endif # NTW_MOTION
 
+DT_NODELABEL_NTW_USB := zephyr_udc0
+
+config NTW_USB
+	bool "USB device that shows the pairing code"
+	depends on $(dt_nodelabel_enabled,$(DT_NODELABEL_NTW_USB))
+	select USB_DEVICE_STACK_NEXT
+	help
+	  The board enumerates on a USB host with its short ID as product
+	  name and, while unpaired, the Matter manual pairing code as serial
+	  number. USB classes enabled in addition (a serial port in the debug
+	  build, see debug/) become its functions. Off in the release build.
+
 config NTW_TZ_FALLBACK_OFFSET_MIN
 	int "Fallback UTC offset in minutes"
 	range -720 840

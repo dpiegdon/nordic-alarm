@@ -53,13 +53,44 @@ is downloaded into this repository, in directories git ignores:
     west build -b ntw/nrf52840/sensor --sysbuild -d build/sensor .
 
 The images are `build/full/matter-ntw/zephyr/zephyr.hex` and
-`build/sensor/matter-ntw/zephyr/zephyr.hex` (about 770 kB of the 992 kB
+`build/sensor/matter-ntw/zephyr/zephyr.hex` (about 780 kB of the 992 kB
 available).
 
 After changing `VERSION`, build from scratch (`west build -p always ...`).
 An incremental build does not rebuild the Matter library, and the firmware
 would keep reporting the old version to the controller. `tools/flash.sh`
 refuses to flash such a build.
+
+### Debug build
+
+For trying out changes on a board on the desk. It is the same firmware
+with a USB serial port on J4 (close JP1 so the chip sees VBUS) that carries
+the log output and a shell:
+
+    west build -b ntw/nrf52840 --sysbuild -d build/debug-full . -- \
+        -Dmatter-ntw_EXTRA_CONF_FILE=debug/debug.conf \
+        -Dmatter-ntw_EXTRA_DTC_OVERLAY_FILE=debug/debug.overlay
+    tools/flash.sh debug-full
+
+The board shows up as a USB device with its short ID as product name
+(`lsusb -v -d 1209:0001`) and as a serial port, e.g. `/dev/ttyACM0`. While
+the board is unpaired, the USB serial number is its manual pairing code;
+afterwards it is the board's serial number.
+
+| Command | Use |
+|---------|-----|
+| `matter onboardingcodes`, `matter config`, `matter device factoryreset` | pairing codes, reset |
+| `ot state`, `ot neighbor table`, `ot counters mac`, `ot ping ...` | OpenThread's command line |
+| `kernel thread list`, `kernel thread stacks` | threads and how much of their stacks they used |
+| `kernel uptime`, `kernel reboot`, `device list`, `hwinfo reset_cause` | |
+
+Do not leave it on a board in use: the shell asks for no password, and
+`ot dataset active` prints the Thread network key. The UART header is
+silent in this build, and what is logged before a terminal opens the port
+is lost. It reports the same version as the release build and uses about
+876 kB of flash. The USB IDs are pid.codes' test IDs.
+
+The release build has neither the shell nor USB.
 
 | Directory | Content | Created by |
 |-----------|---------|------------|
@@ -119,6 +150,7 @@ Where to get the code:
  * **Display:** shown while unpaired.
  * **Serial console** (UART, TX on P0.10, 115200 8N1): logged at boot as
    `Pairing: NTW-XXXX  manual code ...  QR MT:...`.
+ * **USB, debug build only:** the USB serial number of an unpaired board.
  * **From the chip ID, e.g. while flashing:** every board derives its name,
    serial number, discriminator and passcode from the nRF52840's factory
    device ID. Read the two words at `0x10000060` over SWD and feed them to the

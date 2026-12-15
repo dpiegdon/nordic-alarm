@@ -79,6 +79,10 @@ if(CONFIG_NTW_DISPLAY)
     PROPERTIES COMPILE_OPTIONS "-Wno-type-limits")
 endif()
 
+if(CONFIG_NTW_USB)
+  target_sources(app PRIVATE src/usb.cpp)
+endif()
+
 if(CONFIG_NTW_MOTION)
   target_sources(app PRIVATE
     src/motion.cpp

@@ -17,7 +17,6 @@
 / {
 	chosen {
 		zephyr,console = &uart0;
-		zephyr,shell-uart = &uart0;
 		zephyr,uart-mcumgr = &uart0;
 		zephyr,sram = &sram0;
 		zephyr,flash = &flash0;
@@ -225,7 +224,7 @@
 
 zephyr_udc0: &usbd {
 	compatible = "nordic,nrf-usbd";
-	/* D+/D- are routed to J4 (VBUS via JP1); unused by the firmware. */
+	/* D+/D- are routed to J4 (VBUS via JP1). Used by the debug build only. */
 	status = "disabled";
 };
 
