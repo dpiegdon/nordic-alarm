@@ -36,6 +36,7 @@ void MatterOperationalCredentialsPluginServerInitCallback();
 void MatterGroupKeyManagementPluginServerInitCallback();
 void MatterFixedLabelPluginServerInitCallback();
 void MatterModeSelectPluginServerInitCallback();
+void MatterTemperatureControlPluginServerInitCallback();
 void MatterTemperatureMeasurementPluginServerInitCallback();
 void MatterRelativeHumidityMeasurementPluginServerInitCallback();
 void MatterOccupancySensingPluginServerInitCallback();
@@ -58,6 +59,7 @@ void MatterOccupancySensingPluginServerInitCallback();
   MatterGroupKeyManagementPluginServerInitCallback();                          \
   MatterFixedLabelPluginServerInitCallback();                                  \
   MatterModeSelectPluginServerInitCallback();                                  \
+  MatterTemperatureControlPluginServerInitCallback();                          \
   MatterTemperatureMeasurementPluginServerInitCallback();                      \
   MatterRelativeHumidityMeasurementPluginServerInitCallback();                 \
   MatterOccupancySensingPluginServerInitCallback();

@@ -151,6 +151,12 @@ void ShowPairing(const ui_pairing_view &view)
 	Flush();
 }
 
+void ShowBoot(const ui_boot_view &view)
+{
+	ui_draw_boot(&sFrame, &view);
+	Flush();
+}
+
 void ShowMessage(const char *title, const char *line1, const char *line2, int progressPercent)
 {
 	ui_draw_message(&sFrame, title, line1, line2, progressPercent);

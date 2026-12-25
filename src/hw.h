@@ -17,6 +17,9 @@
  * and last, on all boards:
  *   + 0              brightness of the LEDs (Mode Select)
  *   + 1              setting "button press feedback" (Mode Select: off / on)
+ * and on boards with a display:
+ *   + 2              outdoor temperature, written by the controller
+ *                    (Temperature Control)
  */
 
 #pragma once
@@ -56,7 +59,13 @@ constexpr uint16_t kEndpointAfterMotion = kEndpointAfterButtons;
 #endif
 constexpr uint16_t kEndpointLedBrightness = kEndpointAfterMotion;
 constexpr uint16_t kEndpointPressFeedback = kEndpointAfterMotion + 1;
+#ifdef CONFIG_NTW_DISPLAY
+/* A temperature that the controller writes and the display shows. */
+constexpr uint16_t kEndpointOutdoorTemperature = kEndpointAfterMotion + 2;
+constexpr uint16_t kEndpointCount = kEndpointAfterMotion + 3;
+#else
 constexpr uint16_t kEndpointCount = kEndpointAfterMotion + 2;
+#endif
 
 constexpr uint16_t LedEndpoint(size_t led)
 {

@@ -45,49 +45,110 @@ static int put_str(char *buf, int pos, const char *s)
 	return pos;
 }
 
+static bool has_text(const char *s)
+{
+	return s != NULL && s[0] != '\0';
+}
+
 /* Draw s horizontally centred on the span [x0, x0 + w). */
 static void draw_centered(struct fb *fb, int x0, int w, int y, enum ui_font f, const char *s)
 {
 	text_draw(fb, x0 + (w - text_width(f, s)) / 2, y, f, s);
 }
 
+/*
+ * Draw the first len bytes of s centred on the screen. If that is wider than
+ * max_w, draw the longest prefix that leaves room for a trailing "..".
+ */
+static void draw_line_fit(struct fb *fb, int y, enum ui_font f, const char *s, int len, int max_w)
+{
+	int gap = f == UI_FONT_MEDIUM ? 2 : 1;   /* between prefix and ".." */
+	int dots = text_width(f, "..");
+	int w = text_width_n(f, s, len);
+	int n, x;
+
+	if (w <= max_w) {
+		text_draw_n(fb, (FB_WIDTH - w) / 2, y, f, s, len);
+		return;
+	}
+	n = text_fit_n(f, s, len, max_w - dots - gap);
+	/* do not end on a space before the ellipsis */
+	while (n > 0 && s[n - 1] == ' ') {
+		n--;
+	}
+	w = text_width_n(f, s, n) + gap + dots;
+	x = text_draw_n(fb, (FB_WIDTH - w) / 2, y, f, s, n);
+	text_draw(fb, x, y, f, "..");
+}
+
 /* ---- clock screen -------------------------------------------------------- */
 
 /*
- * Layout (unshifted), everything inside x 2..125, y 2..61 so that a
- * burn-in shift of +-2 px never clips.
+ * Layout (unshifted), everything inside y 1..62 so that a vertical burn-in
+ * shift of +-1 px never clips. The bottom row uses the full width, so there
+ * is no horizontal shift.
  *
- * Without name:
- *   big digits 25x41, stroke 5: x 2, 31 | colon 61..66 | 72, 101; y 2..42
- *   bottom row medium font (cap 14): y 48..61, net icon between the values
- * With name:
- *   name row   small font, y 2..10 (incl. descenders), net icon at the right
- *   big digits 25x31, stroke 5: y 13..43
- *   bottom row unchanged
+ *   big digits 25x43, stroke 5: x 2, 31 | colon 61..66 | 72, 101; y 1..43
+ *   bottom row, medium font, y 49..62, with an outdoor value:
+ *     indoor temperature   "21.4°", left edge at x 0
+ *     outdoor temperature  "-3.5" without a unit, last column x 127
+ *     humidity             "45%", centred between the two
+ *   Unless online, the net icon replaces the outdoor temperature: it is
+ *   centred in a 16 px wide area (x 112..127), and the humidity is centred
+ *   between the indoor temperature and that area.
+ *
+ *   bottom row without an outdoor value:
+ *     indoor temperature   as above
+ *     humidity             "45%", last column x 127
+ *     net icon             (unless online) centred between the two
+ *
+ *   The degree and percent signs are special glyphs sized between the two
+ *   fonts, and the minus of negative numbers is narrower than in the font.
  */
-#define CLK_MARGIN     2
+#define CLK_SHIFT_MAX  1    /* vertical only */
+#define CLK_DIGIT_X    2
+#define CLK_DIGIT_Y    1
 #define CLK_DIGIT_W    25
+#define CLK_DIGIT_H    43
 #define CLK_STROKE     5
 #define CLK_DIGIT_GAP  4
 #define CLK_COLON_GAP  5
 #define CLK_COLON_W    6
-#define CLK_ROW_Y      48
-#define CLK_NAME_MAX   32   /* Matter NodeLabel max length in bytes */
-#define CLK_NAME_ICON  11   /* space reserved for the net icon right of the name */
+#define CLK_ROW_Y      49
+#define CLK_MINUS_W    5    /* narrow minus: 5x2 bar at the height of the font's "-" */
+#define CLK_MINUS_Y    6
+#define CLK_GLYPH_GAP  1    /* minus to digit, digit to unit sign */
+#define CLK_ICON_AREA  16
+#define CLK_HUM_SPACE  2    /* min. empty columns on each side of the humidity */
 
-struct clk_layout {
-	int digit_y;
-	struct seg7_style digit;
+static const struct seg7_style clk_digit = {
+	.w = CLK_DIGIT_W, .h = CLK_DIGIT_H, .t = CLK_STROKE,
 };
 
-static const struct clk_layout clk_plain = {
-	.digit_y = CLK_MARGIN,
-	.digit = { .w = CLK_DIGIT_W, .h = 41, .t = CLK_STROKE },
+#define DEGREE_W 5
+#define DEGREE_H 5
+static const uint8_t glyph_degree[DEGREE_H] = {
+	0x70, /* .###. */
+	0xd8, /* ##.## */
+	0x88, /* #...# */
+	0xd8, /* ##.## */
+	0x70, /* .###. */
 };
 
-static const struct clk_layout clk_named = {
-	.digit_y = 13,
-	.digit = { .w = CLK_DIGIT_W, .h = 31, .t = CLK_STROKE },
+#define PERCENT_W 7
+#define PERCENT_H 11
+static const uint8_t glyph_percent[PERCENT_H] = {
+	0xc6, /* ##...## */
+	0xc6, /* ##...## */
+	0x0c, /* ....##. */
+	0x0c, /* ....##. */
+	0x18, /* ...##.. */
+	0x18, /* ...##.. */
+	0x30, /* ..##... */
+	0x30, /* ..##... */
+	0x60, /* .##.... */
+	0xc6, /* ##...## */
+	0xc6, /* ##...## */
 };
 
 /* 7x7 "attention" box: device not commissioned */
@@ -103,7 +164,6 @@ static const uint8_t icon_unpaired[7] = {
 
 #define ICON_W 7
 #define ICON_H 7
-#define CLK_ICON_SPACE 4   /* min. empty columns around the bottom row icon */
 
 /* "-3.2°C", "--.-°C" */
 void ui_fmt_temp(char buf[UI_FMT_TEMP_LEN], bool valid, int16_t centi)
@@ -130,22 +190,110 @@ void ui_fmt_temp(char buf[UI_FMT_TEMP_LEN], bool valid, int16_t centi)
 	buf[pos] = '\0';
 }
 
-void ui_fmt_hum(char buf[UI_FMT_HUM_LEN], bool valid, uint16_t centi)
+/* "21.4", "-9.9", "-12.3" or "-12" */
+void ui_fmt_temp_short(char buf[UI_FMT_TEMP_SHORT_LEN], bool valid, int16_t centi, bool decimal)
+{
+	int32_t c = centi;
+	unsigned int mag = (unsigned int)(c < 0 ? -c : c);
+	unsigned int tenths = (mag + 5u) / 10u;   /* half away from zero */
+	int pos = 0;
+
+	if (!valid) {
+		pos = put_str(buf, pos, "--.-");
+		buf[pos] = '\0';
+		return;
+	}
+	if (c < 0 && tenths > 0u) {
+		buf[pos++] = '-';
+	}
+	if (!decimal && c < 0 && tenths >= 100u) {
+		/* from the original value: rounding twice would turn -10.45 into -11 */
+		unsigned int deg = (mag + 50u) / 100u;
+
+		pos = put_uint(buf, pos, deg > 99u ? 99u : deg, 1);
+	} else {
+		if (tenths > 999u) {
+			tenths = 999u;
+		}
+		pos = put_uint(buf, pos, tenths / 10u, 1);
+		buf[pos++] = '.';
+		pos = put_uint(buf, pos, tenths % 10u, 1);
+	}
+	buf[pos] = '\0';
+}
+
+void ui_fmt_hum(char buf[UI_FMT_HUM_LEN], bool valid, uint16_t centi, unsigned int max_pct)
 {
 	int pos = 0;
 
 	if (!valid) {
-		pos = put_str(buf, pos, "--%");
+		pos = put_str(buf, pos, "--");
 	} else {
 		unsigned int h = ((unsigned int)centi + 50u) / 100u;
 
-		if (h > 100u) {
-			h = 100u;
-		}
-		pos = put_uint(buf, pos, h, 1);
-		buf[pos++] = '%';
+		pos = put_uint(buf, pos, h > max_pct ? max_pct : h, 1);
 	}
 	buf[pos] = '\0';
+}
+
+/* A number that starts with a minus sign, as opposed to "--" for invalid. */
+static bool is_negative(const char *num)
+{
+	return num[0] == '-' && num[1] != '-';
+}
+
+/* Width of a number on the clock's bottom row, see draw_num(). */
+static int num_width(const char *num)
+{
+	if (is_negative(num)) {
+		return CLK_MINUS_W + CLK_GLYPH_GAP + text_width(UI_FONT_MEDIUM, num + 1);
+	}
+	return text_width(UI_FONT_MEDIUM, num);
+}
+
+/* Number in the medium font, but with a narrow minus. */
+static void draw_num(struct fb *fb, int x, int y, const char *num)
+{
+	if (is_negative(num)) {
+		fb_fill_rect(fb, x, y + CLK_MINUS_Y, CLK_MINUS_W, 2, true);
+		x += CLK_MINUS_W + CLK_GLYPH_GAP;
+		num++;
+	}
+	text_draw(fb, x, y, UI_FONT_MEDIUM, num);
+}
+
+static int hum_width(const char *hum)
+{
+	return num_width(hum) + CLK_GLYPH_GAP + PERCENT_W;
+}
+
+/* Humidity with its percent sign on the baseline. */
+static void draw_hum(struct fb *fb, int x, int y, const char *hum)
+{
+	draw_num(fb, x, y, hum);
+	fb_blit_rows(fb, x + num_width(hum) + CLK_GLYPH_GAP,
+		     y + text_cap_height(UI_FONT_MEDIUM) - PERCENT_H,
+		     glyph_percent, PERCENT_W, PERCENT_H, true);
+}
+
+bool ui_fmt_clock_row(char in[UI_FMT_TEMP_SHORT_LEN], bool in_valid, int16_t in_centi,
+		      char *out, int16_t out_centi, int max_w)
+{
+	/* step 0: both with a decimal, 1: outdoor value short, 2: both short */
+	for (int step = 0; step < 3; step++) {
+		int w;
+
+		ui_fmt_temp_short(in, in_valid, in_centi, step < 2);
+		w = num_width(in);
+		if (out != NULL) {
+			ui_fmt_temp_short(out, true, out_centi, step < 1);
+			w += num_width(out);
+		}
+		if (w <= max_w) {
+			return true;
+		}
+	}
+	return false;
 }
 
 static void draw_net_icon(struct fb *fb, int cx, int cy, enum ui_net_state net, uint8_t second)
@@ -171,39 +319,12 @@ static void draw_net_icon(struct fb *fb, int cx, int cy, enum ui_net_state net, 
 	}
 }
 
-/* Name, truncated with ".." to max_w pixels, top of capitals at y. */
-static void draw_name(struct fb *fb, int x, int y, int max_w, const char *name)
-{
-	int len = 0, n;
-
-	while (len < CLK_NAME_MAX && name[len] != '\0') {
-		len++;
-	}
-	if (text_width_n(UI_FONT_SMALL, name, len) <= max_w) {
-		text_draw_n(fb, x, y, UI_FONT_SMALL, name, len);
-		return;
-	}
-	n = 0;
-	/* longest prefix that leaves room for ".." */
-	{
-		int room = max_w - text_width(UI_FONT_SMALL, "..") - 1;
-		n = text_fit_n(UI_FONT_SMALL, name, len, room);
-	}
-	/* do not end on a space before the ellipsis */
-	while (n > 0 && name[n - 1] == ' ') {
-		n--;
-	}
-	x = text_draw_n(fb, x, y, UI_FONT_SMALL, name, n);
-	text_draw(fb, x, y, UI_FONT_SMALL, "..");
-}
-
 void ui_draw_clock(struct fb *fb, const struct ui_clock_view *v)
 {
 	char digits[4] = { '-', '-', '-', '-' };
-	char temp[UI_FMT_TEMP_LEN], hum[UI_FMT_HUM_LEN];
-	const struct clk_layout *lay;
-	int sx, sy, x, y, tw, hw, gap_l, gap_r;
-	bool colon, named;
+	char in[UI_FMT_TEMP_SHORT_LEN], out[UI_FMT_TEMP_SHORT_LEN], hum[UI_FMT_HUM_LEN];
+	int sy, x, y, hw, gap_l, gap_r, icon_y, room;
+	bool colon, online, hum_fits;
 
 	if (fb == NULL) {
 		return;
@@ -213,10 +334,7 @@ void ui_draw_clock(struct fb *fb, const struct ui_clock_view *v)
 		return;
 	}
 
-	sx = clampi(v->shift_x, -CLK_MARGIN, CLK_MARGIN);
-	sy = clampi(v->shift_y, -CLK_MARGIN, CLK_MARGIN);
-	named = v->name != NULL && v->name[0] != '\0';
-	lay = named ? &clk_named : &clk_plain;
+	sy = clampi(v->shift_y, -CLK_SHIFT_MAX, CLK_SHIFT_MAX);
 
 	if (v->time_valid && v->hour < 24 && v->minute < 60) {
 		digits[0] = (char)('0' + v->hour / 10);
@@ -228,18 +346,18 @@ void ui_draw_clock(struct fb *fb, const struct ui_clock_view *v)
 		colon = true;   /* steady colon on "--:--" */
 	}
 
-	x = CLK_MARGIN + sx;
-	y = lay->digit_y + sy;
+	x = CLK_DIGIT_X;
+	y = CLK_DIGIT_Y + sy;
 	for (int i = 0; i < 4; i++) {
-		seg7_draw(fb, x, y, &lay->digit, digits[i]);
+		seg7_draw(fb, x, y, &clk_digit, digits[i]);
 		x += CLK_DIGIT_W + (i == 1 ? 2 * CLK_COLON_GAP + CLK_COLON_W : CLK_DIGIT_GAP);
 	}
 	if (colon) {
 		/* dots centred between the segment rows */
-		int cx = CLK_MARGIN + sx + 2 * CLK_DIGIT_W + CLK_DIGIT_GAP + CLK_COLON_GAP;
+		int cx = CLK_DIGIT_X + 2 * CLK_DIGIT_W + CLK_DIGIT_GAP + CLK_COLON_GAP;
 		int top = y + CLK_STROKE / 2;
-		int mid = y + (lay->digit.h - 1) / 2;
-		int bot = y + lay->digit.h - 1 - CLK_STROKE / 2;
+		int mid = y + (CLK_DIGIT_H - 1) / 2;
+		int bot = y + CLK_DIGIT_H - 1 - CLK_STROKE / 2;
 		int y1 = (top + mid) / 2 - CLK_COLON_W / 2 + 1;
 		int y2 = (mid + bot) / 2 - CLK_COLON_W / 2 + 1;
 
@@ -247,33 +365,156 @@ void ui_draw_clock(struct fb *fb, const struct ui_clock_view *v)
 		fb_fill_rect(fb, cx, y2, CLK_COLON_W, CLK_COLON_W, true);
 	}
 
-	ui_fmt_temp(temp, v->temp_valid, v->temp_centi_c);
-	ui_fmt_hum(hum, v->hum_valid, v->hum_centi_pct);
-	tw = text_width(UI_FONT_MEDIUM, temp);
-	hw = text_width(UI_FONT_MEDIUM, hum);
-	if (!named && v->net != UI_NET_ONLINE &&
-	    FB_WIDTH - 2 * CLK_MARGIN - tw - hw < ICON_W + 2 * CLK_ICON_SPACE) {
-		/* e.g. "-12.3°C" + "100%": drop the "C" to make room for the icon */
-		temp[strlen(temp) - 1] = '\0';
-		tw = text_width(UI_FONT_MEDIUM, temp);
+	y = CLK_ROW_Y + sy;
+	icon_y = y + text_cap_height(UI_FONT_MEDIUM) / 2;
+	online = v->net == UI_NET_ONLINE;
+
+	/* 100 % is only possible without an outdoor value */
+	ui_fmt_hum(hum, v->hum_valid, v->hum_centi_pct, v->out_valid ? 99 : 100);
+	hw = hum_width(hum);
+
+	/* choose the number formats: what is left for the two numbers? */
+	room = FB_WIDTH - CLK_GLYPH_GAP - DEGREE_W - hw - 2 * CLK_HUM_SPACE;
+	if (v->out_valid && !online) {
+		room -= CLK_ICON_AREA;
+	}
+	hum_fits = ui_fmt_clock_row(in, v->temp_valid, v->temp_centi_c,
+				    v->out_valid && online ? out : NULL, v->out_centi_c, room);
+
+	draw_num(fb, 0, y, in);
+	gap_l = num_width(in) + CLK_GLYPH_GAP;
+	fb_blit_rows(fb, gap_l, y, glyph_degree, DEGREE_W, DEGREE_H, true);
+	gap_l += DEGREE_W;
+
+	if (!v->out_valid) {
+		/* two values: humidity on the right, net icon between them */
+		gap_r = FB_WIDTH - hw;
+		draw_hum(fb, gap_r, y, hum);
+		draw_net_icon(fb, (gap_l + gap_r) / 2, icon_y, v->net, v->second);
+		return;
 	}
 
-	text_draw(fb, CLK_MARGIN + sx, CLK_ROW_Y + sy, UI_FONT_MEDIUM, temp);
-	text_draw(fb, FB_WIDTH - CLK_MARGIN - hw + sx, CLK_ROW_Y + sy, UI_FONT_MEDIUM, hum);
-
-	if (named) {
-		/* name top left, network indicator in the top right corner */
-		draw_name(fb, CLK_MARGIN + sx, CLK_MARGIN + sy,
-			  FB_WIDTH - 2 * CLK_MARGIN - CLK_NAME_ICON, v->name);
-		draw_net_icon(fb, FB_WIDTH - CLK_MARGIN - 1 - ICON_W / 2 + sx,
-			      CLK_MARGIN + ICON_H / 2 + sy, v->net, v->second);
+	if (online) {
+		gap_r = FB_WIDTH - num_width(out);
+		draw_num(fb, gap_r, y, out);
 	} else {
-		/* network indicator centred in the space between the two values */
-		gap_l = CLK_MARGIN + tw;
-		gap_r = FB_WIDTH - CLK_MARGIN - hw;
-		draw_net_icon(fb, (gap_l + gap_r) / 2 + sx,
-			      CLK_ROW_Y + text_cap_height(UI_FONT_MEDIUM) / 2 + sy,
-			      v->net, v->second);
+		gap_r = FB_WIDTH - CLK_ICON_AREA;
+		draw_net_icon(fb, gap_r + CLK_ICON_AREA / 2, icon_y, v->net, v->second);
+	}
+
+	/* humidity in the free space; never overlapping */
+	if (hum_fits) {
+		draw_hum(fb, gap_l + (gap_r - gap_l - hw) / 2, y, hum);
+	}
+}
+
+/* ---- start-up screen ----------------------------------------------------- */
+
+#define BOOT_NAME_MAX  32   /* Matter NodeLabel max length in bytes */
+#define BOOT_MAX_W     124  /* small text; a medium headline may use all 128 px */
+#define BOOT_GAP       4    /* between headline, ID and version (below descenders) */
+#define BOOT_LINE_GAP  3    /* between the two version lines */
+
+/* Row height including descenders. */
+static int boot_row_h(enum ui_font f)
+{
+	return text_cap_height(f) + (f == UI_FONT_MEDIUM ? 4 : 2);
+}
+
+/* Bytes of the name to show: at most BOOT_NAME_MAX, whole characters only. */
+static int boot_name_len(const char *s)
+{
+	int len = 0, i;
+	unsigned char c;
+
+	while (len < BOOT_NAME_MAX && s[len] != '\0') {
+		len++;
+	}
+	if (len < BOOT_NAME_MAX) {
+		return len;
+	}
+	/* the limit may have cut the last character: find its lead byte */
+	i = len - 1;
+	while (i > len - 4 && ((unsigned char)s[i] & 0xc0) == 0x80) {
+		i--;
+	}
+	c = (unsigned char)s[i];
+	if (c >= 0xc0 && c < 0xf8 && i + (c < 0xe0 ? 2 : c < 0xf0 ? 3 : 4) > len) {
+		len = i;
+	}
+	return len;
+}
+
+void ui_draw_boot(struct fb *fb, const struct ui_boot_view *v)
+{
+	enum ui_font hf = UI_FONT_MEDIUM;
+	const char *head = NULL, *id = NULL, *ver = NULL;
+	int head_len = 0, ver_len = 0, ver_cut = 0;
+	int small_h = boot_row_h(UI_FONT_SMALL);
+	int h = 0, y;
+
+	if (fb == NULL) {
+		return;
+	}
+	fb_clear(fb);
+	if (v == NULL) {
+		return;
+	}
+
+	if (has_text(v->name)) {
+		head = v->name;
+		head_len = boot_name_len(head);
+		id = has_text(v->device_id) ? v->device_id : NULL;
+	} else if (has_text(v->device_id)) {
+		head = v->device_id;
+		head_len = (int)strlen(head);
+	}
+	if (has_text(v->version)) {
+		ver = v->version;
+		ver_len = (int)strlen(ver);
+		ver_cut = text_fit_n(UI_FONT_SMALL, ver, ver_len, BOOT_MAX_W);
+		if (ver_cut < ver_len) {
+			/* rather break before the "+commit" or "-debug" part */
+			for (int i = ver_cut; i > 0; i--) {
+				if (ver[i] == '-' || ver[i] == '+') {
+					ver_cut = i;
+					break;
+				}
+			}
+		}
+	}
+
+	/* centre the block of rows vertically */
+	if (head != NULL) {
+		if (text_width_n(hf, head, head_len) > FB_WIDTH) {
+			hf = UI_FONT_SMALL;
+		}
+		h += boot_row_h(hf) + BOOT_GAP;
+	}
+	if (id != NULL) {
+		h += small_h + BOOT_GAP;
+	}
+	if (ver != NULL) {
+		h += small_h + (ver_cut < ver_len ? BOOT_LINE_GAP + small_h : 0) + BOOT_GAP;
+	}
+	y = (FB_HEIGHT - (h - BOOT_GAP)) / 2;
+
+	if (head != NULL) {
+		draw_line_fit(fb, y, hf, head, head_len,
+			      hf == UI_FONT_MEDIUM ? FB_WIDTH : BOOT_MAX_W);
+		y += boot_row_h(hf) + BOOT_GAP;
+	}
+	if (id != NULL) {
+		draw_line_fit(fb, y, UI_FONT_SMALL, id, -1, BOOT_MAX_W);
+		y += small_h + BOOT_GAP;
+	}
+	if (ver != NULL) {
+		draw_line_fit(fb, y, UI_FONT_SMALL, ver, ver_cut, BOOT_MAX_W);
+		if (ver_cut < ver_len) {
+			y += small_h + BOOT_LINE_GAP;
+			draw_line_fit(fb, y, UI_FONT_SMALL, ver + ver_cut, ver_len - ver_cut,
+				      BOOT_MAX_W);
+		}
 	}
 }
 
@@ -547,33 +788,10 @@ void ui_draw_pairing(struct fb *fb, const struct ui_pairing_view *v)
 /* ---- message screen ------------------------------------------------------ */
 
 #define MSG_MARGIN   2
+#define MSG_MAX_W    (FB_WIDTH - 2 * MSG_MARGIN)
 #define MSG_BAR_H    8
 #define MSG_GAP      5   /* between title and text lines */
 #define MSG_LINE_GAP 3   /* between the two small lines */
-
-/* Draw one line centred; too long lines are truncated and end in "..". */
-static void msg_line(struct fb *fb, int y, enum ui_font f, const char *s)
-{
-	int maxw = FB_WIDTH - 2 * MSG_MARGIN;
-	int n, w, x;
-
-	if (text_width(f, s) <= maxw) {
-		draw_centered(fb, 0, FB_WIDTH, y, f, s);
-		return;
-	}
-	n = text_fit(f, s, maxw - text_width(f, "..") - (f == UI_FONT_MEDIUM ? 2 : 1));
-	while (n > 0 && s[n - 1] == ' ') {
-		n--;
-	}
-	w = text_width_n(f, s, n) + (f == UI_FONT_MEDIUM ? 2 : 1) + text_width(f, "..");
-	x = text_draw_n(fb, (FB_WIDTH - w) / 2, y, f, s, n);
-	text_draw(fb, x, y, f, "..");
-}
-
-static bool has_text(const char *s)
-{
-	return s != NULL && s[0] != '\0';
-}
 
 void ui_draw_message(struct fb *fb, const char *title, const char *line1,
 		     const char *line2, int progress_pct)
@@ -598,7 +816,7 @@ void ui_draw_message(struct fb *fb, const char *title, const char *line1,
 		area_bot -= MSG_BAR_H + 4;
 	}
 	/* a title too wide for the medium font is shown in the small font */
-	if (has_text(title) && text_width(UI_FONT_MEDIUM, title) > FB_WIDTH - 2 * MSG_MARGIN) {
+	if (has_text(title) && text_width(UI_FONT_MEDIUM, title) > MSG_MAX_W) {
 		tf = UI_FONT_SMALL;
 	}
 
@@ -618,11 +836,11 @@ void ui_draw_message(struct fb *fb, const char *title, const char *line1,
 	}
 
 	if (has_text(title)) {
-		msg_line(fb, y, tf, title);
+		draw_line_fit(fb, y, tf, title, -1, MSG_MAX_W);
 		y += text_line_height(tf) - 2 + MSG_GAP;
 	}
 	for (int i = 0; i < nlines; i++) {
-		msg_line(fb, y, UI_FONT_SMALL, lines[i]);
+		draw_line_fit(fb, y, UI_FONT_SMALL, lines[i], -1, MSG_MAX_W);
 		y += text_cap_height(UI_FONT_SMALL) + 2 + MSG_LINE_GAP;
 	}
 

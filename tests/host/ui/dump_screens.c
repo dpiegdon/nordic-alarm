@@ -43,6 +43,14 @@ static void clock(const char *name, struct ui_clock_view v)
 	save(name);
 }
 
+static void boot(const char *file, const char *name, const char *id, const char *version)
+{
+	struct ui_boot_view v = { .name = name, .device_id = id, .version = version };
+
+	ui_draw_boot(&fb, &v);
+	save(file);
+}
+
 static void pairing(const char *name, const char *qr, const char *code, const char *id)
 {
 	struct ui_pairing_view v = { .qr_payload = qr, .manual_code = code, .device_id = id };
@@ -60,7 +68,8 @@ int main(int argc, char **argv)
 	static char long_qr[101];
 	const struct ui_clock_view base = {
 		.time_valid = true, .hour = 12, .minute = 34, .second = 0,
-		.temp_valid = true, .temp_centi_c = 2150,
+		.temp_valid = true, .temp_centi_c = 2140,
+		.out_valid = true, .out_centi_c = -350,
 		.hum_valid = true, .hum_centi_pct = 4520, .net = UI_NET_ONLINE,
 	};
 	struct ui_clock_view v;
@@ -83,6 +92,7 @@ int main(int argc, char **argv)
 	v.hour = 23;
 	v.minute = 59;
 	v.temp_centi_c = -32768;
+	v.out_centi_c = -32768;
 	v.hum_centi_pct = 65535;
 	v.net = UI_NET_UNPAIRED;
 	clock("clock_2359_extreme_unpaired", v);
@@ -91,25 +101,43 @@ int main(int argc, char **argv)
 	v.minute = 47;
 	v.temp_centi_c = 1;
 	v.hum_centi_pct = 0;
-	v.shift_x = 2;
-	v.shift_y = -2;
+	v.shift_y = -1;
 	clock("clock_1847_shifted", v);
 	v = base;
-	v.time_valid = v.temp_valid = v.hum_valid = false;
-	v.net = UI_NET_UNPAIRED;
+	v.time_valid = v.temp_valid = v.out_valid = v.hum_valid = false;
 	clock("clock_invalid", v);
+	v.net = UI_NET_UNPAIRED;
+	clock("clock_invalid_unpaired", v);
 	v = base;
 	v.hour = 7;
 	v.minute = 5;
-	v.name = "Kitchen";
-	clock("clock_name_short", v);
-	v.name = "Living room ceiling corner left!";   /* 32 bytes */
+	v.out_centi_c = -1230;
+	clock("clock_cold", v);
+	v.temp_centi_c = -1230;
+	v.hum_centi_pct = 9900;
+	clock("clock_cold_both", v);
+	v.temp_centi_c = 8880;
+	v.out_centi_c = 8880;
+	v.hum_centi_pct = 10000;
+	clock("clock_widest", v);
+	v.temp_centi_c = v.out_centi_c = -990;
+	clock("clock_widest_negative", v);
+	v = base;
 	v.net = UI_NET_CONNECTING;
 	v.second = 2;
-	clock("clock_name_32", v);
-	v.name = "K\xc3\xbc" "che \xc3\x84\xc3\x96\xc3\x9c\xc3\xa4\xc3\xb6\xc3\xbc\xc3\x9f \x01\xff\xc2\xb0 \xc3\xa9";
+	clock("clock_connecting", v);
 	v.net = UI_NET_UNPAIRED;
-	clock("clock_name_nonascii", v);
+	clock("clock_unpaired", v);
+	v = base;
+	v.out_valid = false;
+	clock("clock_no_outdoor", v);
+	v.net = UI_NET_CONNECTING;
+	v.second = 2;
+	clock("clock_no_outdoor_connecting", v);
+	v.net = UI_NET_UNPAIRED;
+	v.temp_centi_c = -9900;
+	v.hum_centi_pct = 10000;
+	clock("clock_no_outdoor_widest_unpaired", v);
 	for (int i = 0; i < 10; i++) {
 		v = base;
 		v.hour = (uint8_t)(i * 11 % 24);
@@ -120,6 +148,17 @@ int main(int argc, char **argv)
 		snprintf(n, sizeof(n), "clock_digits_%d", i);
 		clock(n, v);
 	}
+
+	boot("boot_wohnzimmer", "Wohnzimmer", "NTW-A1B2", "0.5.2+0");
+	boot("boot_wohnzimmer_debug", "Wohnzimmer", "NTW-A1B2", "0.5.2+4fe8727-dirty-debug");
+	boot("boot_schlafzimmer", "Schlafzimmer", "NTW-A1B2", "0.5.2+0");
+	boot("boot_schlafzimmer_debug", "Schlafzimmer", "NTW-A1B2", "0.5.2+4fe8727-dirty-debug");
+	boot("boot_kueche", "K\xc3\xbc" "che", "NTW-A1B2", "0.5.2+0");
+	boot("boot_name_small", "Living room ceiling", "NTW-A1B2", "0.5.2+0");
+	boot("boot_name_truncated", "Living room ceiling corner left!", "NTW-A1B2",
+	     "0.5.2+4fe8727-dirty-debug");
+	boot("boot_noname", NULL, "NTW-A1B2", "0.5.2+0");
+	boot("boot_noname_debug", NULL, "NTW-A1B2", "0.5.2+4fe8727-dirty-debug");
 
 	pairing("pairing_11", "MT:Y.K9042C00KA0648G00", "34970112332", NULL);
 	pairing("pairing_11_id", "MT:Y.K9042C00KA0648G00", "34970112332", "NTW-A1B2");

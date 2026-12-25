@@ -41,6 +41,11 @@ bool NameOf(EndpointId endpoint, char *name, size_t size)
 	case Ntw::kEndpointPressFeedback:
 		text = "Button press feedback";
 		break;
+#ifdef CONFIG_NTW_DISPLAY
+	case Ntw::kEndpointOutdoorTemperature:
+		text = "Display value";
+		break;
+#endif
 #ifdef CONFIG_NTW_MOTION
 	case Ntw::kEndpointMotion:
 		text = "Motion";

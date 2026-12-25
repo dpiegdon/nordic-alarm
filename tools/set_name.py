@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Set the name a board shows on its display (the Matter node label).
+"""Set the name a board shows on its start-up screen (the Matter node label).
 
     tools/set_name.py SERIAL NAME [--server ws://127.0.0.1:5580/ws]
     tools/set_name.py --list

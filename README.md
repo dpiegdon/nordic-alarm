@@ -13,18 +13,24 @@ In Home Assistant the board shows up as one device with
  * one event entity per button (triggers for automations),
  * two drop-down settings for the display: mode (off / on / sleep after
    30 s) and brightness (low / medium / full),
+ * a number "Temperature setpoint": a value that Home Assistant writes and
+   the display shows, e.g. the outdoor temperature,
  * with the MPU9250 motion sensor fitted: a motion sensor and a tap sensor
    (tap on the case).
 
-The display shows the time (large), temperature and humidity (small), the
-device name and the network state. While the device is unpaired it shows the
-pairing QR code and the manual pairing code instead.
+The display shows the time (large) and below it the temperature (left), the
+humidity (middle) and a number that Home Assistant writes, e.g. the outdoor
+temperature (right). Without such a number it shows temperature and
+humidity only. While the board has no connection, a network indicator is
+shown in place of that number. For the first 5 s after power-up the display shows the device
+name, the board's `NTW-XXXX` and the firmware version. While the device is
+unpaired it shows the pairing QR code and the manual pairing code instead.
 
 Two build variants:
 
 | Board target           | Hardware assumed                                  | Matter endpoints |
 |------------------------|---------------------------------------------------|------------------|
-| `ntw/nrf52840`         | everything; the MPU9250 is detected at start      | 21 (19 without MPU9250) |
+| `ntw/nrf52840`         | everything; the MPU9250 is detected at start      | 22 (20 without MPU9250) |
 | `ntw/nrf52840/sensor`  | Si7020, OK button, OK LED. No display             | 7  |
 
 
@@ -53,7 +59,7 @@ is downloaded into this repository, in directories git ignores:
     west build -b ntw/nrf52840/sensor --sysbuild -d build/sensor .
 
 The images are `build/full/matter-ntw/zephyr/zephyr.hex` and
-`build/sensor/matter-ntw/zephyr/zephyr.hex` (about 780 kB of the 992 kB
+`build/sensor/matter-ntw/zephyr/zephyr.hex` (about 783 kB of the 992 kB
 available).
 
 Before flashing, build from scratch (`west build -p always ...`) whenever
@@ -89,7 +95,7 @@ Do not leave it on a board in use: the shell asks for no password, and
 `ot dataset active` prints the Thread network key. The UART header is
 silent in this build, and what is logged before a terminal opens the port
 is lost. It reports its version with the suffix `-debug`, e.g.
-`0.5.2+1a2b3c4-debug`, and uses about 876 kB of flash. The USB IDs are pid.codes' test IDs.
+`0.6.0+1a2b3c4-debug`, and uses about 878 kB of flash. The USB IDs are pid.codes' test IDs.
 
 The release build has neither the shell nor USB.
 
@@ -125,7 +131,6 @@ keeps the settings area (last 32 kB of flash).
 |--------|---------|---------|
 | `CONFIG_NTW_SENSOR_INTERVAL_S` | 10 | sampling interval |
 | `CONFIG_NTW_DISPLAY_CONTRAST` | 56 | 0..255, brightness setting "medium" |
-| `CONFIG_NTW_DISPLAY_SHOW_NAME` | y | show the device name on the clock screen |
 | `CONFIG_NTW_BUTTON_LONG_PRESS_MS` | 800 | hold time for a long press |
 | `CONFIG_NTW_BUTTON_MULTI_PRESS_WINDOW_MS` | 350 | max. pause inside a double/triple press |
 | `CONFIG_NTW_FACTORY_RESET_S` | 5 | hold time at power-up, see "Factory reset" |
@@ -175,8 +180,9 @@ for pairing.
 Each board has its own name `NTW-XXXX` (also its Bluetooth name while
 pairing), serial number and pairing code, and Matter gives every node its own
 ID, so any number can share a network. The name you give the device in Home
-Assistant is not written back to the device. The display shows the Matter
-*NodeLabel* if a controller sets it, otherwise `NTW-XXXX`.
+Assistant is not written back to the device. The start-up screen shows the
+Matter *NodeLabel* if a controller has set it (`tools/set_name.py`), and
+always `NTW-XXXX`.
 
 ### Factory reset
 
@@ -206,6 +212,7 @@ Using it in Home Assistant
 | 18 | – | setting: display brightness (drop-down) |
 | 19 | 5 | setting: LED brightness (drop-down) |
 | 20 | 6 | setting: button press feedback (drop-down) |
+| 21 | – | outdoor temperature, written by Home Assistant (number) |
 
 Buttons and their LEDs are numbered. The names printed on the PCB are not
 used towards Home Assistant:
@@ -278,6 +285,37 @@ restarts and reset by a factory reset:
    to see the code. The factory reset screens are always shown.
  * **Display brightness**: "Low", "Medium" (default) or "Full".
 
+### Outdoor temperature
+
+The number entity "Temperature setpoint" (a Temperature Control cluster)
+takes -100 .. 99.9 in steps of 0.01. Home Assistant treats it as a
+temperature in °C, but the display shows it as a plain number without a
+unit, so it can carry anything: to one decimal, and without the decimal at
+-10 and below. The value -100 stands for "no value": the display then shows
+only temperature and humidity. The board does not store the value, so after
+a restart the entity is back at -100 until Home Assistant writes again. An
+automation that copies a sensor:
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: sensor.outdoor_temperature
+  - trigger: state            # the board is back after a power cut
+    entity_id: number.ntw_temperature_setpoint_outdoor
+    from: unavailable
+conditions:
+  - condition: numeric_state
+    entity_id: sensor.outdoor_temperature
+    above: -100
+    below: 100
+actions:
+  - action: number.set_value
+    target:
+      entity_id: number.ntw_temperature_setpoint_outdoor
+    data:
+      value: "{{ states('sensor.outdoor_temperature') | float }}"
+```
+
 Thresholds and times are build options (`CONFIG_NTW_MOTION_THRESHOLD_MG`,
 `CONFIG_NTW_MOTION_HOLD_S`, `CONFIG_NTW_TAP_THRESHOLD_MG`,
 `CONFIG_NTW_MOTION_COOLDOWN_MS`, `CONFIG_NTW_DISPLAY_SLEEP_S`).
@@ -301,9 +339,9 @@ from; `tools/version.sh` prints it:
 
 | Reported | Built from |
 |----------|------------|
-| `0.5.2+0` | the commit tagged `v0.5.2`, nothing changed: a release |
-| `0.5.2+1a2b3c4` | any other commit |
-| `0.5.2+1a2b3c4-dirty` | that commit with uncommitted changes |
+| `0.6.0+0` | the commit tagged `v0.6.0`, nothing changed: a release |
+| `0.6.0+1a2b3c4` | any other commit |
+| `0.6.0+1a2b3c4-dirty` | that commit with uncommitted changes |
 | `...-debug` | the debug build of any of these |
 
 So a release is tagged first and built afterwards. The start-up log also

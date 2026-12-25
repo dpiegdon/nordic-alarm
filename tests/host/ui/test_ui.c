@@ -250,12 +250,23 @@ static void test_fmt(void)
 		{ -9999, "-99.9" }, { -32768, "-99.9" }, { 99, "1.0" }, { 1949, "19.5" },
 	};
 	static const struct {
+		int16_t c;
+		const char *s;
+	} shorts[] = {
+		{ 2140, "21.4" }, { 2145, "21.5" }, { 0, "0.0" }, { -4, "0.0" }, { -5, "-0.1" },
+		{ -350, "-3.5" }, { -990, "-9.9" }, { -994, "-9.9" }, { -995, "-10" },
+		{ -1000, "-10" }, { -1040, "-10" }, { -1045, "-10" }, { -1049, "-10" },
+		{ -1050, "-11" }, { -1900, "-19" }, { -9949, "-99" }, { -9950, "-99" },
+		{ -9999, "-99" }, { INT16_MIN, "-99" }, { 1000, "10.0" }, { 9994, "99.9" },
+		{ 9995, "99.9" }, { INT16_MAX, "99.9" },
+	};
+	static const struct {
 		uint16_t c;
 		const char *s;
 	} hums[] = {
-		{ 0, "0%" }, { 49, "0%" }, { 50, "1%" }, { 4549, "45%" }, { 4550, "46%" },
-		{ 9949, "99%" }, { 9950, "100%" }, { 10000, "100%" }, { 10049, "100%" },
-		{ 10050, "100%" }, { 65535, "100%" },
+		{ 0, "0" }, { 49, "0" }, { 50, "1" }, { 4549, "45" }, { 4550, "46" },
+		{ 9949, "99" }, { 9950, "100" }, { 10000, "100" }, { 10049, "100" },
+		{ 10050, "100" }, { 65535, "100" },
 	};
 	char buf[UI_FMT_TEMP_LEN + 8];
 	char exp[32];
@@ -270,20 +281,50 @@ static void test_fmt(void)
 	ui_fmt_temp(buf, false, 1234);
 	CHECK(strcmp(buf, "--.-\xc2\xb0" "C") == 0, "invalid temp '%s'", buf);
 
+	for (size_t i = 0; i < sizeof(shorts) / sizeof(shorts[0]); i++) {
+		memset(buf, 'x', sizeof(buf));
+		ui_fmt_temp_short(buf, true, shorts[i].c, false);
+		CHECK(strcmp(buf, shorts[i].s) == 0, "short temp %d -> '%s' expected '%s'",
+		      shorts[i].c, buf, shorts[i].s);
+	}
+	for (int c = INT16_MIN; c <= INT16_MAX; c++) {
+		memset(buf, 'x', sizeof(buf));
+		ui_fmt_temp_short(buf, true, (int16_t)c, c & 1);
+		CHECK(memchr(buf, '\0', UI_FMT_TEMP_SHORT_LEN) != NULL &&
+			      buf[UI_FMT_TEMP_SHORT_LEN] == 'x',
+		      "short temp %d overflows", c);
+	}
+	/* with decimal: the number of ui_fmt_temp() without the unit */
+	for (size_t i = 0; i < sizeof(temps) / sizeof(temps[0]); i++) {
+		ui_fmt_temp_short(buf, true, temps[i].c, true);
+		CHECK(strcmp(buf, temps[i].s) == 0, "decimal temp %d -> '%s' expected '%s'",
+		      temps[i].c, buf, temps[i].s);
+	}
+	ui_fmt_temp_short(buf, false, 1234, false);
+	CHECK(strcmp(buf, "--.-") == 0, "invalid short temp '%s'", buf);
+
 	for (size_t i = 0; i < sizeof(hums) / sizeof(hums[0]); i++) {
-		ui_fmt_hum(buf, true, hums[i].c);
+		memset(buf, 'x', sizeof(buf));
+		ui_fmt_hum(buf, true, hums[i].c, 100);
+		CHECK(buf[UI_FMT_HUM_LEN] == 'x', "hum %u overflows", hums[i].c);
 		CHECK(strcmp(buf, hums[i].s) == 0, "hum %u -> '%s' expected '%s'",
 		      hums[i].c, buf, hums[i].s);
 	}
-	ui_fmt_hum(buf, false, 1234);
-	CHECK(strcmp(buf, "--%") == 0, "invalid hum '%s'", buf);
+	ui_fmt_hum(buf, true, 9949, 99);
+	CHECK(strcmp(buf, "99") == 0, "hum 9949 max 99 '%s'", buf);
+	ui_fmt_hum(buf, true, 9950, 99);
+	CHECK(strcmp(buf, "99") == 0, "hum 9950 max 99 '%s'", buf);
+	ui_fmt_hum(buf, true, UINT16_MAX, 99);
+	CHECK(strcmp(buf, "99") == 0, "hum 65535 max 99 '%s'", buf);
+	ui_fmt_hum(buf, false, 1234, 100);
+	CHECK(strcmp(buf, "--") == 0, "invalid hum '%s'", buf);
 }
 
 /* ---- clock screen ------------------------------------------------------- */
 
 static struct fb clock_base;
 
-/* Render v at shift 0 and all shifts -2..2, check translation invariance. */
+/* Render v at all shifts -1..1: shift_y translates the image, shift_x is ignored. */
 static void check_clock_view(struct ui_clock_view v, const char *what)
 {
 	struct bbox b;
@@ -298,19 +339,13 @@ static void check_clock_view(struct ui_clock_view v, const char *what)
 	n0 = fb_count_lit(&clock_base);
 	b = lit_bbox(&clock_base, 0, 0, FB_WIDTH, FB_HEIGHT);
 	CHECK(!bbox_empty(b), "%s: empty", what);
-	CHECK(b.x0 >= 2 && b.y0 >= 2 && b.x1 <= FB_WIDTH - 3 && b.y1 <= FB_HEIGHT - 3,
-	      "%s: content outside 2px margin (%d,%d)-(%d,%d)", what, b.x0, b.y0, b.x1, b.y1);
-	/* big digits and bottom row must not touch: rows 43/44..47 empty */
-	{
-		bool named = v.name != NULL && v.name[0] != '\0';
-		int gy = named ? 44 : 43;
+	CHECK(b.y0 >= 1 && b.y1 <= FB_HEIGHT - 2,
+	      "%s: content outside 1px vertical margin (%d,%d)-(%d,%d)", what, b.x0, b.y0, b.x1, b.y1);
+	/* digits y 1..43, bottom row y 49..62, nothing between them */
+	CHECK(bbox_empty(lit_bbox(&clock_base, 0, 44, FB_WIDTH, 5)), "%s: gap rows not empty", what);
 
-		CHECK(bbox_empty(lit_bbox(&clock_base, 0, gy, FB_WIDTH, 48 - gy)),
-		      "%s: gap rows not empty", what);
-	}
-
-	for (int sy = -2; sy <= 2; sy++) {
-		for (int sx = -2; sx <= 2; sx++) {
+	for (int sy = -1; sy <= 1; sy++) {
+		for (int sx = -1; sx <= 1; sx++) {
 			v.shift_x = (int8_t)sx;
 			v.shift_y = (int8_t)sy;
 			guard_init();
@@ -321,7 +356,7 @@ static void check_clock_view(struct ui_clock_view v, const char *what)
 			for (int y = 0; y < FB_HEIGHT && same; y++) {
 				for (int x = 0; x < FB_WIDTH; x++) {
 					if (fb_get_pixel(&G.fb, x, y) !=
-					    fb_get_pixel(&clock_base, x - sx, y - sy)) {
+					    fb_get_pixel(&clock_base, x, y - sy)) {
 						same = false;
 						break;
 					}
@@ -334,6 +369,337 @@ static void check_clock_view(struct ui_clock_view v, const char *what)
 	CHECK(same, "%s: shifted image is not a pure translation", what);
 }
 
+/* Bottom row glyphs, drawn from this picture as reference. */
+static void expect_glyph(struct fb *fb, int x, int y, const char *const *rows, int n)
+{
+	for (int r = 0; r < n; r++) {
+		for (int c = 0; rows[r][c] != '\0'; c++) {
+			if (rows[r][c] == '#') {
+				fb_set_pixel(fb, x + c, y + r, true);
+			}
+		}
+	}
+}
+
+static const char *const pic_degree[] = { ".###.", "##.##", "#...#", "##.##", ".###." };
+static const char *const pic_percent[] = {
+	"##...##", "##...##", "....##.", "....##.", "...##..", "...##..",
+	"..##...", "..##...", ".##....", "##...##", "##...##",
+};
+
+/* Reference number: medium font, negative numbers with a 5x2 minus. Returns
+ * the width; fb may be NULL. */
+static int expect_num(struct fb *fb, int x, const char *num)
+{
+	int minus = num[0] == '-' && num[1] != '-' ? 6 : 0;
+
+	if (minus != 0) {
+		num++;
+	}
+	if (fb != NULL) {
+		fb_fill_rect(fb, x, 55, minus != 0 ? 5 : 0, 2, true);
+		text_draw(fb, x + minus, 49, UI_FONT_MEDIUM, num);
+	}
+	return minus + text_width(UI_FONT_MEDIUM, num);
+}
+
+static int in_width(const char *in)
+{
+	return expect_num(NULL, 0, in) + 6;
+}
+
+static int hum_width(const char *hum)
+{
+	return expect_num(NULL, 0, hum) + 8;
+}
+
+/* Expected bottom row; out NULL: none. */
+static void expect_row(struct fb *fb, const char *in, const char *hum, int hum_x, const char *out)
+{
+	fb_clear(fb);
+	expect_num(fb, 0, in);
+	expect_glyph(fb, in_width(in) - 5, 49, pic_degree, 5);
+	expect_num(fb, hum_x, hum);
+	expect_glyph(fb, hum_x + hum_width(hum) - 7, 52, pic_percent, 11);
+	if (out != NULL) {
+		expect_num(fb, FB_WIDTH - expect_num(NULL, 0, out), out);
+	}
+}
+
+/* Rows 44..63 of a and b are equal within columns [x0, x1). */
+static bool same_row(const struct fb *a, const struct fb *b, int x0, int x1)
+{
+	for (int y = 44; y < FB_HEIGHT; y++) {
+		for (int x = x0; x < x1; x++) {
+			if (fb_get_pixel(a, x, y) != fb_get_pixel(b, x, y)) {
+				return false;
+			}
+		}
+	}
+	return true;
+}
+
+/*
+ * Bottom row with an outdoor value, for every combination of extreme values: exactly the expected
+ * texts, the humidity always shown, centred and clear of its neighbours.
+ */
+static void test_clock_row(void)
+{
+	static const struct {
+		bool valid;
+		int16_t c;
+	} temps[] = {
+		{ true, 8880 }, { true, -990 }, { true, -9900 }, { true, INT16_MIN },
+		{ true, INT16_MAX }, { true, 0 }, { true, 1110 }, { true, -1110 }, { true, -8880 }, { false, 2140 },
+	};
+	static const struct {
+		bool valid;
+		uint16_t c;
+	} hums[] = {
+		{ true, 10000 }, { true, 8800 }, { true, 0 }, { true, 1100 },
+		{ true, UINT16_MAX }, { false, 5000 },
+	};
+	int tightest = FB_WIDTH;
+	const size_t nt = sizeof(temps) / sizeof(temps[0]);
+	struct ui_clock_view v = { .time_valid = true, .hour = 8, .minute = 8 };
+	static struct fb exp;
+
+	v.out_valid = true;
+	for (size_t i = 0; i < nt; i++) {
+		for (size_t o = 0; o < nt; o++) {
+			if (!temps[o].valid) {
+				continue;   /* see test_clock_row_no_outdoor() */
+			}
+			for (size_t h = 0; h < sizeof(hums) / sizeof(hums[0]); h++) {
+				char in[UI_FMT_TEMP_SHORT_LEN], out[UI_FMT_TEMP_SHORT_LEN];
+				char hum[UI_FMT_HUM_LEN];
+
+				v.temp_valid = temps[i].valid;
+				v.temp_centi_c = temps[i].c;
+				v.out_centi_c = temps[o].c;
+				v.hum_valid = hums[h].valid;
+				v.hum_centi_pct = hums[h].c;
+				/* all of these fit with their decimal */
+				ui_fmt_temp_short(in, v.temp_valid, v.temp_centi_c, true);
+				ui_fmt_temp_short(out, true, v.out_centi_c, true);
+				ui_fmt_hum(hum, v.hum_valid, v.hum_centi_pct, 99);
+
+				for (int net = UI_NET_UNPAIRED; net <= UI_NET_ONLINE; net++) {
+					bool online = net == UI_NET_ONLINE;
+					int l = in_width(in);
+					int r = FB_WIDTH - (online ? expect_num(NULL, 0, out) : 16);
+					int w = hum_width(hum);
+					int hx = l + (r - l - w) / 2;
+					struct bbox lb, hb, ib;
+					int gl, gr;
+
+					v.net = (enum ui_net_state)net;
+					v.second = 2;   /* 3 bars when connecting */
+					guard_init();
+					ui_draw_clock(&G.fb, &v);
+					CHECK(guard_ok(), "row guard");
+					expect_row(&exp, in, hum, hx, online ? out : NULL);
+					CHECK(same_row(&G.fb, &exp, 0, online ? FB_WIDTH : r),
+					      "row '%s' '%s' '%s' net %d", in, hum, out, net);
+					/* the free columns, measured on the image */
+					lb = lit_bbox(&G.fb, 0, 44, l, 20);
+					hb = lit_bbox(&G.fb, l, 44, r - l, 20);
+					ib = lit_bbox(&G.fb, r, 44, FB_WIDTH - r, 20);
+					CHECK(!bbox_empty(lb) && !bbox_empty(hb) && !bbox_empty(ib),
+					      "row '%s' '%s' '%s' net %d: group missing", in, hum, out, net);
+					gl = hb.x0 - lb.x1 - 1;
+					gr = ib.x0 - hb.x1 - 1;
+					CHECK(gl >= 2 && gr >= 2, "row '%s' '%s' '%s' net %d: gaps %d/%d",
+					      in, hum, out, net, gl, gr);
+					tightest = gl < tightest ? gl : tightest;
+					tightest = gr < tightest ? gr : tightest;
+					if (online) {
+						CHECK(ib.x1 == 127, "outdoor right edge at %d", ib.x1);
+						continue;
+					}
+					/* only the 7x7 icon in the area of the outdoor value */
+					CHECK(ib.x0 == 117 && ib.x1 == 123 && ib.y0 == 53 && ib.y1 == 59,
+					      "icon net %d at (%d,%d)-(%d,%d)", net,
+					      ib.x0, ib.y0, ib.x1, ib.y1);
+				}
+			}
+		}
+	}
+
+	printf("clock row: tightest gap %d columns\n", tightest);
+
+	/* typical and extreme rows: measured free columns around the humidity */
+	{
+		static const struct {
+			int16_t in, out;
+			uint16_t hum;
+			const char *in_s, *hum_s, *out_s;
+		} rows[] = {
+			{ 2140, -350, 4500, "21.4", "45", "-3.5" },
+			{ 2140, -1230, 4500, "21.4", "45", "-12.3" },
+			{ 2140, -1230, 9900, "21.4", "99", "-12.3" },
+			{ 8880, 8880, 9900, "88.8", "99", "88.8" },
+			{ 8880, -8880, 9900, "88.8", "99", "-88.8" },
+			{ -1230, -1230, 9900, "-12.3", "99", "-12.3" },
+		};
+
+		v.temp_valid = v.hum_valid = true;
+		v.net = UI_NET_ONLINE;
+		for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); i++) {
+			int l = in_width(rows[i].in_s);
+			int r = FB_WIDTH - expect_num(NULL, 0, rows[i].out_s);
+			int hx = l + (r - l - hum_width(rows[i].hum_s)) / 2;
+			struct bbox lb, hb, rb;
+
+			v.temp_centi_c = rows[i].in;
+			v.out_centi_c = rows[i].out;
+			v.hum_centi_pct = rows[i].hum;
+			ui_draw_clock(&G.fb, &v);
+			expect_row(&exp, rows[i].in_s, rows[i].hum_s, hx, rows[i].out_s);
+			CHECK(same_row(&G.fb, &exp, 0, FB_WIDTH), "row %zu differs", i);
+			lb = lit_bbox(&G.fb, 0, 44, l, 20);
+			hb = lit_bbox(&G.fb, l, 44, r - l, 20);
+			rb = lit_bbox(&G.fb, r, 44, FB_WIDTH - r, 20);
+			CHECK(!bbox_empty(hb) && hb.x0 - lb.x1 > 2 && rb.x0 - hb.x1 > 2,
+			      "row %zu too tight", i);
+			printf("clock row %s deg / %s%% / %s: free columns %d / %d\n", rows[i].in_s,
+			       rows[i].hum_s, rows[i].out_s, hb.x0 - lb.x1 - 1, rb.x0 - hb.x1 - 1);
+		}
+	}
+
+	/* offline: the outdoor value itself has no influence */
+	v.net = UI_NET_CONNECTING;
+	v.out_centi_c = 1234;
+	ui_draw_clock(&G.fb, &v);
+	exp = G.fb;
+	v.out_centi_c = -5;
+	ui_draw_clock(&G.fb, &v);
+	CHECK(memcmp(&exp, &G.fb, sizeof(exp)) == 0, "outdoor value shows while offline");
+}
+
+/*
+ * Order of the format fallbacks. With the current glyph sizes every row fits
+ * on the display with decimals, so the limits are given directly here.
+ * Widths: "-12.3" 44, "-12" 28, "5.0" 26, "88.8" 38.
+ */
+static void test_clock_row_format(void)
+{
+	static const struct {
+		int16_t in, out;
+		int max_w;
+		bool fits;
+		const char *in_s, *out_s;
+	} cases[] = {
+		{ -1230, -1230, 88, true, "-12.3", "-12.3" },
+		{ -1230, -1230, 87, true, "-12.3", "-12" },
+		{ -1230, -1230, 72, true, "-12.3", "-12" },
+		{ -1230, -1230, 71, true, "-12", "-12" },
+		{ -1230, -1230, 56, true, "-12", "-12" },
+		{ -1230, -1230, 55, false, "-12", "-12" },
+		/* the outdoor value has no shorter form: indoor falls back */
+		{ -1230, 500, 70, true, "-12.3", "5.0" },
+		{ -1230, 500, 69, true, "-12", "5.0" },
+		{ -1230, 500, 53, false, "-12", "5.0" },
+		/* only the outdoor value can get shorter */
+		{ 8880, -1230, 82, true, "88.8", "-12.3" },
+		{ 8880, -1230, 81, true, "88.8", "-12" },
+		{ 8880, -1230, 65, false, "88.8", "-12" },
+	};
+	char in[UI_FMT_TEMP_SHORT_LEN], out[UI_FMT_TEMP_SHORT_LEN];
+
+	for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
+		bool fits = ui_fmt_clock_row(in, true, cases[i].in, out, cases[i].out, cases[i].max_w);
+
+		CHECK(fits == cases[i].fits && strcmp(in, cases[i].in_s) == 0 &&
+			      strcmp(out, cases[i].out_s) == 0,
+		      "format case %zu: '%s' '%s' fits %d", i, in, out, fits);
+	}
+	/* indoor value only */
+	CHECK(ui_fmt_clock_row(in, true, -1230, NULL, 0, 44) && strcmp(in, "-12.3") == 0, "in 44");
+	CHECK(ui_fmt_clock_row(in, true, -1230, NULL, 0, 43) && strcmp(in, "-12") == 0, "in 43");
+	CHECK(!ui_fmt_clock_row(in, true, -1230, NULL, 0, 27), "in 27");
+	CHECK(ui_fmt_clock_row(in, false, 0, NULL, 0, 100) && strcmp(in, "--.-") == 0, "in invalid");
+}
+
+/* Fallback row without an outdoor value: temperature, icon, humidity. */
+static void test_clock_row_no_outdoor(void)
+{
+	static const struct {
+		bool valid;
+		int16_t c;
+		const char *s;
+	} temps[] = {
+		{ true, 2140, "21.4" }, { true, 8880, "88.8" }, { true, -990, "-9.9" },
+		{ true, INT16_MIN, "-99.9" }, { true, -8880, "-88.8" }, { true, 0, "0.0" }, { false, 2140, "--.-" },
+	};
+	static const struct {
+		bool valid;
+		uint16_t c;
+		const char *s;
+	} hums[] = {
+		{ true, 10000, "100" }, { true, UINT16_MAX, "100" }, { true, 8800, "88" },
+		{ true, 0, "0" }, { false, 5000, "--" },
+	};
+	struct ui_clock_view v = { .time_valid = true, .hour = 8, .minute = 8 };
+	int tightest = FB_WIDTH;
+	static struct fb exp, other;
+
+	for (size_t i = 0; i < sizeof(temps) / sizeof(temps[0]); i++) {
+		for (size_t h = 0; h < sizeof(hums) / sizeof(hums[0]); h++) {
+			for (int net = UI_NET_UNPAIRED; net <= UI_NET_ONLINE; net++) {
+				int l = in_width(temps[i].s);
+				int r = FB_WIDTH - hum_width(hums[h].s);
+				struct bbox lb, ib, hb;
+				char what[64];
+
+				snprintf(what, sizeof(what), "no outdoor '%s' '%s' net %d",
+					 temps[i].s, hums[h].s, net);
+				v.temp_valid = temps[i].valid;
+				v.temp_centi_c = temps[i].c;
+				v.hum_valid = hums[h].valid;
+				v.hum_centi_pct = hums[h].c;
+				v.net = (enum ui_net_state)net;
+				v.second = 2;   /* 3 bars when connecting */
+				check_clock_view(v, what);
+
+				v.out_centi_c = 1234;
+				ui_draw_clock(&other, &v);
+				v.out_centi_c = 0;
+				guard_init();
+				ui_draw_clock(&G.fb, &v);
+				CHECK(guard_ok(), "%s: guard", what);
+				CHECK(memcmp(&other, &G.fb, sizeof(other)) == 0,
+				      "%s: invalid outdoor value has an effect", what);
+
+				expect_row(&exp, temps[i].s, hums[h].s, r, NULL);
+				CHECK(same_row(&G.fb, &exp, 0, l) && same_row(&G.fb, &exp, r, FB_WIDTH),
+				      "%s: values", what);
+
+				lb = lit_bbox(&G.fb, 0, 44, l, 20);
+				ib = lit_bbox(&G.fb, l, 44, r - l, 20);
+				hb = lit_bbox(&G.fb, r, 44, FB_WIDTH - r, 20);
+				CHECK(hb.x1 == 127, "%s: right edge at %d", what, hb.x1);
+				if (net == UI_NET_ONLINE) {
+					CHECK(bbox_empty(ib), "%s: icon while online", what);
+					continue;
+				}
+				CHECK(ib.x1 - ib.x0 == 6 && ib.y0 == 53 && ib.y1 == 59,
+				      "%s: icon (%d,%d)-(%d,%d)", what, ib.x0, ib.y0, ib.x1, ib.y1);
+				CHECK(abs((ib.x0 - l) - (r - 1 - ib.x1)) <= 1, "%s: icon not centred", what);
+				CHECK(ib.x0 - lb.x1 - 1 >= 4 && hb.x0 - ib.x1 - 1 >= 4,
+				      "%s: icon gaps %d/%d", what, ib.x0 - lb.x1 - 1, hb.x0 - ib.x1 - 1);
+				if (ib.x0 - lb.x1 - 1 < tightest) {
+					tightest = ib.x0 - lb.x1 - 1;
+				}
+				if (hb.x0 - ib.x1 - 1 < tightest) {
+					tightest = hb.x0 - ib.x1 - 1;
+				}
+			}
+		}
+	}
+	printf("clock row without outdoor value: tightest icon gap %d columns\n", tightest);
+}
+
 static void test_clock(void)
 {
 	static const int16_t temps[] = {
@@ -344,8 +710,9 @@ static void test_clock(void)
 	char what[96];
 
 	memset(&v, 0, sizeof(v));
-	v.time_valid = v.temp_valid = v.hum_valid = true;
+	v.time_valid = v.temp_valid = v.out_valid = v.hum_valid = true;
 	v.temp_centi_c = 2150;
+	v.out_centi_c = -350;
 	v.hum_centi_pct = 4500;
 	v.net = UI_NET_ONLINE;
 
@@ -361,10 +728,26 @@ static void test_clock(void)
 				guard_init();
 				ui_draw_clock(&G.fb, &v);
 				b = lit_bbox(&G.fb, 0, 0, FB_WIDTH, FB_HEIGHT);
-				CHECK(b.x0 >= 2 && b.y0 >= 2 && b.x1 <= 125 && b.y1 <= 61,
+				CHECK(b.y0 >= 1 && b.y1 <= 62,
 				      "time %02d:%02d outside margin", h, m);
 				CHECK(guard_ok(), "time guard");
 			}
+		}
+	}
+
+	/* digit geometry: an "8" fills its cell, 43 px high from y = 1 */
+	v.hour = 8;
+	v.minute = 8;
+	v.second = 1;
+	ui_draw_clock(&G.fb, &v);
+	{
+		static const int xs[] = { 2, 31, 72, 101 };
+
+		for (int i = 0; i < 4; i++) {
+			struct bbox b = lit_bbox(&G.fb, xs[i] - 2, 0, 29, 48);
+
+			CHECK(b.x0 == xs[i] && b.x1 == xs[i] + 24 && b.y0 == 1 && b.y1 == 43,
+			      "digit %d at (%d,%d)-(%d,%d)", i, b.x0, b.y0, b.x1, b.y1);
 		}
 	}
 
@@ -406,7 +789,7 @@ static void test_clock(void)
 	};
 	for (size_t t = 0; t < sizeof(times) / sizeof(times[0]); t++) {
 		for (int net = UI_NET_UNPAIRED; net <= UI_NET_ONLINE; net++) {
-			for (int valid = 0; valid < 8; valid++) {
+			for (int valid = 0; valid < 16; valid++) {
 				v.hour = times[t][0];
 				v.minute = times[t][1];
 				v.second = times[t][2];
@@ -414,6 +797,7 @@ static void test_clock(void)
 				v.time_valid = valid & 1;
 				v.temp_valid = valid & 2;
 				v.hum_valid = valid & 4;
+				v.out_valid = valid & 8;
 				v.temp_centi_c = -325;
 				v.hum_centi_pct = 10000;
 				snprintf(what, sizeof(what), "clock t%zu net%d valid%d", t, net, valid);
@@ -421,13 +805,14 @@ static void test_clock(void)
 			}
 		}
 	}
-	v.time_valid = v.temp_valid = v.hum_valid = true;
+	v.time_valid = v.temp_valid = v.out_valid = v.hum_valid = true;
 	for (size_t i = 0; i < sizeof(temps) / sizeof(temps[0]); i++) {
 		for (size_t j = 0; j < sizeof(hums) / sizeof(hums[0]); j++) {
 			for (int net = UI_NET_UNPAIRED; net <= UI_NET_ONLINE; net++) {
 				for (int s = 0; s < 3; s++) {
 					v.net = (enum ui_net_state)net;
 					v.temp_centi_c = temps[i];
+					v.out_centi_c = temps[sizeof(temps) / sizeof(temps[0]) - 1 - i];
 					v.hum_centi_pct = hums[j];
 					v.second = (uint8_t)s;
 					snprintf(what, sizeof(what), "clock temp %d hum %u net %d s %d",
@@ -438,101 +823,217 @@ static void test_clock(void)
 		}
 	}
 
-	/* network icon must not touch the values: >= 2 empty columns around it */
-	for (size_t i = 0; i < sizeof(temps) / sizeof(temps[0]); i++) {
-		for (size_t j = 0; j < sizeof(hums) / sizeof(hums[0]); j++) {
-			for (int net = UI_NET_UNPAIRED; net <= UI_NET_CONNECTING; net++) {
-				struct fb online;
-				struct bbox ib, left, right;
-
-				v.temp_centi_c = temps[i];
-				v.hum_centi_pct = hums[j];
-				v.second = 2;   /* 3 dots when connecting */
-				v.net = UI_NET_ONLINE;
-				ui_draw_clock(&G.fb, &v);
-				online = G.fb;
-				v.net = (enum ui_net_state)net;
-				ui_draw_clock(&G.fb, &v);
-				/* icon pixels = difference */
-				for (size_t k = 0; k < sizeof(online.data); k++) {
-					online.data[k] ^= G.fb.data[k];
-				}
-				ib = lit_bbox(&online, 0, 44, FB_WIDTH, 20);
-				CHECK(!bbox_empty(ib), "icon missing net %d", net);
-				ui_draw_clock(&G.fb, &(struct ui_clock_view){
-					.time_valid = v.time_valid, .hour = v.hour, .minute = v.minute,
-					.second = v.second, .temp_valid = true, .temp_centi_c = temps[i],
-					.hum_valid = true, .hum_centi_pct = hums[j], .net = UI_NET_ONLINE });
-				left = lit_bbox(&G.fb, 0, 44, ib.x0, 20);
-				right = lit_bbox(&G.fb, ib.x1 + 1, 44, FB_WIDTH - ib.x1 - 1, 20);
-				CHECK(!bbox_empty(left) && left.x1 <= ib.x0 - 3,
-				      "icon too close to temp (temp %d hum %u net %d)", temps[i], hums[j], net);
-				CHECK(!bbox_empty(right) && right.x0 >= ib.x1 + 3,
-				      "icon too close to hum (temp %d hum %u net %d)", temps[i], hums[j], net);
-			}
-		}
-	}
-
-	/* device name: shift invariance, margins, top line only, truncation */
-	{
-		static char nonterm[64];
-		static const char *names[] = {
-			"Kitchen", "Living room ceiling corner left!", /* 32 bytes */
-			"WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW", "ggggjjjjyyyy", "x",
-			"Bad\x01name \xc3\xa4\xff\xc2\xb0 end\x7f\x80\xc2",
-			"                     trailing spaces", nonterm,
-		};
-		struct fb noname;
-
-		memset(nonterm, 'M', sizeof(nonterm));   /* no NUL within 32 bytes */
-		nonterm[sizeof(nonterm) - 1] = '\0';
-		v.time_valid = v.temp_valid = v.hum_valid = true;
-		v.hour = 23;
-		v.minute = 58;
-		v.second = 0;
-		v.temp_centi_c = -1234;
-		v.hum_centi_pct = 10000;
-		for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++) {
-			for (int net = UI_NET_UNPAIRED; net <= UI_NET_ONLINE; net++) {
-				struct bbox nb;
-
-				v.net = (enum ui_net_state)net;
-				v.name = names[i];
-				snprintf(what, sizeof(what), "clock name %zu net %d", i, net);
-				check_clock_view(v, what);
-				ui_draw_clock(&G.fb, &v);
-				/* name row (y 2..10) is separated from the digits */
-				CHECK(bbox_empty(lit_bbox(&G.fb, 0, 11, FB_WIDTH, 2)),
-				      "%s: name row touches digits", what);
-				nb = lit_bbox(&G.fb, 0, 0, FB_WIDTH, 11);
-				CHECK(!bbox_empty(nb) && nb.x1 <= 125, "%s: name row", what);
-				/* name text itself never reaches the icon column */
-				CHECK(bbox_empty(lit_bbox(&G.fb, 115, 0, 4, 11)), "%s: name hits icon", what);
-			}
-		}
-		/* "" and NULL give exactly the no-name layout */
-		v.name = NULL;
-		ui_draw_clock(&G.fb, &v);
-		noname = G.fb;
-		v.name = "";
-		ui_draw_clock(&G.fb, &v);
-		CHECK(memcmp(&noname, &G.fb, sizeof(noname)) == 0, "empty name != NULL name");
-		v.name = "N";
-		ui_draw_clock(&G.fb, &v);
-		CHECK(memcmp(&noname, &G.fb, sizeof(noname)) != 0, "name has no effect");
-		v.name = NULL;
-	}
-
 	/* absurd shifts are clamped, NULL arguments are safe */
 	v.shift_x = INT8_MIN;
 	v.shift_y = INT8_MAX;
 	guard_init();
 	ui_draw_clock(&G.fb, &v);
-	CHECK(guard_ok() && fb_count_lit(&G.fb) > 0, "clamped shift");
+	CHECK(guard_ok(), "clamped shift guard");
+	clock_base = G.fb;
+	v.shift_x = 0;
+	v.shift_y = 1;
+	ui_draw_clock(&G.fb, &v);
+	CHECK(memcmp(&clock_base, &G.fb, sizeof(clock_base)) == 0, "shift not clamped to 0/+1");
 	ui_draw_clock(NULL, &v);
 	G.fb.data[0] = 0xff;
 	ui_draw_clock(&G.fb, NULL);
 	CHECK(fb_count_lit(&G.fb) == 0, "NULL view clears");
+}
+
+/* ---- start-up screen ---------------------------------------------------- */
+
+struct band {
+	int y0, y1;   /* inclusive */
+};
+
+/*
+ * Rows of text on the screen, top to bottom. Runs of lit rows closer than
+ * 3 blank rows belong together (umlaut dots, "i" dots).
+ */
+static int find_bands(const struct fb *fb, struct band *out, int max)
+{
+	int n = 0;
+
+	for (int y = 0; y < FB_HEIGHT; y++) {
+		if (bbox_empty(lit_bbox(fb, 0, y, FB_WIDTH, 1))) {
+			continue;
+		}
+		if (n > 0 && y - out[n - 1].y1 <= 3) {
+			out[n - 1].y1 = y;
+		} else if (n < max) {
+			out[n].y0 = out[n].y1 = y;
+			n++;
+		}
+	}
+	return n;
+}
+
+/* True if s, drawn centred in font f, appears exactly like this at some row. */
+static bool shows_line(const struct fb *fb, enum ui_font f, const char *s)
+{
+	int h = f == UI_FONT_MEDIUM ? 18 : 9;
+	static struct fb exp;
+
+	for (int y = 0; y + h <= FB_HEIGHT; y++) {
+		bool same = true;
+
+		fb_clear(&exp);
+		text_draw(&exp, (FB_WIDTH - text_width(f, s)) / 2, y, f, s);
+		for (int yy = y; yy < y + h && same; yy++) {
+			for (int x = 0; x < FB_WIDTH; x++) {
+				if (fb_get_pixel(fb, x, yy) != fb_get_pixel(&exp, x, yy)) {
+					same = false;
+					break;
+				}
+			}
+		}
+		if (same) {
+			return true;
+		}
+	}
+	return false;
+}
+
+static void draw_boot(const char *name, const char *id, const char *version)
+{
+	struct ui_boot_view v = { .name = name, .device_id = id, .version = version };
+
+	guard_init();
+	ui_draw_boot(&G.fb, &v);
+	CHECK(guard_ok(), "boot guard");
+}
+
+#define VER_SHORT "0.5.2+0"
+#define VER_LONG  "0.5.2+4fe8727-dirty-debug"
+
+static void test_boot(void)
+{
+	static char huge[400], nonterm[33];
+	static const char *names[] = {
+		NULL, "", "Wohnzimmer", "Schlafzimmer", "K\xc3\xbc" "che", "gjpqy", "x",
+		"Living room ceiling", "Living room ceiling corner left!",
+		"WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW", "Bad\x01 \xc3\xa4\xff\xc2", huge,
+	};
+	static const char *ids[] = { NULL, "", "NTW-A1B2", "NTW-A1B2C3D4", huge };
+	static const char *versions[] = { NULL, "", VER_SHORT, VER_LONG, huge };
+	struct band b[8];
+
+	memset(huge, 'g', sizeof(huge) - 1);
+
+	/* every combination: margins, centring, rows apart */
+	for (size_t n = 0; n < sizeof(names) / sizeof(names[0]); n++) {
+		for (size_t i = 0; i < sizeof(ids) / sizeof(ids[0]); i++) {
+			for (size_t k = 0; k < sizeof(versions) / sizeof(versions[0]); k++) {
+				bool name = names[n] != NULL && names[n][0] != '\0';
+				bool id = ids[i] != NULL && ids[i][0] != '\0';
+				int ver = k < 2 ? 0 : k == 2 ? 1 : 2;
+				/* 128 px wide in medium: uses the full width by design */
+				int mx = name && strcmp(names[n], "Schlafzimmer") == 0 ? 0 : 1;
+				int want = name + id + ver, got;
+				struct bbox bb;
+
+				draw_boot(names[n], ids[i], versions[k]);
+				got = find_bands(&G.fb, b, 8);
+				CHECK(got == want, "boot n%zu i%zu v%zu: %d rows, expected %d",
+				      n, i, k, got, want);
+				bb = lit_bbox(&G.fb, 0, 0, FB_WIDTH, FB_HEIGHT);
+				if (bbox_empty(bb)) {
+					continue;
+				}
+				CHECK(bb.x0 >= mx && bb.x1 <= FB_WIDTH - 1 - mx && bb.y0 >= 1 && bb.y1 <= 62,
+				      "boot n%zu i%zu v%zu outside margin (%d,%d)-(%d,%d)",
+				      n, i, k, bb.x0, bb.y0, bb.x1, bb.y1);
+				for (int r = 0; r < got; r++) {
+					struct bbox rb = lit_bbox(&G.fb, 0, b[r].y0, FB_WIDTH,
+								  b[r].y1 - b[r].y0 + 1);
+
+					CHECK(abs(rb.x0 + rb.x1 - (FB_WIDTH - 1)) <= 3,
+					      "boot n%zu i%zu v%zu row %d not centred (%d..%d)",
+					      n, i, k, r, rb.x0, rb.x1);
+					CHECK(r == 0 || b[r].y0 - b[r - 1].y1 > 3,
+					      "boot n%zu i%zu v%zu rows %d/%d too close", n, i, k, r - 1, r);
+				}
+			}
+		}
+	}
+
+	/* names that fit are complete and in the medium font, ID below */
+	CHECK(text_width(UI_FONT_MEDIUM, "Schlafzimmer") == FB_WIDTH, "Schlafzimmer width");
+	for (size_t n = 2; n <= 4; n++) {
+		draw_boot(names[n], "NTW-A1B2", VER_SHORT);
+		CHECK(shows_line(&G.fb, UI_FONT_MEDIUM, names[n]), "name %zu not in medium", n);
+		CHECK(shows_line(&G.fb, UI_FONT_SMALL, "NTW-A1B2"), "name %zu: no ID line", n);
+		CHECK(shows_line(&G.fb, UI_FONT_SMALL, VER_SHORT), "name %zu: no version", n);
+	}
+	/* too wide for medium: small and complete; wider still: truncated */
+	draw_boot("Living room ceiling", "NTW-A1B2", VER_SHORT);
+	CHECK(shows_line(&G.fb, UI_FONT_SMALL, "Living room ceiling"), "long name not in small");
+	{
+		static const char full[] = "Living room ceiling corner left!";
+		char cut[40];
+		int hits = 0;
+
+		draw_boot(full, "NTW-A1B2", VER_SHORT);
+		for (int n = 1; n < (int)sizeof(full) - 1; n++) {
+			snprintf(cut, sizeof(cut), "%.*s..", n, full);
+			if (shows_line(&G.fb, UI_FONT_SMALL, cut)) {
+				hits++;
+				CHECK(text_width(UI_FONT_SMALL, cut) <= 124, "truncated name too wide");
+				CHECK(text_width(UI_FONT_SMALL, cut) > 124 - 9, "truncated too early");
+			}
+		}
+		CHECK(hits == 1, "truncated name: %d matches", hits);
+	}
+	/* no name: the ID is the headline and is not repeated */
+	for (size_t n = 0; n < 2; n++) {
+		draw_boot(names[n], "NTW-A1B2", VER_SHORT);
+		CHECK(shows_line(&G.fb, UI_FONT_MEDIUM, "NTW-A1B2"), "ID headline");
+		CHECK(!shows_line(&G.fb, UI_FONT_SMALL, "NTW-A1B2"), "ID shown twice");
+	}
+
+	/* long version: two lines, nothing lost, broken before a "-" or "+" */
+	{
+		int cut = text_fit(UI_FONT_SMALL, VER_LONG, 124);
+		char l1[40];
+
+		while (cut > 0 && VER_LONG[cut] != '-' && VER_LONG[cut] != '+') {
+			cut--;
+		}
+
+		snprintf(l1, sizeof(l1), "%.*s", cut, VER_LONG);
+		draw_boot("Schlafzimmer", "NTW-A1B2", VER_LONG);
+		CHECK(cut > 0 && cut < (int)strlen(VER_LONG), "long version fits one line?");
+		CHECK(shows_line(&G.fb, UI_FONT_SMALL, l1), "version line 1 '%s'", l1);
+		CHECK(shows_line(&G.fb, UI_FONT_SMALL, VER_LONG + cut), "version line 2");
+	}
+
+	/* only 32 bytes of the name are read (ASan catches more), and a
+	 * character cut by that limit is dropped */
+	{
+		char *raw = malloc(32);
+		struct fb a;
+
+		CHECK(raw != NULL, "malloc");
+		if (raw != NULL) {
+			memset(raw, 'i', 31);
+			raw[31] = '\xc3';
+			draw_boot(raw, NULL, NULL);
+			a = G.fb;
+			memset(nonterm, 'i', 31);
+			nonterm[31] = '\0';
+			draw_boot(nonterm, NULL, NULL);
+			CHECK(memcmp(&a, &G.fb, sizeof(a)) == 0, "split character shown");
+			free(raw);
+		}
+	}
+
+	/* nothing to show, NULL arguments */
+	draw_boot(NULL, NULL, NULL);
+	CHECK(fb_count_lit(&G.fb) == 0, "empty boot screen");
+	ui_draw_boot(NULL, &(struct ui_boot_view){ .name = "x" });
+	G.fb.data[0] = 0xff;
+	ui_draw_boot(&G.fb, NULL);
+	CHECK(fb_count_lit(&G.fb) == 0, "boot NULL view clears");
 }
 
 /* ---- pairing screen ----------------------------------------------------- */
@@ -857,6 +1358,10 @@ int main(void)
 	test_text_basics();
 	test_fmt();
 	test_clock();
+	test_clock_row();
+	test_clock_row_format();
+	test_clock_row_no_outdoor();
+	test_boot();
 	test_pairing();
 	test_message();
 

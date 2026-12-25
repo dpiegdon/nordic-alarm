@@ -27,14 +27,6 @@ config NTW_DISPLAY_CONTRAST
 	  OLED segment current for the brightness setting "medium" (the
 	  default). "Low" and "full" are fixed, see src/display.cpp.
 
-config NTW_DISPLAY_SHOW_NAME
-	bool "Show the device name on the clock screen"
-	default y
-	help
-	  Show the Matter node label (Basic Information cluster, NodeLabel
-	  attribute) in small letters above the time. Nothing is shown while
-	  the label is empty.
-
 endif # NTW_DISPLAY
 
 config NTW_SENSOR_INTERVAL_S

@@ -27,27 +27,50 @@ enum ui_net_state {
 struct ui_clock_view {
 	bool time_valid;            /* false: show "--:--" */
 	uint8_t hour, minute, second;
-	bool temp_valid;            /* false: show "--.-" */
+	bool temp_valid;            /* indoor; false: show "--.-°" */
 	int16_t temp_centi_c;       /* 0.01 degC, may be negative */
+	bool out_valid;             /* outdoor, sent by the controller; false: no outdoor
+				     * value, humidity is shown in its place */
+	int16_t out_centi_c;        /* 0.01 degC; drawn without a unit sign, so it can
+				     * carry any number */
 	bool hum_valid;
 	uint16_t hum_centi_pct;     /* 0.01 %RH */
 	enum ui_net_state net;
-	int8_t shift_x, shift_y;    /* burn-in protection, -2..+2 (clamped) */
-	const char *name;           /* device name (Matter NodeLabel, <= 32 bytes
-				     * read), NULL or "": none. Shown in the small
-				     * font on a top line, truncated with ".." */
+	int8_t shift_x, shift_y;    /* burn-in protection: shift_x is ignored (the bottom
+				     * row uses the full width), shift_y -1..+1 (clamped) */
 };
 
 /*
- * Clock screen: big HH:MM (colon lit on even seconds), temperature and
- * humidity below, small network indicator between them (nothing when
- * online, animated dots when connecting, "!" box when unpaired).
- * With a name the digits get 10 px shorter to make room for the name row
- * and the network indicator moves to the top right corner.
+ * Clock screen: big HH:MM (colon lit on even seconds), below it the indoor
+ * temperature (left), the humidity (centred) and the outdoor temperature
+ * (right, number only). While the device is not online the outdoor value
+ * would be stale, so the network indicator is drawn in its place (animated
+ * bars when connecting, "!" box when unpaired).
+ * Without an outdoor value the humidity is shown on the right, and the
+ * network indicator (when not online) between the two values.
+ * Both temperatures have one decimal; it is dropped below -10 only if the
+ * humidity would not fit otherwise.
  * Out of range values are clamped: hour/minute shown as "--:--" if
- * hour > 23 or minute > 59, temperature to -99.9..99.9, humidity 0..100.
+ * hour > 23 or minute > 59, temperatures to -99.9..99.9, humidity 0..99
+ * (0..100 without an outdoor value).
  */
 void ui_draw_clock(struct fb *fb, const struct ui_clock_view *v);
+
+struct ui_boot_view {
+	const char *name;       /* device name (Matter NodeLabel, UTF-8, <= 32 bytes
+				 * read); NULL or "": none */
+	const char *device_id;  /* short board ID, e.g. "NTW-A1B2"; may be NULL */
+	const char *version;    /* firmware version, e.g. "0.5.2+4fe8727-dirty-debug";
+				 * may be NULL */
+};
+
+/*
+ * Start-up screen: identifies the board for a few seconds after power-up.
+ * Headline is the name (medium font, small font if too wide, truncated with
+ * ".." if still too wide) with the device_id below it; without a name the
+ * device_id is the headline. The version follows on one or two lines.
+ */
+void ui_draw_boot(struct fb *fb, const struct ui_boot_view *v);
 
 struct ui_pairing_view {
 	const char *qr_payload;     /* Matter QR text, e.g. "MT:Y.K9042C00KA0648G00" */

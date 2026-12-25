@@ -16,6 +16,7 @@ bool Init();
 
 void ShowClock(const ui_clock_view &view);
 void ShowPairing(const ui_pairing_view &view);
+void ShowBoot(const ui_boot_view &view);
 /** Switches the panel off or on; the content is kept. */
 void SetPower(bool on);
 /** 0 = low, 1 = medium (the default after Init), 2 = full. */

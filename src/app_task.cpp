@@ -73,7 +73,13 @@ namespace
 
 constexpr uint32_t kTickMs = 250;
 constexpr uint32_t kSensorTicks = CONFIG_NTW_SENSOR_INTERVAL_S * 1000 / kTickMs;
-constexpr uint32_t kNameRefreshTicks = 10 * 1000 / kTickMs;
+/* The start-up screen names the board, e.g. to tell boards apart when
+ * several are being flashed. */
+constexpr uint32_t kBootScreenTicks = 5 * 1000 / kTickMs;
+/* The outdoor value while there is none: before the controller wrote one,
+ * or when it writes this value to take the number off the display. It is the
+ * lower limit of the range (MinTemperature in the .zap file). */
+[[maybe_unused]] constexpr int16_t kOutdoorUnset = -10000;
 constexpr int64_t kResetMs = CONFIG_NTW_FACTORY_RESET_S * 1000;
 
 /* --- Matter "identify" ----------------------------------------------------- */
@@ -133,6 +139,8 @@ struct Snapshot {
 	bool pairingOpen;
 	bool online;
 	Ntw::Clock::LocalTime time;
+	bool outdoorValid;
+	int16_t outdoorCenti; /* 0.01 degC */
 };
 
 /* --- Application thread state --------------------------------------------- */
@@ -252,7 +260,19 @@ Snapshot TakeSnapshot(bool refreshName)
 	snapshot.online = ConnectivityMgr().IsThreadAttached();
 	snapshot.time = Ntw::Clock::Now();
 
-#ifdef CONFIG_NTW_DISPLAY_SHOW_NAME
+	snapshot.outdoorValid = false;
+	snapshot.outdoorCenti = 0;
+#ifdef CONFIG_NTW_DISPLAY
+	int16_t outdoor = kOutdoorUnset;
+
+	if (Clusters::TemperatureControl::Attributes::TemperatureSetpoint::Get(Ntw::kEndpointOutdoorTemperature,
+									       &outdoor) ==
+		    Protocols::InteractionModel::Status::Success &&
+	    outdoor != kOutdoorUnset) {
+		snapshot.outdoorValid = true;
+		snapshot.outdoorCenti = outdoor;
+	}
+
 	if (refreshName) {
 		/* The node label is owned by the Basic Information cluster,
 		 * which keeps it in attribute storage. */
@@ -304,9 +324,13 @@ void UpdateResetStage()
 #ifdef CONFIG_NTW_DISPLAY
 void UpdateDisplay(const Snapshot &snapshot)
 {
+	/* Names the board for a moment; the pairing screen does that itself. */
+	const bool booting = snapshot.paired && sTick < kBootScreenTicks;
+
 #ifdef CONFIG_NTW_MOTION
-	/* Clock and pairing screen go dark, the reset screens never. */
-	if (sResetStage == ResetStage::None && Ntw::Presence::DisplayShouldSleep()) {
+	/* Clock and pairing screen go dark, the reset and start-up screens
+	 * never. */
+	if (sResetStage == ResetStage::None && !booting && Ntw::Presence::DisplayShouldSleep()) {
 		Ntw::Display::SetPower(false);
 		return;
 	}
@@ -325,6 +349,17 @@ void UpdateDisplay(const Snapshot &snapshot)
 
 		Ntw::Display::ShowMessage("Factory reset?", "Keep holding OK", "Release to cancel",
 					  std::clamp(progress, 0, 100));
+		return;
+	}
+
+	if (booting) {
+		const ui_boot_view view = {
+			.name = sName,
+			.device_id = Ntw::Identity::ShortId(),
+			.version = CONFIG_CHIP_DEVICE_SOFTWARE_VERSION_STRING,
+		};
+
+		Ntw::Display::ShowBoot(view);
 		return;
 	}
 
@@ -351,12 +386,13 @@ void UpdateDisplay(const Snapshot &snapshot)
 		.second = snapshot.time.second,
 		.temp_valid = reading.valid,
 		.temp_centi_c = reading.temperatureCenti,
+		.out_valid = snapshot.outdoorValid,
+		.out_centi_c = snapshot.outdoorCenti,
 		.hum_valid = reading.valid,
 		.hum_centi_pct = reading.humidityCenti,
 		.net = snapshot.online ? UI_NET_ONLINE : UI_NET_CONNECTING,
 		.shift_x = 0,
 		.shift_y = 0,
-		.name = sName[0] != '\0' ? sName : Ntw::Identity::ShortId(),
 	};
 
 	Ntw::Display::ShowClock(view);
@@ -388,7 +424,8 @@ void Tick()
 		Ntw::Sensor::Sample();
 	}
 
-	const Snapshot snapshot = TakeSnapshot(sTick % kNameRefreshTicks == 0);
+	/* The name is only shown on the start-up screen. */
+	const Snapshot snapshot = TakeSnapshot(sTick == 0);
 
 	UpdateResetStage();
 #ifdef CONFIG_NTW_MOTION
